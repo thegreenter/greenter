@@ -15,11 +15,9 @@ use Greenter\Model\Response\CdrResponse;
 use Greenter\Model\Response\Error;
 use Greenter\Validator\ErrorCodeProviderInterface;
 use Greenter\Ws\Reader\CdrReaderInterface;
-use Greenter\Ws\Reader\DomCdrReader;
-use Greenter\Ws\Reader\XmlReader;
+use Greenter\Ws\Reader\CdrZipReader;
 use Greenter\Zip\CompressInterface;
 use Greenter\Zip\DecompressInterface;
-use Greenter\Zip\ZipDecompressDecorator;
 use Greenter\Zip\ZipFly;
 use SoapFault;
 
@@ -203,13 +201,7 @@ class BaseSunat
      */
     protected function extractResponse(?string $zipContent): ?CdrResponse
     {
-        if (!$this->cdrReader) {
-            $this->cdrReader = new DomCdrReader(new XmlReader());
-        }
-
-        $xml = $this->getXmlResponse($zipContent);
-
-        return $this->cdrReader->getCdrResponse($xml);
+        return (new CdrZipReader($this->decompressor, $this->cdrReader))->read($zipContent);
     }
 
     /**
@@ -246,29 +238,5 @@ class BaseSunat
         $result
             ->setSuccess(false)
             ->setError($error);
-    }
-
-    private function getXmlResponse(?string $content)
-    {
-        if (!$this->decompressor) {
-            $this->decompressor = new ZipDecompressDecorator(new ZipFly());
-        }
-
-        $filter = function (?string $filename) {
-            return 'xml' === strtolower($this->getFileExtension($filename));
-        };
-        $files = $this->decompressor->decompress($content, $filter);
-
-        return 0 === count($files) ? '' : $files[0]['content'];
-    }
-
-    private function getFileExtension(?string $filename)
-    {
-        $lastDotPos = strrpos($filename, '.');
-        if (!$lastDotPos) {
-            return '';
-        }
-
-        return substr($filename, $lastDotPos + 1);
     }
 }

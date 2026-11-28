@@ -9,6 +9,10 @@ Los cambios notables de cada lanzamiento serán documentados en este archivo.
 - **BC** `greenter/ws`: se eliminan las propiedades públicas `compressor`, `decompressor` y `cdrReader` de `BaseSunat`, usar `setCompressor()`, `setDecompressor()` y `setCdrReader()`.
 - **BC** **Seguridad** `SoapClient` verifica el certificado TLS del servidor por defecto (ver UPGRADE-6.0.md si el servidor usa una CA propia).
 - **BC** `SoapClient::__construct(?string $wsdl = '', array $parameters = [])`: parámetros con tipo.
+- **BC** API GRE: los errores al obtener el token se informan en el resultado (HTTP 401 => error `0102`), `Api` ya no lanza `ApiException`.
+- **BC** `GreSender` ya no extiende `BaseSunat`: dependencias por constructor (`CpeApiInterface` o `Closure` que lo crea) y `status()` se renombra a `getStatus()`.
+- Nueva interfaz `Greenter\Services\StatusServiceInterface` (consulta de ticket), implementada por `ExtService` y `GreSender`.
+- Nuevo `Greenter\Ws\Reader\CdrZipReader` para leer el CDR desde el zip, compartido por los servicios SOAP y REST.
 - `greenter/validator`: constraints con argumentos con nombre (sin deprecaciones en symfony/validator 7.4).
 - CI: PHP 8.1, 8.3 y 8.4.
 

@@ -13,6 +13,7 @@ use Greenter\Sunat\GRE\Model\CpeErrorValidation;
 use Greenter\Sunat\GRE\Model\CpeResponse;
 use Greenter\Sunat\GRE\Model\StatusResponse;
 use Greenter\Sunat\GRE\Model\StatusResponseError;
+use Greenter\Ws\Services\CustomErrorCodes;
 use Mockery;
 use PHPUnit\Framework\TestCase;
 
@@ -82,7 +83,7 @@ class GreSenderTest extends TestCase
                 ])
             );
         $sender = new GreSender($api);
-        $result = $sender->status('a.b.c');
+        $result = $sender->getStatus('a.b.c');
         $cdr = $result->getCdrResponse();
         $this->assertTrue($result->isSuccess());
         $this->assertNotEmpty($result->getCdrZip());
@@ -100,7 +101,7 @@ class GreSenderTest extends TestCase
                 $this->createException(500, new CpeError(['cod' => '500', 'msg' => 'Internal Server Error'])),
             ]);
         $sender = new GreSender($api);
-        $result = $sender->status('a.b.c');
+        $result = $sender->getStatus('a.b.c');
 
         $this->assertFalse($result->isSuccess());
         $this->assertEmpty($result->getCode());
@@ -126,16 +127,67 @@ class GreSenderTest extends TestCase
                 ])
             );
         $sender = new GreSender($api);
-        $result = $sender->status('a.b.c');
+        $result = $sender->getStatus('a.b.c');
 
         $this->assertFalse($result->isSuccess());
         $this->assertEquals('98', $result->getCode());
 
-        $result = $sender->status('a.b.c');
+        $result = $sender->getStatus('a.b.c');
 
         $this->assertFalse($result->isSuccess());
         $this->assertEquals('99', $result->getCode());
         $this->assertEquals('1345', $result->getError()->getCode());
+    }
+
+    public function testLazyApiIsCreatedOnce(): void
+    {
+        $api = Mockery::mock(CpeApiInterface::class);
+        $api->shouldReceive('enviarCpe')->andReturn(new CpeResponse(['num_ticket' => 'a.b.c']));
+        $api->shouldReceive('consultarEnvio')->andReturn(new StatusResponse(['cod_respuesta' => '98']));
+        $calls = 0;
+        $sender = new GreSender(function () use ($api, &$calls) {
+            $calls++;
+
+            return $api;
+        });
+
+        $this->assertSame(0, $calls);
+        $this->assertTrue($sender->send('20600055519-09-T001-1', '<DespatchAdvice/>')->isSuccess());
+        $this->assertSame('98', $sender->getStatus('a.b.c')->getCode());
+        $this->assertSame(1, $calls);
+    }
+
+    /**
+     * Error de autenticación al obtener el token: se informa en el resultado, como en los servicios SOAP.
+     */
+    public function testAuthenticationErrorInResult(): void
+    {
+        $sender = new GreSender(function (): CpeApiInterface {
+            throw new ApiException('[401] Unauthorized', 401);
+        });
+
+        /**@var $result SummaryResult */
+        $result = $sender->send('20600055519-09-T001-1', '<DespatchAdvice/>');
+        $status = $sender->getStatus('a.b.c');
+
+        $this->assertFalse($result->isSuccess());
+        $this->assertSame(CustomErrorCodes::UNAUTHORIZED_CODE, $result->getError()->getCode());
+        $this->assertSame(CustomErrorCodes::UNAUTHORIZED_API_MSG, $result->getError()->getMessage());
+        $this->assertFalse($status->isSuccess());
+        $this->assertSame(CustomErrorCodes::UNAUTHORIZED_CODE, $status->getError()->getCode());
+    }
+
+    public function testAuthenticationBadRequestInResult(): void
+    {
+        $sender = new GreSender(function (): CpeApiInterface {
+            throw new ApiException('[400] invalid_grant', 400);
+        });
+
+        $result = $sender->send('20600055519-09-T001-1', '<DespatchAdvice/>');
+
+        $this->assertFalse($result->isSuccess());
+        $this->assertSame('API', $result->getError()->getCode());
+        $this->assertSame('[400] invalid_grant', $result->getError()->getMessage());
     }
 
     private function createException(int $code, object $data): ApiException

@@ -13,20 +13,21 @@ namespace Greenter\Ws\Services;
 use Greenter\Model\Response\Error;
 use Greenter\Model\Response\StatusResult;
 use Greenter\Services\InvalidServiceResponseException;
+use Greenter\Services\StatusServiceInterface;
 use SoapFault;
 
 /**
  * Class ExtService.
  */
-class ExtService extends BaseSunat
+class ExtService extends BaseSunat implements StatusServiceInterface
 {
     /**
-     * @param string $ticket
+     * @param string|null $ticket
      *
      * @return StatusResult
      * @throws InvalidServiceResponseException
      */
-    public function getStatus($ticket): StatusResult
+    public function getStatus(?string $ticket): StatusResult
     {
         try {
             return $this->getStatusInternal($ticket);
@@ -44,7 +45,7 @@ class ExtService extends BaseSunat
      * @throws SoapFault
      * @throws InvalidServiceResponseException
      */
-    private function getStatusInternal($ticket): StatusResult
+    private function getStatusInternal(?string $ticket): StatusResult
     {
         $params = [
             'ticket' => $ticket,

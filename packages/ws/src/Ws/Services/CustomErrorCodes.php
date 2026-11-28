@@ -21,4 +21,9 @@ final class CustomErrorCodes
      */
     public const UNAUTHORIZED_CODE = '0102';
     public const UNAUTHORIZED_MSG = 'Usuario o contraseña incorrectos (HTTP 401 Unauthorized).';
+
+    /**
+     * API REST (GRE): HTTP 401 al obtener el token o al usarlo.
+     */
+    public const UNAUTHORIZED_API_MSG = 'No autorizado (HTTP 401 Unauthorized): verificar las credenciales del API (client_id, client_secret) y la Clave SOL.';
 }
