@@ -15,6 +15,8 @@ use Greenter\Sunat\GRE\Api\CpeApiInterface;
 use Greenter\Sunat\GRE\ApiException;
 use Greenter\Sunat\GRE\Model\CpeDocument;
 use Greenter\Sunat\GRE\Model\CpeDocumentArchivo;
+use Greenter\Sunat\GRE\Model\CpeError;
+use Greenter\Sunat\GRE\Model\CpeErrorValidation;
 use Greenter\Sunat\GRE\Model\StatusResponse;
 use Greenter\Ws\Reader\CdrZipReader;
 use Greenter\Ws\Services\CustomErrorCodes;
@@ -26,7 +28,7 @@ use Greenter\Zip\ZipFly;
  *
  * Los errores del API, incluido el de autenticación al obtener el token, se informan en el resultado.
  */
-final class GreSender implements SenderInterface, StatusServiceInterface
+class GreSender implements SenderInterface, StatusServiceInterface
 {
     /**
      * @var CpeApiInterface|Closure(): CpeApiInterface
@@ -141,19 +143,25 @@ final class GreSender implements SenderInterface, StatusServiceInterface
 
     private function processException(ApiException $ex): Error
     {
-        if ($ex->getCode() === 401) {
-            return new Error(CustomErrorCodes::UNAUTHORIZED_CODE, CustomErrorCodes::UNAUTHORIZED_API_MSG);
-        }
-
         $resp = $ex->getResponseObject();
-        if ($ex->getCode() === 422 && $resp instanceof \Greenter\Sunat\GRE\Model\CpeErrorValidation) {
-            foreach ((array)$resp->getErrors() as $err) {
-                return new Error($err->getCod(), $err->getMsg());
-            }
-        } elseif ($ex->getCode() === 500 && $resp instanceof \Greenter\Sunat\GRE\Model\CpeError) {
-            return new Error($resp->getCod(), $resp->getMsg());
-        }
+        $error = match (true) {
+            $ex->getCode() === 401 => new Error(CustomErrorCodes::UNAUTHORIZED_CODE, CustomErrorCodes::UNAUTHORIZED_API_MSG),
+            $ex->getCode() === 422 && $resp instanceof CpeErrorValidation => $this->getValidationError($resp),
+            $ex->getCode() === 500 && $resp instanceof CpeError => new Error($resp->getCod(), $resp->getMsg()),
+            default => null,
+        };
 
-        return new Error('API', $ex->getMessage());
+        return $error ?? new Error('API', $ex->getMessage());
+    }
+
+    /**
+     * Primer error de validación (HTTP 422).
+     */
+    private function getValidationError(CpeErrorValidation $resp): ?Error
+    {
+        $errors = (array)$resp->getErrors();
+        $first = reset($errors);
+
+        return $first instanceof CpeError ? new Error($first->getCod(), $first->getMsg()) : null;
     }
 }

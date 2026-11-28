@@ -13,7 +13,9 @@ use Greenter\Sunat\GRE\Model\CpeErrorValidation;
 use Greenter\Sunat\GRE\Model\CpeResponse;
 use Greenter\Sunat\GRE\Model\StatusResponse;
 use Greenter\Sunat\GRE\Model\StatusResponseError;
+use Greenter\Services\StatusServiceInterface;
 use Greenter\Ws\Services\CustomErrorCodes;
+use Greenter\Ws\Services\ExtService;
 use Mockery;
 use PHPUnit\Framework\TestCase;
 
@@ -188,6 +190,44 @@ class GreSenderTest extends TestCase
         $this->assertFalse($result->isSuccess());
         $this->assertSame('API', $result->getError()->getCode());
         $this->assertSame('[400] invalid_grant', $result->getError()->getMessage());
+    }
+
+    /**
+     * HTTP 401 del API ya autenticado (token vencido o rechazado).
+     */
+    public function testUnauthorizedApiCalls(): void
+    {
+        $api = Mockery::mock(CpeApiInterface::class);
+        $api->shouldReceive('enviarCpe')->andThrow(new ApiException('[401] Unauthorized', 401));
+        $api->shouldReceive('consultarEnvio')->andThrow(new ApiException('[401] Unauthorized', 401));
+        $sender = new GreSender($api);
+
+        $result = $sender->send('20600055519-09-T001-1', '<DespatchAdvice/>');
+        $status = $sender->getStatus('a.b.c');
+
+        $this->assertFalse($result->isSuccess());
+        $this->assertSame(CustomErrorCodes::UNAUTHORIZED_CODE, $result->getError()->getCode());
+        $this->assertSame(CustomErrorCodes::UNAUTHORIZED_API_MSG, $result->getError()->getMessage());
+        $this->assertFalse($status->isSuccess());
+        $this->assertSame(CustomErrorCodes::UNAUTHORIZED_CODE, $status->getError()->getCode());
+    }
+
+    public function testValidationErrorWithoutDetails(): void
+    {
+        $api = Mockery::mock(CpeApiInterface::class);
+        $api->shouldReceive('enviarCpe')
+            ->andThrow($this->createException(422, new CpeErrorValidation(['cod' => '422', 'msg' => 'Unprocessable Entity', 'errors' => []])));
+
+        $result = (new GreSender($api))->send('20600055519-09-T001-1', '<DespatchAdvice/>');
+
+        $this->assertSame('API', $result->getError()->getCode());
+        $this->assertSame('TEST ERROR', $result->getError()->getMessage());
+    }
+
+    public function testImplementsStatusService(): void
+    {
+        $this->assertInstanceOf(StatusServiceInterface::class, new GreSender(Mockery::mock(CpeApiInterface::class)));
+        $this->assertInstanceOf(StatusServiceInterface::class, new ExtService());
     }
 
     private function createException(int $code, object $data): ApiException

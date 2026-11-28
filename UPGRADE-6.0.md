@@ -96,7 +96,25 @@ if (!$result->isSuccess()) {
 }
 ```
 
-### Autenticación del API GRE
+## `GreSender`
+
+`GreSender` ya no extiende `BaseSunat` (sus métodos `setClient()`, `setCodeProvider()`, `setCompressor()`, etc.
+no aplicaban al API REST). Recibe sus dependencias en el constructor:
+
+```php
+new GreSender(CpeApiInterface|Closure $api, ?CompressInterface $compressor = null, ?CdrZipReader $cdrReader = null);
+```
+
+Con un `Closure` el API se crea en el primer envío o consulta, y los errores de autenticación se informan en el resultado:
+
+```php
+$sender = new GreSender(fn () => $apiFactory->create($clientId, $secret, $user, $password));
+```
+
+`GreSender::status()` se renombra a `GreSender::getStatus()`, como en `ExtService`. Ambos implementan
+`Greenter\Services\StatusServiceInterface`.
+
+## Autenticación del API GRE
 
 `Api::send()`, `Api::sendXml()` y `Api::getStatus()` ya no lanzan `ApiException` cuando falla la obtención
 del token: el error se informa en el resultado, igual que en los servicios SOAP. Un HTTP 401 se informa
@@ -118,24 +136,6 @@ if (!$result->isSuccess() && $result->getError()->getCode() === '0102') {
     // credenciales inválidas
 }
 ```
-
-## `GreSender`
-
-`GreSender` ya no extiende `BaseSunat` (sus métodos `setClient()`, `setCodeProvider()`, `setCompressor()`, etc.
-no aplicaban al API REST). Recibe sus dependencias en el constructor:
-
-```php
-new GreSender(CpeApiInterface|Closure $api, ?CompressInterface $compressor = null, ?CdrZipReader $cdrReader = null);
-```
-
-Con un `Closure` el API se crea en el primer envío o consulta, y los errores de autenticación se informan en el resultado:
-
-```php
-$sender = new GreSender(fn () => $apiFactory->create($clientId, $secret, $user, $password));
-```
-
-`GreSender::status()` se renombra a `GreSender::getStatus()`, como en `ExtService`. Ambos implementan
-`Greenter\Services\StatusServiceInterface`.
 
 ## Verificación TLS
 
