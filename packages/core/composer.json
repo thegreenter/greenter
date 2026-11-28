@@ -22,7 +22,8 @@
     },
     "autoload": {
         "psr-4": {
-            "Greenter\\": "src/Core/"
+            "Greenter\\": "src/Core/",
+            "Greenter\\Core\\": "src/Contracts/"
         }
     },
     "autoload-dev": {

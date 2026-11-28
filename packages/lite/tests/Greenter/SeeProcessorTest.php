@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Greenter;
 
 use Greenter\Api;
-use Greenter\Api\ApiFactory;
+use Greenter\Ws\Api\ApiFactory;
 use Greenter\Data\Generator\InvoiceFullStore;
 use Greenter\Data\GeneratorFactory;
 use Greenter\Model\Response\SummaryResult;
@@ -16,7 +16,7 @@ use Greenter\Sunat\GRE\Api\CpeApiInterface;
 use Greenter\Sunat\GRE\ApiException;
 use Greenter\Sunat\GRE\Model\CpeResponse;
 use Greenter\Sunat\GRE\Model\StatusResponse;
-use Greenter\Validator\ErrorCodeProviderInterface;
+use Greenter\Core\Validator\ErrorCodeProviderInterface;
 use Greenter\Ws\Builder\DocumentNoSupportException;
 use Greenter\Ws\Reader\XmlReaderException;
 use Greenter\Ws\Services\SoapClient;

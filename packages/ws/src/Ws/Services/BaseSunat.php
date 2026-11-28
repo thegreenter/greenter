@@ -13,12 +13,12 @@ namespace Greenter\Ws\Services;
 use Greenter\Model\Response\BillResult;
 use Greenter\Model\Response\CdrResponse;
 use Greenter\Model\Response\Error;
-use Greenter\Validator\ErrorCodeProviderInterface;
+use Greenter\Core\Validator\ErrorCodeProviderInterface;
 use Greenter\Ws\Reader\CdrReaderInterface;
 use Greenter\Ws\Reader\CdrZipReader;
-use Greenter\Zip\CompressInterface;
-use Greenter\Zip\DecompressInterface;
-use Greenter\Zip\ZipFly;
+use Greenter\Ws\Zip\CompressInterface;
+use Greenter\Ws\Zip\DecompressInterface;
+use Greenter\Ws\Zip\ZipFly;
 use SoapFault;
 
 /**

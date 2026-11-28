@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Greenter\Ws\Api;
 
-use Greenter\Api\GreSender;
+use Greenter\Ws\Api\GreSender;
 use Greenter\Model\Response\SummaryResult;
 use Greenter\Sunat\GRE\Api\CpeApiInterface;
 use Greenter\Sunat\GRE\ApiException;

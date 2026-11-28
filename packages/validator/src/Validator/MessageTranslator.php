@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Greenter\Validator;
 
+use Greenter\Core\Validator\ErrorCodeProviderInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**

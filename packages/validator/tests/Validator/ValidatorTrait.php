@@ -12,8 +12,8 @@ namespace Tests\Greenter\Validator;
 
 use Greenter\Model\Company\Address;
 use Greenter\Model\Company\Company;
-use Greenter\Validator\DocumentValidatorInterface;
-use Greenter\Validator\ErrorCodeProviderInterface;
+use Greenter\Core\Validator\DocumentValidatorInterface;
+use Greenter\Core\Validator\ErrorCodeProviderInterface;
 use Greenter\Validator\SymfonyValidator;
 
 /**

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Greenter\Ws\Reader;
 
 use Greenter\Model\Response\CdrResponse;
-use Greenter\Zip\DecompressInterface;
-use Greenter\Zip\ZipDecompressDecorator;
-use Greenter\Zip\ZipFly;
+use Greenter\Ws\Zip\DecompressInterface;
+use Greenter\Ws\Zip\ZipDecompressDecorator;
+use Greenter\Ws\Zip\ZipFly;
 
 /**
  * Lee el CDR (constancia de recepción) desde el zip que devuelve SUNAT.

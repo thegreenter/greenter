@@ -6,7 +6,7 @@ namespace Tests\Greenter\Ws\Reader;
 
 use Greenter\Ws\Reader\CdrZipReader;
 use Greenter\Ws\Reader\XmlReaderException;
-use Greenter\Zip\ZipFly;
+use Greenter\Ws\Zip\ZipFly;
 use PHPUnit\Framework\TestCase;
 
 class CdrZipReaderTest extends TestCase

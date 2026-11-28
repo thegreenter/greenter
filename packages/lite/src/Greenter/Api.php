@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Greenter;
 
-use Greenter\Api\ApiFactory;
-use Greenter\Api\GreSender;
-use Greenter\Api\InMemoryStore;
+use Greenter\Ws\Api\ApiFactory;
+use Greenter\Ws\Api\GreSender;
+use Greenter\Ws\Api\InMemoryStore;
 use Greenter\Factory\GreSenderResolver;
 use Greenter\Factory\XmlBuilderResolver;
 use Greenter\Model\Despatch\Despatch;

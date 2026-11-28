@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Greenter\Ws\Api;
 
 use DateTime;
-use Greenter\Api\ApiFactory;
-use Greenter\Api\InMemoryStore;
+use Greenter\Ws\Api\ApiFactory;
+use Greenter\Ws\Api\InMemoryStore;
 use Greenter\Services\InvalidServiceResponseException;
 use Greenter\Sunat\GRE\Api\AuthApiInterface;
 use Greenter\Sunat\GRE\Api\CpeApi;

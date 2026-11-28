@@ -14,7 +14,7 @@ use Greenter\Model\DocumentInterface;
 use Greenter\Model\Response\BillResult;
 use Greenter\Model\Sale\Invoice;
 use Greenter\See;
-use Greenter\Validator\ErrorCodeProviderInterface;
+use Greenter\Core\Validator\ErrorCodeProviderInterface;
 use Greenter\Ws\Services\SunatEndpoints;
 use Tests\Greenter\Processor\FeProcessorBase;
 

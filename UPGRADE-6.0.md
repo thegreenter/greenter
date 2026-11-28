@@ -13,6 +13,64 @@ herramientas como `symfony/phpunit-bridge` o un `set_error_handler`).
 }
 ```
 
+## Namespaces
+
+Cada paquete tiene su propio namespace. Actualizar los `use` según esta tabla (no hay alias de los nombres anteriores);
+los modelos (`Greenter\Model\*`), `Greenter\See`, `Greenter\Api` y los paquetes `greenter/validator`,
+`greenter/report` y `greenter/xml` no cambian.
+
+| Paquete | Antes | Ahora |
+|---|---|---|
+| `greenter/core` | `Greenter\Validator\DocumentValidatorInterface` | `Greenter\Core\Validator\DocumentValidatorInterface` |
+| `greenter/core` | `Greenter\Validator\ErrorCodeProviderInterface` | `Greenter\Core\Validator\ErrorCodeProviderInterface` |
+| `greenter/core` | `Greenter\Report\ReportInterface` | `Greenter\Core\Report\ReportInterface` |
+| `greenter/cpe-validator` | `Greenter\Validator\Xml\*`, `Resolver\*`, `Entity\*`, `Parser\*` | `Greenter\CpeValidator\Xml\*`, `Resolver\*`, `Entity\*`, `Parser\*` |
+| `greenter/xcodes` | `Greenter\Validator\XmlErrorCodeProvider` | `Greenter\XCodes\XmlErrorCodeProvider` |
+| `greenter/htmltopdf` | `Greenter\Report\PdfReport` | `Greenter\HtmlToPdf\PdfReport` |
+| `greenter/xml-parser` | `Greenter\Xml\Parser\*Parser`, `Greenter\Xml\XmlReader` | `Greenter\XmlParser\*Parser`, `Greenter\XmlParser\XmlReader` |
+| `greenter/ws` | `Greenter\Zip\*` | `Greenter\Ws\Zip\*` |
+| `greenter/ws` | `Greenter\Api\ApiFactory`, `GreSender`, `InMemoryStore` | `Greenter\Ws\Api\ApiFactory`, `GreSender`, `InMemoryStore` |
+
+_Antes_
+```php
+use Greenter\Report\PdfReport;
+use Greenter\Validator\XmlErrorCodeProvider;
+use Greenter\Xml\Parser\InvoiceParser;
+```
+
+_Ahora_
+```php
+use Greenter\HtmlToPdf\PdfReport;
+use Greenter\XCodes\XmlErrorCodeProvider;
+use Greenter\XmlParser\InvoiceParser;
+```
+
+### XSL de `greenter/cpe-validator`
+
+Los XSL de validación llaman a `XsltFunctions` por su nombre completo, que también cambia. Hay que actualizarlos
+(o volver a generarlos) con el nombre nuevo:
+
+_Antes_
+```xml
+<xsl:if test="php:function('Greenter\Validator\Xml\XsltFunctions::matches', '^(2.1)$', string($ublVesion)) = 1">
+```
+
+_Ahora_
+```xml
+<xsl:if test="php:function('Greenter\CpeValidator\Xml\XsltFunctions::matches', '^(2.1)$', string($ublVesion)) = 1">
+```
+
+Por ejemplo, en Linux:
+
+```bash
+grep -rl 'Greenter\\Validator\\Xml\\XsltFunctions' /ruta/xsl | xargs sed -i 's/Greenter\\Validator\\Xml\\XsltFunctions/Greenter\\CpeValidator\\Xml\\XsltFunctions/g'
+```
+
+**Importante:** con un XSL sin actualizar, `XslValidator::validate()` no lanza una excepción: PHP emite el aviso
+`XSLTProcessor::transformToXml(): Unable to call handler Greenter\Validator\Xml\XsltFunctions::matches()`,
+las reglas que usan esa función no se evalúan y la validación puede terminar **sin errores**. Revisar los logs
+por ese aviso después de actualizar.
+
 ## `FeFactory` y `See::getFactory()`
 
 Se eliminan. Para el último XML firmado usar `See::getLastXml()`; para construir, firmar y enviar

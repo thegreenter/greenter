@@ -9,8 +9,8 @@ use Greenter\Model\Response\CdrResponse;
 use Greenter\Ws\Reader\CdrReaderInterface;
 use Greenter\Ws\Services\BillSender;
 use Greenter\Ws\Services\WsClientInterface;
-use Greenter\Zip\CompressInterface;
-use Greenter\Zip\DecompressInterface;
+use Greenter\Ws\Zip\CompressInterface;
+use Greenter\Ws\Zip\DecompressInterface;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 

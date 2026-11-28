@@ -10,7 +10,7 @@ declare(strict_types=1);
 
 namespace Tests\Greenter\Ws\Zip;
 
-use Greenter\Zip\ZipFly;
+use Greenter\Ws\Zip\ZipFly;
 use PHPUnit\Framework\TestCase;
 use PhpZip\Exception\InvalidArgumentException as InvalidArgumentExceptionPhpZip;
 

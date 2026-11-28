@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Greenter\Report;
 
+use Greenter\Core\Report\ReportInterface;
 use Greenter\Model\DocumentInterface;
 use Greenter\Model\TimeZonePe;
 use Greenter\Report\Extension\ReportTwigExtension;

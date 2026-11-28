@@ -10,9 +10,9 @@ declare(strict_types=1);
 
 namespace Tests\Greenter\Ws\Zip;
 
-use Greenter\Zip\DecompressInterface;
-use Greenter\Zip\ZipDecompressDecorator;
-use Greenter\Zip\ZipFly;
+use Greenter\Ws\Zip\DecompressInterface;
+use Greenter\Ws\Zip\ZipDecompressDecorator;
+use Greenter\Ws\Zip\ZipFly;
 use PHPUnit\Framework\TestCase;
 
 /**

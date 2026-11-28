@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Greenter;
 
 use Greenter\Api;
-use Greenter\Api\ApiFactory;
+use Greenter\Ws\Api\ApiFactory;
 use Greenter\Data\Generator\Despatch2022Store;
 use Greenter\Data\Generator\InvoiceFullStore;
 use Greenter\Data\GeneratorFactory;
