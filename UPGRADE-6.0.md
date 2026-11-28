@@ -99,6 +99,17 @@ if (!$result->isSuccess()) {
 ## Verificación TLS
 
 `SoapClient` verifica el certificado TLS del servidor por defecto (en 5.x solo con `SoapClient::createSecure()`).
+
+Si el certificado del servidor no es de confianza (CA propia, proxy corporativo que intercepta TLS,
+sistema sin certificados raíz actualizados), el envío falla. El resultado trae el error
+`HTTP` - `Could not connect to host` (`SoapFault` con `faultcode` `HTTP`) y PHP emite los avisos:
+
+```
+SoapClient::__doRequest(): SSL operation failed with code 1. OpenSSL Error messages:
+error:0A000086:SSL routines::certificate verify failed
+SoapClient::__doRequest(): Failed to enable crypto
+```
+
 Para usar otro certificado de autoridad (CA):
 
 ```php
@@ -113,3 +124,9 @@ $client = new SoapClient('', [
     'stream_context' => stream_context_create(['ssl' => [/* opciones */]]),
 ]);
 ```
+
+### Firma del constructor de `SoapClient`
+
+Los parámetros del constructor tienen tipo: `__construct(?string $wsdl = '', array $parameters = [])`
+(antes `__construct($wsdl = '', $parameters = [])`). Las subclases que sobrescriban el constructor deben
+usar una firma compatible.

@@ -7,7 +7,8 @@ Los cambios notables de cada lanzamiento serán documentados en este archivo.
 - **BC** Requerir `twig/twig` `^3.31.1` (sin versiones con CVEs conocidos) y `symfony/validator` `^6.4 || ^7.4.23`.
 - **BC** Se elimina `FeFactory`, `FactoryInterface` y `See::getFactory()`: usar `DocumentProcessor`, `See::getLastXml()` y `See::getProcessor()`.
 - **BC** `greenter/ws`: se eliminan las propiedades públicas `compressor`, `decompressor` y `cdrReader` de `BaseSunat`, usar `setCompressor()`, `setDecompressor()` y `setCdrReader()`.
-- **BC** **Seguridad** `SoapClient` verifica el certificado TLS del servidor por defecto.
+- **BC** **Seguridad** `SoapClient` verifica el certificado TLS del servidor por defecto (ver UPGRADE-6.0.md si el servidor usa una CA propia).
+- **BC** `SoapClient::__construct(?string $wsdl = '', array $parameters = [])`: parámetros con tipo.
 - `greenter/validator`: constraints con argumentos con nombre (sin deprecaciones en symfony/validator 7.4).
 - CI: PHP 8.1, 8.3 y 8.4.
 
