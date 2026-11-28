@@ -22,11 +22,9 @@ class XslValidatorTest extends TestCase
         $validator->validate('a.xml', $docEmpty);
     }
 
-    /**
-     * @dataProvider functionsClassProvider
-     */
-    public function testXsltFunctions(string $functionsClass): void
+    public function testXsltFunctions(): void
     {
+        $functionsClass = XsltFunctions::class;
         $xsl = new DOMDocument();
         $xsl->loadXML(<<<XSL
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:php="http://php.net/xsl">
@@ -48,15 +46,6 @@ XSL);
         $validator->setXsl($xsl);
 
         $this->assertCount(1, $validator->validate('a.xml', $doc));
-        $this->assertStringContainsString($functionsClass, (string)$xsl->saveXML(), 'No modifica el XSL recibido');
-    }
-
-    public function functionsClassProvider(): array
-    {
-        return [
-            'actual' => [XsltFunctions::class],
-            'anterior a v6' => ['Greenter\\Validator\\Xml\\XsltFunctions'],
-        ];
     }
 
     private function createResultParserMock(): ResultParserInterface

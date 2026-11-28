@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Greenter\CpeValidator\Xml;
 
-use DOMAttr;
 use DOMDocument;
-use DOMXPath;
 use Greenter\CpeValidator\Entity\CpeError;
 use Greenter\CpeValidator\Parser\ResultParserInterface;
 use InvalidArgumentException;
@@ -14,10 +12,6 @@ use XSLTProcessor;
 
 class XslValidator implements XslValidatorInterface
 {
-    /**
-     * Nombre de XsltFunctions antes de v6, usado en los XSL generados con versiones anteriores.
-     */
-    private const LEGACY_FUNCTIONS_CLASS = 'Greenter\\Validator\\Xml\\XsltFunctions';
 
     /**
      * @var DOMDocument
@@ -39,13 +33,9 @@ class XslValidator implements XslValidatorInterface
         $this->errorParser = $errorParser;
     }
 
-    /**
-     * Las llamadas `php:function` a XsltFunctions con el namespace anterior a v6
-     * (`Greenter\Validator\Xml\XsltFunctions`) se actualizan al actual.
-     */
     public function setXsl(DOMDocument $xslDocument)
     {
-        $this->xslDocument = $this->upgradeLegacyFunctions($xslDocument);
+        $this->xslDocument = $xslDocument;
     }
 
     /**
@@ -75,23 +65,6 @@ class XslValidator implements XslValidatorInterface
         libxml_use_internal_errors($state);
 
         return $errors;
-    }
-
-    private function upgradeLegacyFunctions(DOMDocument $xslDocument): DOMDocument
-    {
-        $query = sprintf('//@*[contains(., "%s::")]', self::LEGACY_FUNCTIONS_CLASS);
-        $nodes = (new DOMXPath($xslDocument))->query($query);
-        if ($nodes === false || $nodes->length === 0) {
-            return $xslDocument;
-        }
-
-        $document = clone $xslDocument;
-        foreach ((new DOMXPath($document))->query($query) as $attr) {
-            /** @var DOMAttr $attr */
-            $attr->value = str_replace(self::LEGACY_FUNCTIONS_CLASS.'::', XsltFunctions::class.'::', $attr->value);
-        }
-
-        return $document;
     }
 
     /**

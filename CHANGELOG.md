@@ -14,7 +14,7 @@ Los cambios notables de cada lanzamiento serán documentados en este archivo.
 - Nueva interfaz `Greenter\Services\StatusServiceInterface` (consulta de ticket), implementada por `ExtService` y `GreSender`.
 - Nuevo `Greenter\Ws\Reader\CdrZipReader` para leer el CDR desde el zip, compartido por los servicios SOAP y REST.
 - **BC** Un namespace por paquete (ver la tabla en UPGRADE-6.0.md): `greenter/cpe-validator` => `Greenter\CpeValidator\`, `greenter/xcodes` => `Greenter\XCodes\`, `greenter/htmltopdf` => `Greenter\HtmlToPdf\`, `greenter/xml-parser` => `Greenter\XmlParser\`, `greenter/ws` => `Greenter\Ws\` (incluye `Ws\Zip` y `Ws\Api`) y las interfaces de `greenter/core` `DocumentValidatorInterface`, `ErrorCodeProviderInterface` y `ReportInterface` => `Greenter\Core\`. Los modelos (`Greenter\Model\*`), `See` y `Api` no cambian.
-- `greenter/cpe-validator`: los XSL que llaman a `Greenter\Validator\Xml\XsltFunctions` siguen funcionando, `XslValidator` actualiza el nombre al cargarlos.
+- **BC** `greenter/cpe-validator`: los XSL deben llamar a `Greenter\CpeValidator\Xml\XsltFunctions::matches` (antes `Greenter\Validator\Xml\XsltFunctions::matches`), ver UPGRADE-6.0.md.
 - `greenter/validator`: constraints con argumentos con nombre (sin deprecaciones en symfony/validator 7.4).
 - CI: PHP 8.1, 8.3 y 8.4.
 

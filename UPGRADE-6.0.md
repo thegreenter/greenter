@@ -45,8 +45,31 @@ use Greenter\XCodes\XmlErrorCodeProvider;
 use Greenter\XmlParser\InvoiceParser;
 ```
 
-Los XSL de `greenter/cpe-validator` que llaman a `php:function('Greenter\Validator\Xml\XsltFunctions::matches', ...)`
-siguen funcionando: `XslValidator` cambia ese nombre por `Greenter\CpeValidator\Xml\XsltFunctions` al cargarlos.
+### XSL de `greenter/cpe-validator`
+
+Los XSL de validación llaman a `XsltFunctions` por su nombre completo, que también cambia. Hay que actualizarlos
+(o volver a generarlos) con el nombre nuevo:
+
+_Antes_
+```xml
+<xsl:if test="php:function('Greenter\Validator\Xml\XsltFunctions::matches', '^(2.1)$', string($ublVesion)) = 1">
+```
+
+_Ahora_
+```xml
+<xsl:if test="php:function('Greenter\CpeValidator\Xml\XsltFunctions::matches', '^(2.1)$', string($ublVesion)) = 1">
+```
+
+Por ejemplo, en Linux:
+
+```bash
+grep -rl 'Greenter\\Validator\\Xml\\XsltFunctions' /ruta/xsl | xargs sed -i 's/Greenter\\Validator\\Xml\\XsltFunctions/Greenter\\CpeValidator\\Xml\\XsltFunctions/g'
+```
+
+**Importante:** con un XSL sin actualizar, `XslValidator::validate()` no lanza una excepción: PHP emite el aviso
+`XSLTProcessor::transformToXml(): Unable to call handler Greenter\Validator\Xml\XsltFunctions::matches()`,
+las reglas que usan esa función no se evalúan y la validación puede terminar **sin errores**. Revisar los logs
+por ese aviso después de actualizar.
 
 ## `FeFactory` y `See::getFactory()`
 
