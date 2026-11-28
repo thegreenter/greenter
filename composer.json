@@ -45,17 +45,18 @@
         "psr-4": {
             "Greenter\\": [
                 "packages/core/src/Core/",
-                "packages/cpe-validator/src/",
-                "packages/data/src/",
-                "packages/htmltopdf/src/",
-                "packages/lite/src/Greenter/",
-                "packages/report/src/",
-                "packages/validator/src/",
-                "packages/ws/src/",
-                "packages/xcodes/src/",
-                "packages/xml-parser/src/",
-                "packages/xml/src/"
-            ]
+                "packages/lite/src/Greenter/"
+            ],
+            "Greenter\\Core\\": "packages/core/src/Contracts/",
+            "Greenter\\CpeValidator\\": "packages/cpe-validator/src/",
+            "Greenter\\Data\\": "packages/data/src/Data/",
+            "Greenter\\HtmlToPdf\\": "packages/htmltopdf/src/",
+            "Greenter\\Report\\": "packages/report/src/Report/",
+            "Greenter\\Validator\\": "packages/validator/src/Validator/",
+            "Greenter\\Ws\\": "packages/ws/src/Ws/",
+            "Greenter\\XCodes\\": "packages/xcodes/src/",
+            "Greenter\\Xml\\": "packages/xml/src/Xml/",
+            "Greenter\\XmlParser\\": "packages/xml-parser/src/"
         }
     },
     "autoload-dev": {

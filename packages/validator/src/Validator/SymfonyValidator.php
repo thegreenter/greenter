@@ -10,6 +10,8 @@ declare(strict_types=1);
 
 namespace Greenter\Validator;
 
+use Greenter\Core\Validator\DocumentValidatorInterface;
+use Greenter\Core\Validator\ErrorCodeProviderInterface;
 use Greenter\Model\DocumentInterface;
 use Greenter\Validator\Metadata\CustomMetadataFactory;
 use Symfony\Component\Validator\ConstraintViolationListInterface;

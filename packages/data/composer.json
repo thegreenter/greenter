@@ -20,7 +20,7 @@
     },
     "autoload": {
         "psr-4": {
-            "Greenter\\": "src/"
+            "Greenter\\Data\\": "src/Data/"
         }
     },
     "extra": {

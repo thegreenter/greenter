@@ -26,7 +26,7 @@
     },
     "autoload": {
         "psr-4": {
-            "Greenter\\": "src/"
+            "Greenter\\Report\\": "src/Report/"
         }
     },
     "autoload-dev": {

@@ -9,7 +9,7 @@ use Greenter\Model\Voided\Reversion;
 use Greenter\Model\Voided\Voided;
 use Greenter\Processor\SenderResolverInterface;
 use Greenter\Services\SenderInterface;
-use Greenter\Validator\ErrorCodeProviderInterface;
+use Greenter\Core\Validator\ErrorCodeProviderInterface;
 use Greenter\Ws\Services\BillSender;
 use Greenter\Ws\Services\SummarySender;
 use Greenter\Ws\Services\WsClientInterface;

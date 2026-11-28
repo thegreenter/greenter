@@ -13,7 +13,7 @@ namespace Tests\Greenter\Ws\Services;
 use Greenter\Model\Response\BillResult;
 use Greenter\Model\Response\CdrResponse;
 use Greenter\Services\SenderInterface;
-use Greenter\Validator\ErrorCodeProviderInterface;
+use Greenter\Core\Validator\ErrorCodeProviderInterface;
 use Greenter\Ws\Services\BillSender;
 use Greenter\Ws\Services\ExtService;
 use Greenter\Ws\Services\SoapClient;

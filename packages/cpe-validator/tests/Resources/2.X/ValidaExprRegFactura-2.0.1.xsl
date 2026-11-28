@@ -6,7 +6,7 @@
                 xmlns:php="http://php.net/xsl">
     <xsl:template match="/*">
         <xsl:variable name="ublVesion" select="cbc:UBLVersionID" />
-            <xsl:if test="not(php:function('Greenter\Validator\Xml\XsltFunctions::matches', '^(2.1)$', string($ublVesion)) = 1)">
+            <xsl:if test="not(php:function('Greenter\CpeValidator\Xml\XsltFunctions::matches', '^(2.1)$', string($ublVesion)) = 1)">
                 <xsl:variable name="result" select="concat('1|2074|UBLVersionID - La versión del UBL no es correcta|Invoice/UBLVersionID|', $ublVesion)"/>
                 <xsl:message terminate="yes">
                     <xsl:value-of select="$result"/>

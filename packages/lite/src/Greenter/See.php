@@ -19,7 +19,7 @@ use Greenter\Model\Response\BaseResult;
 use Greenter\Model\Response\StatusResult;
 use Greenter\Processor\DocumentProcessor;
 use Greenter\Processor\SignedXmlSigner;
-use Greenter\Validator\ErrorCodeProviderInterface;
+use Greenter\Core\Validator\ErrorCodeProviderInterface;
 use Greenter\Ws\Builder\DocumentNoSupportException;
 use Greenter\Ws\Reader\XmlFilenameExtractor;
 use Greenter\Ws\Reader\XmlReader;

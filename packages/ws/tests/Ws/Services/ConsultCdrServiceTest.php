@@ -10,7 +10,7 @@ declare(strict_types=1);
 
 namespace Tests\Greenter\Ws\Services;
 
-use Greenter\Validator\ErrorCodeProviderInterface;
+use Greenter\Core\Validator\ErrorCodeProviderInterface;
 use Greenter\Ws\Services\ConsultCdrService;
 use Greenter\Ws\Services\WsClientInterface;
 use Mockery;

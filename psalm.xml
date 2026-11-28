@@ -6,6 +6,7 @@
     xsi:schemaLocation="https://getpsalm.org/schema/config vendor/vimeo/psalm/config.xsd"
 >
     <projectFiles>
+        <directory name="packages/core/src/Contracts" />
         <directory name="packages/core/src/Core" />
         <directory name="packages/cpe-validator/src" />
         <directory name="packages/data/src" />

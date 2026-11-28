@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Greenter\Factory;
 
-use Greenter\Api\ApiFactory;
-use Greenter\Api\GreSender;
+use Greenter\Ws\Api\ApiFactory;
+use Greenter\Ws\Api\GreSender;
 use Greenter\Processor\SenderResolverInterface;
 use Greenter\Services\SenderInterface;
 
