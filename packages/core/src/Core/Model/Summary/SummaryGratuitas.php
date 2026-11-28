@@ -17,28 +17,28 @@ class SummaryGratuitas
      *
      * @var float|null
      */
-    private $mtoGravadas;
+    private ?float $mtoGravadas = null;
 
     /**
      * Operaciones gratuitas exoneradas (catálogo 11: 07).
      *
      * @var float|null
      */
-    private $mtoExoneradas;
+    private ?float $mtoExoneradas = null;
 
     /**
      * Operaciones gratuitas inafectas (catálogo 11: 08).
      *
      * @var float|null
      */
-    private $mtoInafectas;
+    private ?float $mtoInafectas = null;
 
     /**
      * Operaciones gratuitas de exportación (catálogo 11: 09).
      *
      * @var float|null
      */
-    private $mtoExportacion;
+    private ?float $mtoExportacion = null;
 
     /**
      * IGV de las operaciones gratuitas (tributo 9996 - GRA).
@@ -47,7 +47,7 @@ class SummaryGratuitas
      *
      * @var float|null
      */
-    private $mtoIgv;
+    private ?float $mtoIgv = null;
 
     /**
      * @return float|null

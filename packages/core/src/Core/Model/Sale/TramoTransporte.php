@@ -15,49 +15,49 @@ class TramoTransporte
      *
      * @var string|null
      */
-    private $id;
+    private ?string $id = null;
 
     /**
      * Punto de origen del viaje (campo 119, cac:PlannedPickupTransportEvent/cac:Location/cbc:ID).
      *
      * @var string|null
      */
-    private $ubigeoOrigen;
+    private ?string $ubigeoOrigen = null;
 
     /**
      * Punto de destino del viaje (campo 120, cac:PlannedDeliveryTransportEvent/cac:Location/cbc:ID).
      *
      * @var string|null
      */
-    private $ubigeoDestino;
+    private ?string $ubigeoDestino = null;
 
     /**
      * Descripción del tramo (campo 121, cbc:CarrierServiceInstructions).
      *
      * @var string|null
      */
-    private $descripcion;
+    private ?string $descripcion = null;
 
     /**
      * Valor preliminar referencial sobre la carga efectiva por el tramo virtual recorrido (campo 122, cac:DeliveryTerms/cbc:Amount).
      *
      * @var float|null
      */
-    private $valorCargaEfectiva;
+    private ?float $valorCargaEfectiva = null;
 
     /**
      * Valor preliminar referencial por carga útil nominal, tratándose de más de un vehículo (campo 127, cbc:DeclaredForCarriageValueAmount).
      *
      * @var float|null
      */
-    private $valorCargaNominal;
+    private ?float $valorCargaNominal = null;
 
     /**
      * Los vehículos del tramo (campos 123 a 126 y 128, cac:TransportHandlingUnit).
      *
      * @var VehiculoTransporte[]|null
      */
-    private $vehiculos;
+    private ?array $vehiculos = null;
 
     /**
      * @return string|null

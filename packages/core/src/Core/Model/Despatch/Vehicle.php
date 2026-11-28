@@ -9,23 +9,23 @@ class Vehicle
     /**
      * @var string
      */
-    private $placa;
+    private ?string $placa = null;
     /**
      * @var string
      */
-    private $nroCirculacion;
+    private ?string $nroCirculacion = null;
     /**
      * @var string
      */
-    private $codEmisor;
+    private ?string $codEmisor = null;
     /**
      * @var string
      */
-    private $nroAutorizacion;
+    private ?string $nroAutorizacion = null;
     /**
      * @var Vehicle[]
      */
-    private $secundarios;
+    private ?array $secundarios = null;
 
     /**
      * @return string

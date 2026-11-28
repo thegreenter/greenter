@@ -18,27 +18,27 @@ class Direction
     /**
      * @var string
      */
-    private $ubigueo;
+    private ?string $ubigueo = null;
 
     /**
      * Direccion completa y detallada.
      *
      * @var string
      */
-    private $direccion;
+    private ?string $direccion = null;
 
     /**
      * Código de establecimiento de punto de llegada.
      *
      * @var string
      */
-    private $codLocal;
+    private ?string $codLocal = null;
     /**
      * Número de RUC asociado al punto de llegada.
      *
      * @var string
      */
-    private $ruc;
+    private ?string $ruc = null;
     /**
      * Latitud del punto de georreferencia, en grados decimales (cbc:LatitudeDegreesMeasure),
      * hasta 3 enteros y 8 decimales.
@@ -48,14 +48,14 @@ class Direction
      *
      * @var float|null
      */
-    private $latitud;
+    private ?float $latitud = null;
     /**
      * Longitud del punto de georreferencia, en grados decimales (cbc:LongitudeDegreesMeasure),
      * hasta 3 enteros y 8 decimales.
      *
      * @var float|null
      */
-    private $longitud;
+    private ?float $longitud = null;
     /**
      * Direction constructor.
      *

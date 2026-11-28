@@ -25,56 +25,56 @@ class Retention implements DocumentInterface
      *
      * @var string
      */
-    private $serie;
+    private ?string $serie = null;
 
     /**
      * @var string
      */
-    private $correlativo;
+    private ?string $correlativo = null;
 
     /**
      * @var DateTimeInterface
      */
-    private $fechaEmision;
+    private ?DateTimeInterface $fechaEmision = null;
 
     /**
      * @var Company
      */
-    private $company;
+    private ?Company $company = null;
 
     /**
      * @var Client
      */
-    private $proveedor;
+    private ?Client $proveedor = null;
 
     /**
      * @var string
      */
-    private $regimen;
+    private ?string $regimen = null;
 
     /**
      * @var float
      */
-    private $tasa;
+    private ?float $tasa = null;
 
     /**
      * Importe total Retenido.
      *
      * @var float
      */
-    private $impRetenido;
+    private ?float $impRetenido = null;
 
     /**
      * Importe total Pagado.
      *
      * @var float
      */
-    private $impPagado;
+    private ?float $impPagado = null;
 
     /**
      * @var string
      */
-    private $observacion;
+    private ?string $observacion = null;
 
     /**
      * Monto de redondeo del importe total pagado (cbc:PayableRoundingAmount).
@@ -83,14 +83,14 @@ class Retention implements DocumentInterface
      *
      * @var float|null
      */
-    private $redondeo;
+    private ?float $redondeo = null;
 
     /**
      * Dato del Comprobante relacionado.
      *
      * @var RetentionDetail[]
      */
-    private $details;
+    private ?array $details = null;
 
     /**
      * @return string

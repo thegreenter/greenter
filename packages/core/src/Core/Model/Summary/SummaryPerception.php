@@ -21,35 +21,35 @@ class SummaryPerception
      *
      * @var string
      */
-    private $codReg;
+    private ?string $codReg = null;
 
     /**
      * Tasa de la percepción.
      *
      * @var float
      */
-    private $tasa;
+    private ?float $tasa = null;
 
     /**
      * Base imponible percepción.
      *
      * @var float
      */
-    private $mtoBase;
+    private ?float $mtoBase = null;
 
     /**
      * Monto de la percepción.
      *
      * @var float
      */
-    private $mto;
+    private ?float $mto = null;
 
     /**
      * Monto total a cobrar incluida la percepción.
      *
      * @var float
      */
-    private $mtoTotal;
+    private ?float $mtoTotal = null;
 
     /**
      * @return string

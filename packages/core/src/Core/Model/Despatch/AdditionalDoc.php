@@ -14,24 +14,24 @@ class AdditionalDoc
      *
      * @var string
      */
-    private $tipoDesc;
+    private ?string $tipoDesc = null;
 
     /**
      * @var string
      */
-    private $tipo;
+    private ?string $tipo = null;
 
     /**
      * @var string
      */
-    private $nro;
+    private ?string $nro = null;
 
     /**
      * RUC Emisor
      *
      * @var string
      */
-    private $emisor;
+    private ?string $emisor = null;
 
     /**
      * @return string
@@ -70,9 +70,9 @@ class AdditionalDoc
     }
 
     /**
-     * @return string
+     * @return string|null
      */
-    public function getNro(): string
+    public function getNro(): ?string
     {
         return $this->nro;
     }

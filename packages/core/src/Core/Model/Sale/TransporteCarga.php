@@ -19,49 +19,49 @@ class TransporteCarga
      *
      * @var Address|null
      */
-    private $origen;
+    private ?Address $origen = null;
 
     /**
      * Punto de destino: ubigeo y dirección detallada (campo 114, cac:DeliveryLocation/cac:Address).
      *
      * @var Address|null
      */
-    private $destino;
+    private ?Address $destino = null;
 
     /**
      * Detalle del viaje (campo 115, cac:Despatch/cbc:Instructions).
      *
      * @var string|null
      */
-    private $detalleViaje;
+    private ?string $detalleViaje = null;
 
     /**
      * Valor referencial del servicio de transporte (campo 116, cac:DeliveryTerms con cbc:ID 01).
      *
      * @var float|null
      */
-    private $valorReferencial;
+    private ?float $valorReferencial = null;
 
     /**
      * Valor referencial sobre la carga efectiva (campo 117, cac:DeliveryTerms con cbc:ID 02).
      *
      * @var float|null
      */
-    private $valorCargaEfectiva;
+    private ?float $valorCargaEfectiva = null;
 
     /**
      * Valor referencial sobre la carga útil nominal (campo 118, cac:DeliveryTerms con cbc:ID 03).
      *
      * @var float|null
      */
-    private $valorCargaUtil;
+    private ?float $valorCargaUtil = null;
 
     /**
      * Los tramos del viaje (campos 119 a 128, cac:Shipment/cac:Consignment).
      *
      * @var TramoTransporte[]|null
      */
-    private $tramos;
+    private ?array $tramos = null;
 
     /**
      * @return Address|null

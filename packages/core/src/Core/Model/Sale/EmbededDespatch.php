@@ -21,54 +21,54 @@ class EmbededDespatch
     /**
      * @var Direction
      */
-    private $llegada;
+    private ?Direction $llegada = null;
 
     /**
      * @var Direction
      */
-    private $partida;
+    private ?Direction $partida = null;
 
     /**
      * @var Client
      */
-    private $transportista;
+    private ?Client $transportista = null;
 
     /**
      * N° de licencia de conducir.
      *
      * @var string
      */
-    private $nroLicencia;
+    private ?string $nroLicencia = null;
 
     /**
      * @var string
      */
-    private $transpPlaca;
+    private ?string $transpPlaca = null;
 
     /**
      * @var string
      */
-    private $transpCodeAuth;
+    private ?string $transpCodeAuth = null;
 
     /**
      * @var string
      */
-    private $transpMarca;
+    private ?string $transpMarca = null;
 
     /**
      * @var string
      */
-    private $modTraslado;
+    private ?string $modTraslado = null;
 
     /**
      * @var float
      */
-    private $pesoBruto;
+    private ?float $pesoBruto = null;
 
     /**
      * @var string
      */
-    private $undPesoBruto;
+    private ?string $undPesoBruto = null;
 
     /**
      * @return Direction

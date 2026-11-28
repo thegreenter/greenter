@@ -22,28 +22,28 @@ class Exchange
      *
      * @var string
      */
-    private $monedaRef;
+    private ?string $monedaRef = null;
 
     /**
      * La moneda objetivo para la Tasa de Cambio.
      *
      * @var string
      */
-    private $monedaObj;
+    private ?string $monedaObj = null;
 
     /**
      * Tipo de Cambio.
      *
      * @var float
      */
-    private $factor;
+    private ?float $factor = null;
 
     /**
      * Fecha de cambio.
      *
      * @var DateTimeInterface
      */
-    private $fecha;
+    private ?DateTimeInterface $fecha = null;
 
     /**
      * @return string

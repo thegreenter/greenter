@@ -24,28 +24,28 @@ class Payment
      *
      * @var int|null
      */
-    private $numero;
+    private ?int $numero = null;
 
     /**
      * Moneda de pago (igual a la moneda del documento de referencia).
      *
      * @var string
      */
-    private $moneda;
+    private ?string $moneda = null;
 
     /**
      * Importe del pago sin retención.
      *
      * @var float
      */
-    private $importe;
+    private ?float $importe = null;
 
     /**
      * Fecha de pag.
      *
      * @var DateTimeInterface
      */
-    private $fecha;
+    private ?DateTimeInterface $fecha = null;
 
     /**
      * @return int|null

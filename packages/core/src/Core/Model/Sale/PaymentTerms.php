@@ -9,17 +9,17 @@ class PaymentTerms
     /**
      * @var string|null
      */
-    protected $moneda;
+    protected ?string $moneda = null;
 
     /**
      * @var string|null
      */
-    protected $tipo;
+    protected ?string $tipo = null;
 
     /**
      * @var float|null
      */
-    protected $monto;
+    protected ?float $monto = null;
 
     /**
      * @return string|null

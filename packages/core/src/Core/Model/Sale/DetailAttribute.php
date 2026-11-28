@@ -20,39 +20,39 @@ class DetailAttribute
     /**
      * @var string
      */
-    private $code;
+    private ?string $code = null;
     /**
      * @var string
      */
-    private $name;
+    private ?string $name = null;
     /**
      * @var string
      */
-    private $value;
+    private ?string $value = null;
     /**
      * @var DateTime
      */
-    private $fecInicio;
+    private ?DateTime $fecInicio = null;
     /**
      * @var DateTime
      */
-    private $horaInicio;
+    private ?DateTime $horaInicio = null;
     /**
      * @var DateTime
      */
-    private $fecFin;
+    private ?DateTime $fecFin = null;
     /**
      * @var int
      */
-    private $duracion;
+    private ?int $duracion = null;
     /**
      * @var float
      */
-    private $cantidad;
+    private ?float $cantidad = null;
     /**
      * @var string
      */
-    private $unidad;
+    private ?string $unidad = null;
 
     /**
      * @return string

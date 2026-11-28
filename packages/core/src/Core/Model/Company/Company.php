@@ -18,32 +18,32 @@ class Company
     /**
      * @var string|null
      */
-    private $ruc;
+    private ?string $ruc = null;
 
     /**
      * @var string|null
      */
-    private $razonSocial;
+    private ?string $razonSocial = null;
 
     /**
      * @var string|null
      */
-    private $nombreComercial;
+    private ?string $nombreComercial = null;
 
     /**
      * @var Address|null
      */
-    private $address;
+    private ?Address $address = null;
 
     /**
      * @var string|null
      */
-    private $email;
+    private ?string $email = null;
 
     /**
      * @var string|null
      */
-    private $telephone;
+    private ?string $telephone = null;
 
     /**
      * @return string|null

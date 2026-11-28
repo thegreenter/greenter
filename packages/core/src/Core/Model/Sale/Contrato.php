@@ -18,21 +18,21 @@ class Contrato
      *
      * @var string|null
      */
-    private $tipo;
+    private ?string $tipo = null;
 
     /**
      * Número o denominación del contrato (cbc:ID).
      *
      * @var string|null
      */
-    private $numero;
+    private ?string $numero = null;
 
     /**
      * Tipo o descripción del contrato (cbc:DocumentDescription).
      *
      * @var string|null
      */
-    private $descripcion;
+    private ?string $descripcion = null;
 
     /**
      * Porcentaje de participación en el contrato
@@ -40,7 +40,7 @@ class Contrato
      *
      * @var float|null
      */
-    private $porcentaje;
+    private ?float $porcentaje = null;
 
     /**
      * @return string|null

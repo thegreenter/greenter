@@ -25,56 +25,56 @@ class Perception implements DocumentInterface
      *
      * @var string
      */
-    private $serie;
+    private ?string $serie = null;
 
     /**
      * @var string
      */
-    private $correlativo;
+    private ?string $correlativo = null;
 
     /**
      * @var DateTimeInterface
      */
-    private $fechaEmision;
+    private ?DateTimeInterface $fechaEmision = null;
 
     /**
      * @var Company
      */
-    private $company;
+    private ?Company $company = null;
 
     /**
      * @var Client
      */
-    private $proveedor;
+    private ?Client $proveedor = null;
 
     /**
      * @var string
      */
-    private $regimen;
+    private ?string $regimen = null;
 
     /**
      * @var float
      */
-    private $tasa;
+    private ?float $tasa = null;
 
     /**
      * Importe total Percibido.
      *
      * @var float
      */
-    private $impPercibido;
+    private ?float $impPercibido = null;
 
     /**
      * Importe total Cobrado.
      *
      * @var float
      */
-    private $impCobrado;
+    private ?float $impCobrado = null;
 
     /**
      * @var string
      */
-    private $observacion;
+    private ?string $observacion = null;
 
     /**
      * Monto de redondeo del importe total cobrado (cbc:PayableRoundingAmount).
@@ -83,7 +83,7 @@ class Perception implements DocumentInterface
      *
      * @var float|null
      */
-    private $redondeo;
+    private ?float $redondeo = null;
 
     /**
      * Indicador excepcional.
@@ -97,14 +97,14 @@ class Perception implements DocumentInterface
      *
      * @var string|null
      */
-    private $indExcepcional;
+    private ?string $indExcepcional = null;
 
     /**
      * Dato del Comprobante relacionado.
      *
      * @var PerceptionDetail[]
      */
-    private $details;
+    private ?array $details = null;
 
     /**
      * @return string

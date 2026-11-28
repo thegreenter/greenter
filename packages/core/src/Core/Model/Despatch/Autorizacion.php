@@ -16,14 +16,14 @@ class Autorizacion
      *
      * @var string|null
      */
-    private $numero;
+    private ?string $numero = null;
 
     /**
      * Entidad que la emite, catálogo D-37 (cbc:CompanyID@schemeID).
      *
      * @var string|null
      */
-    private $codEmisor;
+    private ?string $codEmisor = null;
 
     /**
      * @return string|null

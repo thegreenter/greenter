@@ -11,27 +11,27 @@ class Driver
      *
      * @var string
      */
-    private $tipo;
+    private ?string $tipo = null;
     /**
      * @var string
      */
-    private $tipoDoc;
+    private ?string $tipoDoc = null;
     /**
      * @var string
      */
-    private $nroDoc;
+    private ?string $nroDoc = null;
     /**
      * @var string
      */
-    private $nombres;
+    private ?string $nombres = null;
     /**
      * @var string
      */
-    private $apellidos;
+    private ?string $apellidos = null;
     /**
      * @var string
      */
-    private $licencia;
+    private ?string $licencia = null;
 
     /**
      * @return string

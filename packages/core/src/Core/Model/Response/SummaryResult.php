@@ -18,7 +18,7 @@ class SummaryResult extends BaseResult
     /**
      * @var string
      */
-    protected $ticket;
+    protected ?string $ticket = null;
 
     /**
      * @return string

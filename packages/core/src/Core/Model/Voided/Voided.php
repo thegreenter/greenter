@@ -25,31 +25,31 @@ class Voided implements DocumentInterface
     /**
      * @var string
      */
-    protected $correlativo;
+    protected ?string $correlativo = null;
 
     /**
      * Fecha de generación de los documentos a dar baja.
      *
      * @var DateTimeInterface
      */
-    protected $fecGeneracion;
+    protected ?DateTimeInterface $fecGeneracion = null;
 
     /**
      * Fecha de generación de la comunicación.
      *
      * @var DateTimeInterface
      */
-    protected $fecComunicacion;
+    protected ?DateTimeInterface $fecComunicacion = null;
 
     /**
      * @var Company
      */
-    protected $company;
+    protected ?Company $company = null;
 
     /**
      * @var VoidedDetail[]
      */
-    protected $details;
+    protected ?array $details = null;
 
     /**
      * @return string

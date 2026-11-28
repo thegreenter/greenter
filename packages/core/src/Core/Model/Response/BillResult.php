@@ -18,12 +18,12 @@ class BillResult extends BaseResult
     /**
      * @var string
      */
-    protected $cdrZip;
+    protected ?string $cdrZip = null;
 
     /**
      * @var CdrResponse
      */
-    protected $cdrResponse;
+    protected ?CdrResponse $cdrResponse = null;
 
     /**
      * @return string

@@ -14,29 +14,29 @@ class Detraction
      *
      * @var float
      */
-    private $percent;
+    private ?float $percent = null;
 
     /**
      * Monto de la detracción.
      *
      * @var float
      */
-    private $mount;
+    private ?float $mount = null;
 
     /**
      * @var string
      */
-    private $ctaBanco;
+    private ?string $ctaBanco = null;
 
     /**
      * @var string
      */
-    private $codMedioPago;
+    private ?string $codMedioPago = null;
 
     /**
      * @var string
      */
-    private $codBienDetraccion;
+    private ?string $codBienDetraccion = null;
 
     /**
      * Valor referencial, en el caso de detracciones
@@ -44,7 +44,7 @@ class Detraction
      *
      * @var float
      */
-    private $valueRef;
+    private ?float $valueRef = null;
 
     /**
      * @return float

@@ -16,7 +16,7 @@ class MedioPago
      *
      * @var string|null
      */
-    private $codigo;
+    private ?string $codigo = null;
 
     /**
      * Número de autorización de la transacción y el sistema de la tarjeta de
@@ -24,7 +24,7 @@ class MedioPago
      *
      * @var string|null
      */
-    private $autorizacion;
+    private ?string $autorizacion = null;
 
     /**
      * @return string|null

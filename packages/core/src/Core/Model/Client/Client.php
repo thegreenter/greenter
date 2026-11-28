@@ -20,17 +20,17 @@ class Client
     /**
      * @var string|null
      */
-    private $tipoDoc;
+    private ?string $tipoDoc = null;
 
     /**
      * @var string|null
      */
-    private $numDoc;
+    private ?string $numDoc = null;
 
     /**
      * @var string|null
      */
-    private $rznSocial;
+    private ?string $rznSocial = null;
 
     /**
      * Nombre comercial (cac:PartyName/cbc:Name).
@@ -39,22 +39,22 @@ class Client
      *
      * @var string|null
      */
-    private $nombreComercial;
+    private ?string $nombreComercial = null;
 
     /**
      * @var Address|null
      */
-    private $address;
+    private ?Address $address = null;
 
     /**
      * @var string|null
      */
-    private $email;
+    private ?string $email = null;
 
     /**
      * @var string|null
      */
-    private $telephone;
+    private ?string $telephone = null;
 
     /**
      * @return string|null

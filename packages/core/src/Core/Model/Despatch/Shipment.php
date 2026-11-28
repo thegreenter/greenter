@@ -22,25 +22,25 @@ class Shipment
      *
      * @var string
      */
-    private $codTraslado;
+    private ?string $codTraslado = null;
     /**
      * Descripción de motivo de traslado.
      *
      * @var string
      */
-    private $desTraslado;
+    private ?string $desTraslado = null;
     /**
      * Sustento de la diferencia del Peso bruto total de la carga respecto al peso de los ítems seleccionados.
      *
      * @var string
      */
-    private $sustentoPeso;
+    private ?string $sustentoPeso = null;
     /**
      * Indicador de Transbordo Programado.
      *
      * @var bool
      */
-    private $indTransbordo;
+    private ?bool $indTransbordo = null;
     /**
      * Indicador de traslado, Retorno, Transbordo, etc.
      * opciones:
@@ -54,100 +54,100 @@ class Shipment
      *
      * @var string[]
      */
-    private $indicadores;
+    private ?array $indicadores = null;
     /**
      * Peso bruto total de los ítems seleccionados (en KGM).
      *
      * @var float
      */
-    private $pesoItems;
+    private ?float $pesoItems = null;
     /**
      * @var float
      */
-    private $pesoTotal;
+    private ?float $pesoTotal = null;
     /**
      * @var string
      */
-    private $undPesoTotal;
+    private ?string $undPesoTotal = null;
     /**
      * Numero de Bultos.
      *
      * @var int
      */
-    private $numBultos;
+    private ?int $numBultos = null;
     /**
      * @var string
      */
-    private $modTraslado;
+    private ?string $modTraslado = null;
     /**
      * Fecha de inicio del traslado.
      *
      * @var DateTime
      */
-    private $fecTraslado;
+    private ?DateTime $fecTraslado = null;
     /**
      * Fecha de entrega de bienes al transportista.
      *
      * @var DateTime
      */
-    private $fecEntregaBienes;
+    private ?DateTime $fecEntregaBienes = null;
     /**
      * Numero de Contenedor (Motivo Importación).
      *
      * @var string
      */
-    private $numContenedor;
+    private ?string $numContenedor = null;
     /**
      * Contenedores: cada uno con su número y su precinto (Contenedor), o, como
      * antes, solo el texto que se escribe como precinto.
      *
      * @var Contenedor[]|string[]
      */
-    private $contenedores;
+    private ?array $contenedores = null;
     /**
      * Autorización especial del remitente (campo 10).
      *
      * @var Autorizacion|null
      */
-    private $autorizacion;
+    private ?Autorizacion $autorizacion = null;
     /**
      * Codigo del Puerto. (Puerto o Aeropuerto de embarque/desembarque).
      *
      * @var string
      */
-    private $codPuerto;
+    private ?string $codPuerto = null;
     /**
      * @var Puerto
      */
-    private $puerto;
+    private ?Puerto $puerto = null;
     /**
      * @var Puerto
      */
-    private $aeropuerto;
+    private ?Puerto $aeropuerto = null;
     /**
      * @var Transportist
      */
-    private $transportista;
+    private ?Transportist $transportista = null;
     /**
      * Vehiculo Principal.
      *
      * @var Vehicle
      */
-    private $vehiculo;
+    private ?Vehicle $vehiculo = null;
     /**
      * Conductores principales y secundarios.
      *
      * @var Driver[]
      */
-    private $choferes;
+    private ?array $choferes = null;
     /**
      * @var Direction
      */
-    private $llegada;
+    private ?Direction $llegada = null;
     /**
      * @var Direction
      */
-    private $partida;
+    private ?Direction $partida = null;
 
     /**
      * @return string

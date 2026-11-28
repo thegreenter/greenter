@@ -27,77 +27,77 @@ class Receipt implements DocumentInterface
      *
      * @var Company
      */
-    private $person;
+    private ?Company $person = null;
 
     /**
      * Receptor del rr.hh.
      *
      * @var Client
      */
-    private $receptor;
+    private ?Client $receptor = null;
 
     /**
      * Serie del Documento (ejem: E001).
      *
      * @var string
      */
-    private $serie;
+    private ?string $serie = null;
 
     /**
      * Correlativo del Documento.
      *
      * @var string
      */
-    private $correlativo;
+    private ?string $correlativo = null;
 
     /**
      * Fecha de emisión.
      *
      * @var DateTimeInterface
      */
-    private $fechaEmision;
+    private ?DateTimeInterface $fechaEmision = null;
 
     /**
      * Concepto del recibo.
      *
      * @var string
      */
-    private $concepto;
+    private ?string $concepto = null;
 
     /**
      * Monto total en letras.
      *
      * @var string
      */
-    private $montoLetras;
+    private ?string $montoLetras = null;
 
     /**
      * Total por honorarios.
      *
      * @var float
      */
-    private $subTotal;
+    private ?float $subTotal = null;
 
     /**
      * Monto retenido.
      *
      * @var float
      */
-    private $retencion;
+    private ?float $retencion = null;
 
     /**
      * Porcentaje aplicado.
      *
      * @var float
      */
-    private $porcentaje;
+    private ?float $porcentaje = null;
 
     /**
      * Total Neto Recibido.
      *
      * @var float
      */
-    private $total;
+    private ?float $total = null;
 
     /**
      * @return Company

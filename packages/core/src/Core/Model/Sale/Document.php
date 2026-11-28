@@ -18,12 +18,12 @@ class Document
     /**
      * @var string
      */
-    private $tipoDoc;
+    private ?string $tipoDoc = null;
 
     /**
      * @var string
      */
-    private $nroDoc;
+    private ?string $nroDoc = null;
 
     /**
      * @return string

@@ -1,0 +1,1066 @@
+parameters:
+	ignoreErrors:
+		-
+			message: "#^Method Greenter\\\\CpeValidator\\\\Resolver\\\\XmlTypeResolver\\:\\:fromInvoice\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/cpe-validator/src/Resolver/XmlTypeResolver.php
+
+		-
+			message: "#^Method Greenter\\\\CpeValidator\\\\Resolver\\\\XmlTypeResolver\\:\\:fromVoided\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/cpe-validator/src/Resolver/XmlTypeResolver.php
+
+		-
+			message: "#^Property Greenter\\\\CpeValidator\\\\Resolver\\\\XslPathResolver\\:\\:\\$pathMapping has no type specified\\.$#"
+			count: 1
+			path: packages/cpe-validator/src/Resolver/XslPathResolver.php
+
+		-
+			message: "#^Method Greenter\\\\CpeValidator\\\\Xml\\\\XslValidator\\:\\:setXsl\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/cpe-validator/src/Xml/XslValidator.php
+
+		-
+			message: "#^Method Greenter\\\\CpeValidator\\\\Xml\\\\XslValidatorInterface\\:\\:setXsl\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/cpe-validator/src/Xml/XslValidatorInterface.php
+
+		-
+			message: "#^Method Greenter\\\\CpeValidator\\\\Xml\\\\XsltFunctions\\:\\:matches\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/cpe-validator/src/Xml/XsltFunctions.php
+
+		-
+			message: "#^Method Greenter\\\\HtmlToPdf\\\\PdfReport\\:\\:render\\(\\) has parameter \\$parameters with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/htmltopdf/src/PdfReport.php
+
+		-
+			message: "#^Method Greenter\\\\HtmlToPdf\\\\PdfReport\\:\\:setOptions\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/htmltopdf/src/PdfReport.php
+
+		-
+			message: "#^Method Greenter\\\\Api\\:\\:__construct\\(\\) has parameter \\$endpoints with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/lite/src/Greenter/Api.php
+
+		-
+			message: "#^Method Greenter\\\\Api\\:\\:createApiFactory\\(\\) has parameter \\$endpoints with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/lite/src/Greenter/Api.php
+
+		-
+			message: "#^Method Greenter\\\\Api\\:\\:setBuilderOptions\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/lite/src/Greenter/Api.php
+
+		-
+			message: "#^Property Greenter\\\\Api\\:\\:\\$credentials type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/lite/src/Greenter/Api.php
+
+		-
+			message: "#^Property Greenter\\\\Api\\:\\:\\$defaultEndpoints type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/lite/src/Greenter/Api.php
+
+		-
+			message: "#^Property Greenter\\\\Api\\:\\:\\$options type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/lite/src/Greenter/Api.php
+
+		-
+			message: "#^Method Greenter\\\\Factory\\\\GreSenderResolver\\:\\:__construct\\(\\) has parameter \\$credentials with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/lite/src/Greenter/Factory/GreSenderResolver.php
+
+		-
+			message: "#^Property Greenter\\\\Factory\\\\GreSenderResolver\\:\\:\\$credentials type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/lite/src/Greenter/Factory/GreSenderResolver.php
+
+		-
+			message: "#^Method Greenter\\\\Factory\\\\XmlBuilderResolver\\:\\:__construct\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/lite/src/Greenter/Factory/XmlBuilderResolver.php
+
+		-
+			message: "#^Method Greenter\\\\Factory\\\\XmlBuilderResolver\\:\\:setOptions\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/lite/src/Greenter/Factory/XmlBuilderResolver.php
+
+		-
+			message: "#^Property Greenter\\\\Factory\\\\XmlBuilderResolver\\:\\:\\$options type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/lite/src/Greenter/Factory/XmlBuilderResolver.php
+
+		-
+			message: "#^Method Greenter\\\\See\\:\\:setBuilderOptions\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/lite/src/Greenter/See.php
+
+		-
+			message: "#^Method Greenter\\\\See\\:\\:setBuilderOptions\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/lite/src/Greenter/See.php
+
+		-
+			message: "#^Method Greenter\\\\See\\:\\:setCachePath\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/lite/src/Greenter/See.php
+
+		-
+			message: "#^Method Greenter\\\\See\\:\\:setCertificate\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/lite/src/Greenter/See.php
+
+		-
+			message: "#^Method Greenter\\\\See\\:\\:setClaveSOL\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/lite/src/Greenter/See.php
+
+		-
+			message: "#^Method Greenter\\\\See\\:\\:setCodeProvider\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/lite/src/Greenter/See.php
+
+		-
+			message: "#^Method Greenter\\\\See\\:\\:setCredentials\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/lite/src/Greenter/See.php
+
+		-
+			message: "#^Method Greenter\\\\See\\:\\:setService\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/lite/src/Greenter/See.php
+
+		-
+			message: "#^Property Greenter\\\\See\\:\\:\\$options type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/lite/src/Greenter/See.php
+
+		-
+			message: "#^Method Greenter\\\\Report\\\\Extension\\\\RuntimeLoader\\:\\:load\\(\\) has parameter \\$class with no type specified\\.$#"
+			count: 1
+			path: packages/report/src/Report/Extension/RuntimeLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Report\\\\Filter\\\\DocumentFilter\\:\\:getValueCatalog\\(\\) has parameter \\$code with no type specified\\.$#"
+			count: 1
+			path: packages/report/src/Report/Filter/DocumentFilter.php
+
+		-
+			message: "#^Method Greenter\\\\Report\\\\Filter\\\\DocumentFilter\\:\\:getValueCatalog\\(\\) has parameter \\$value with no type specified\\.$#"
+			count: 1
+			path: packages/report/src/Report/Filter/DocumentFilter.php
+
+		-
+			message: "#^Property Greenter\\\\Report\\\\Filter\\\\DocumentFilter\\:\\:\\$store type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/report/src/Report/Filter/DocumentFilter.php
+
+		-
+			message: "#^Method Greenter\\\\Report\\\\Filter\\\\FormatFilter\\:\\:number\\(\\) has parameter \\$decimals with no type specified\\.$#"
+			count: 1
+			path: packages/report/src/Report/Filter/FormatFilter.php
+
+		-
+			message: "#^Method Greenter\\\\Report\\\\Filter\\\\FormatFilter\\:\\:number\\(\\) has parameter \\$number with no type specified\\.$#"
+			count: 1
+			path: packages/report/src/Report/Filter/FormatFilter.php
+
+		-
+			message: "#^Method Greenter\\\\Report\\\\Filter\\\\ImageFilter\\:\\:getMimeType\\(\\) has parameter \\$raw with no type specified\\.$#"
+			count: 1
+			path: packages/report/src/Report/Filter/ImageFilter.php
+
+		-
+			message: "#^Method Greenter\\\\Report\\\\Filter\\\\ImageFilter\\:\\:toBase64\\(\\) has parameter \\$image with no type specified\\.$#"
+			count: 1
+			path: packages/report/src/Report/Filter/ImageFilter.php
+
+		-
+			message: "#^Method Greenter\\\\Report\\\\Filter\\\\ImageFilter\\:\\:toBase64\\(\\) has parameter \\$mime with no type specified\\.$#"
+			count: 1
+			path: packages/report/src/Report/Filter/ImageFilter.php
+
+		-
+			message: "#^Method Greenter\\\\Report\\\\HtmlReport\\:\\:__construct\\(\\) has parameter \\$optionTwig with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/report/src/Report/HtmlReport.php
+
+		-
+			message: "#^Method Greenter\\\\Report\\\\HtmlReport\\:\\:buildTwig\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/report/src/Report/HtmlReport.php
+
+		-
+			message: "#^Method Greenter\\\\Report\\\\HtmlReport\\:\\:configureTimezone\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/report/src/Report/HtmlReport.php
+
+		-
+			message: "#^Method Greenter\\\\Report\\\\HtmlReport\\:\\:getDirectories\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/report/src/Report/HtmlReport.php
+
+		-
+			message: "#^Method Greenter\\\\Report\\\\HtmlReport\\:\\:render\\(\\) has parameter \\$parameters with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/report/src/Report/HtmlReport.php
+
+		-
+			message: "#^Method Greenter\\\\Report\\\\HtmlReport\\:\\:setTemplate\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/report/src/Report/HtmlReport.php
+
+		-
+			message: "#^Method Greenter\\\\Report\\\\Render\\\\QrRender\\:\\:getQrImage\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/report/src/Report/Render/QrRender.php
+
+		-
+			message: "#^Method Greenter\\\\Report\\\\XmlUtils\\:\\:getHash\\(\\) has parameter \\$exts with generic class DOMNodeList but does not specify its types\\: TNode$#"
+			count: 1
+			path: packages/report/src/Report/XmlUtils.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\AddressLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/AddressLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\ClientLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/ClientLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\CompanyLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/CompanyLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\CuotaLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/CuotaLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\DespatchDetailLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/DespatchDetailLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\DespatchLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/DespatchLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\DetractionLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/DetractionLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\DirectionLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/DirectionLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\DocumentLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/DocumentLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\EmbededDespatchLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/EmbededDespatchLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\ExchangeLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/ExchangeLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\FormaPagoContadoLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/FormaPagoContadoLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\FormaPagoCreditoLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/FormaPagoCreditoLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\InvoiceLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/InvoiceLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\LegendLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/LegendLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\NoteLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/NoteLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\PaymentLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/PaymentLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\PaymentTermsLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/PaymentTermsLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\PerceptionDetailLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/PerceptionDetailLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\PerceptionLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/PerceptionLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\PrepaymentLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/PrepaymentLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\RetentionDetailLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/RetentionDetailLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\RetentionLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/RetentionLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\SaleDetailLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/SaleDetailLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\SalePerceptionLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/SalePerceptionLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\ShipmentLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/ShipmentLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\SummaryDetailLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/SummaryDetailLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\SummaryGratuitasLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/SummaryGratuitasLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\SummaryLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/SummaryLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\SummaryPerceptionLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/SummaryPerceptionLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\TransportistLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/TransportistLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\VoidedDetailLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/VoidedDetailLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\VoidedLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/VoidedLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\v21\\\\ChargeLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/v21/ChargeLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\v21\\\\DetailAttributeLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/v21/DetailAttributeLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\v21\\\\DetractionLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/v21/DetractionLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\v21\\\\InvoiceLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/v21/InvoiceLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\v21\\\\NoteLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/v21/NoteLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\v21\\\\SaleDetailLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/v21/SaleDetailLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\v21\\\\SalePerceptionLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Loader/v21/SalePerceptionLoader.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\MessageTranslator\\:\\:addResource\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/MessageTranslator.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\MessageTranslator\\:\\:addResource\\(\\) has parameter \\$items with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/MessageTranslator.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\MessageTranslator\\:\\:getValue\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/MessageTranslator.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\MessageTranslator\\:\\:trans\\(\\) has parameter \\$parameters with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/MessageTranslator.php
+
+		-
+			message: "#^Property Greenter\\\\Validator\\\\MessageTranslator\\:\\:\\$items type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/MessageTranslator.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Metadata\\\\CustomMetadataFactory\\:\\:getFormatVersion\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Metadata/CustomMetadataFactory.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Metadata\\\\CustomMetadataFactory\\:\\:getMetadataFor\\(\\) has parameter \\$value with no type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Metadata/CustomMetadataFactory.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Metadata\\\\CustomMetadataFactory\\:\\:hasMetadataFor\\(\\) has parameter \\$value with no type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Metadata/CustomMetadataFactory.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Metadata\\\\CustomMetadataFactory\\:\\:setListener\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Metadata/CustomMetadataFactory.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Metadata\\\\CustomMetadataFactory\\:\\:setVersion\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Metadata/CustomMetadataFactory.php
+
+		-
+			message: "#^Property Greenter\\\\Validator\\\\Metadata\\\\CustomMetadataFactory\\:\\:\\$listener has no type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Metadata/CustomMetadataFactory.php
+
+		-
+			message: "#^Property Greenter\\\\Validator\\\\Metadata\\\\CustomMetadataFactory\\:\\:\\$version has no type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Metadata/CustomMetadataFactory.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Metadata\\\\LoaderListenerInterface\\:\\:onLoaded\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Metadata/LoaderListenerInterface.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\Metadata\\\\LoaderMetadataInterface\\:\\:load\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/Metadata/LoaderMetadataInterface.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\SymfonyValidator\\:\\:getResources\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/SymfonyValidator.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\SymfonyValidator\\:\\:getTranslator\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/SymfonyValidator.php
+
+		-
+			message: "#^Method Greenter\\\\Validator\\\\SymfonyValidator\\:\\:setVersion\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/SymfonyValidator.php
+
+		-
+			message: "#^Property Greenter\\\\Validator\\\\SymfonyValidator\\:\\:\\$factory has no type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/SymfonyValidator.php
+
+		-
+			message: "#^Property Greenter\\\\Validator\\\\SymfonyValidator\\:\\:\\$validator has no type specified\\.$#"
+			count: 1
+			path: packages/validator/src/Validator/SymfonyValidator.php
+
+		-
+			message: "#^Method Greenter\\\\Ws\\\\Builder\\\\SoapBuilder\\:\\:setWsdlParams\\(\\) has parameter \\$wsdlParams with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/ws/src/Ws/Builder/SoapBuilder.php
+
+		-
+			message: "#^Property Greenter\\\\Ws\\\\Builder\\\\SoapBuilder\\:\\:\\$password has no type specified\\.$#"
+			count: 1
+			path: packages/ws/src/Ws/Builder/SoapBuilder.php
+
+		-
+			message: "#^Property Greenter\\\\Ws\\\\Builder\\\\SoapBuilder\\:\\:\\$url has no type specified\\.$#"
+			count: 1
+			path: packages/ws/src/Ws/Builder/SoapBuilder.php
+
+		-
+			message: "#^Property Greenter\\\\Ws\\\\Builder\\\\SoapBuilder\\:\\:\\$user has no type specified\\.$#"
+			count: 1
+			path: packages/ws/src/Ws/Builder/SoapBuilder.php
+
+		-
+			message: "#^Property Greenter\\\\Ws\\\\Builder\\\\SoapBuilder\\:\\:\\$wsdl has no type specified\\.$#"
+			count: 1
+			path: packages/ws/src/Ws/Builder/SoapBuilder.php
+
+		-
+			message: "#^Property Greenter\\\\Ws\\\\Builder\\\\SoapBuilder\\:\\:\\$wsdlParams has no type specified\\.$#"
+			count: 1
+			path: packages/ws/src/Ws/Builder/SoapBuilder.php
+
+		-
+			message: "#^Method Greenter\\\\Ws\\\\Header\\\\WSSESecurityHeader\\:\\:__construct\\(\\) has parameter \\$password with no type specified\\.$#"
+			count: 1
+			path: packages/ws/src/Ws/Header/WSSESecurityHeader.php
+
+		-
+			message: "#^Method Greenter\\\\Ws\\\\Header\\\\WSSESecurityHeader\\:\\:__construct\\(\\) has parameter \\$username with no type specified\\.$#"
+			count: 1
+			path: packages/ws/src/Ws/Header/WSSESecurityHeader.php
+
+		-
+			message: "#^Method Greenter\\\\Ws\\\\Reader\\\\XmlFilenameExtractor\\:\\:getFromUblVersion\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/ws/src/Ws/Reader/XmlFilenameExtractor.php
+
+		-
+			message: "#^Method Greenter\\\\Ws\\\\Reader\\\\XmlFilenameExtractor\\:\\:getTypeFromDoc\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/ws/src/Ws/Reader/XmlFilenameExtractor.php
+
+		-
+			message: "#^Method Greenter\\\\Ws\\\\Reader\\\\XmlReader\\:\\:loadXpath\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/ws/src/Ws/Reader/XmlReader.php
+
+		-
+			message: "#^Method Greenter\\\\Ws\\\\Reader\\\\XmlReader\\:\\:loadXpathFromDoc\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/ws/src/Ws/Reader/XmlReader.php
+
+		-
+			message: "#^Method Greenter\\\\Ws\\\\Resolver\\\\XmlTypeResolver\\:\\:getFromVoidedDoc\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/ws/src/Ws/Resolver/XmlTypeResolver.php
+
+		-
+			message: "#^Method Greenter\\\\Ws\\\\Services\\\\BaseSunat\\:\\:setCodeProvider\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/ws/src/Ws/Services/BaseSunat.php
+
+		-
+			message: "#^Method Greenter\\\\Ws\\\\Services\\\\ConsultCdrService\\:\\:getStatusResult\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/ws/src/Ws/Services/ConsultCdrService.php
+
+		-
+			message: "#^Method Greenter\\\\Ws\\\\Services\\\\ConsultCdrService\\:\\:loadFromResponse\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/ws/src/Ws/Services/ConsultCdrService.php
+
+		-
+			message: "#^Method Greenter\\\\Ws\\\\Services\\\\ConsultCdrService\\:\\:loadFromResponse\\(\\) has parameter \\$statusCdr with no type specified\\.$#"
+			count: 1
+			path: packages/ws/src/Ws/Services/ConsultCdrService.php
+
+		-
+			message: "#^Method Greenter\\\\Ws\\\\Services\\\\ExtService\\:\\:isPending\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/ws/src/Ws/Services/ExtService.php
+
+		-
+			message: "#^Method Greenter\\\\Ws\\\\Services\\\\ExtService\\:\\:isProcessed\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/ws/src/Ws/Services/ExtService.php
+
+		-
+			message: "#^Method Greenter\\\\Ws\\\\Services\\\\SoapClient\\:\\:__construct\\(\\) has parameter \\$parameters with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/ws/src/Ws/Services/SoapClient.php
+
+		-
+			message: "#^Method Greenter\\\\Ws\\\\Services\\\\SoapClient\\:\\:createSecure\\(\\) has parameter \\$parameters with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/ws/src/Ws/Services/SoapClient.php
+
+		-
+			message: "#^Method Greenter\\\\Ws\\\\Services\\\\SoapClient\\:\\:createSecure\\(\\) has parameter \\$sslOptions with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/ws/src/Ws/Services/SoapClient.php
+
+		-
+			message: "#^Method Greenter\\\\Ws\\\\Services\\\\SoapClient\\:\\:secureParameters\\(\\) has parameter \\$sslOptions with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/ws/src/Ws/Services/SoapClient.php
+
+		-
+			message: "#^Method Greenter\\\\Ws\\\\Services\\\\SoapClient\\:\\:secureParameters\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/ws/src/Ws/Services/SoapClient.php
+
+		-
+			message: "#^Method Greenter\\\\Ws\\\\Services\\\\SoapClient\\:\\:setCredentials\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/ws/src/Ws/Services/SoapClient.php
+
+		-
+			message: "#^Method Greenter\\\\Ws\\\\Services\\\\SoapClient\\:\\:setService\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/ws/src/Ws/Services/SoapClient.php
+
+		-
+			message: "#^Method Greenter\\\\Ws\\\\Zip\\\\DecompressInterface\\:\\:decompress\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/ws/src/Ws/Zip/DecompressInterface.php
+
+		-
+			message: "#^Method Greenter\\\\Ws\\\\Zip\\\\ZipDecompressDecorator\\:\\:decompress\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/ws/src/Ws/Zip/ZipDecompressDecorator.php
+
+		-
+			message: "#^Method Greenter\\\\Ws\\\\Zip\\\\ZipFly\\:\\:decompress\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/ws/src/Ws/Zip/ZipFly.php
+
+		-
+			message: "#^Method Greenter\\\\Ws\\\\Zip\\\\ZipFly\\:\\:getFiles\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/ws/src/Ws/Zip/ZipFly.php
+
+		-
+			message: "#^Method Greenter\\\\XCodes\\\\XmlErrorCodeProvider\\:\\:loadCodes\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/xcodes/src/XmlErrorCodeProvider.php
+
+		-
+			message: "#^Property Greenter\\\\XCodes\\\\XmlErrorCodeProvider\\:\\:\\$xmlErrorFile has no type specified\\.$#"
+			count: 1
+			path: packages/xcodes/src/XmlErrorCodeProvider.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\DespatchParser\\:\\:getClient\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/DespatchParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\DespatchParser\\:\\:getCompany\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/DespatchParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\DespatchParser\\:\\:getDetails\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/DespatchParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\DespatchParser\\:\\:getShipment\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/DespatchParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\DespatchParser\\:\\:getTransportista\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/DespatchParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\DespatchParser\\:\\:loadRelDocs\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/DespatchParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\InvoiceParser\\:\\:defNodeAttribute\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/InvoiceParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\InvoiceParser\\:\\:defNodeAttribute\\(\\) has parameter \\$nodeList with generic class DOMNodeList but does not specify its types\\: TNode$#"
+			count: 1
+			path: packages/xml-parser/src/InvoiceParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\InvoiceParser\\:\\:defValue\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/InvoiceParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\InvoiceParser\\:\\:defValue\\(\\) has parameter \\$nodeList with generic class DOMNodeList but does not specify its types\\: TNode$#"
+			count: 1
+			path: packages/xml-parser/src/InvoiceParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\InvoiceParser\\:\\:getClient\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/InvoiceParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\InvoiceParser\\:\\:getCompany\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/InvoiceParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\InvoiceParser\\:\\:getDetails\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/InvoiceParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\InvoiceParser\\:\\:getGuias\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/InvoiceParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\InvoiceParser\\:\\:getLegends\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/InvoiceParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\InvoiceParser\\:\\:getPrepayments\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/InvoiceParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\InvoiceParser\\:\\:getXpath\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/InvoiceParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\InvoiceParser\\:\\:getXpath\\(\\) has parameter \\$value with no type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/InvoiceParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\InvoiceParser\\:\\:loadContrato\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/InvoiceParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\InvoiceParser\\:\\:loadDescuentosDetail\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/InvoiceParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\InvoiceParser\\:\\:loadExtras\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/InvoiceParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\InvoiceParser\\:\\:loadPricesDetail\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/InvoiceParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\InvoiceParser\\:\\:loadTaxDetail\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/InvoiceParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\InvoiceParser\\:\\:loadTotals\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/InvoiceParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\InvoiceParser\\:\\:loadTransporteCarga\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/InvoiceParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\InvoiceParser\\:\\:loadTributos\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/InvoiceParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\InvoiceParser\\:\\:nullableFloat\\(\\) has parameter \\$nodeList with generic class DOMNodeList but does not specify its types\\: TNode$#"
+			count: 1
+			path: packages/xml-parser/src/InvoiceParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\InvoiceParser\\:\\:nullableValue\\(\\) has parameter \\$nodeList with generic class DOMNodeList but does not specify its types\\: TNode$#"
+			count: 1
+			path: packages/xml-parser/src/InvoiceParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\NoteParser\\:\\:getAddress\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/NoteParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\NoteParser\\:\\:getClient\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/NoteParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\NoteParser\\:\\:getCompany\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/NoteParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\NoteParser\\:\\:getDetails\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/NoteParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\NoteParser\\:\\:getGuias\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/NoteParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\NoteParser\\:\\:getLegends\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/NoteParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\NoteParser\\:\\:loadContrato\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/NoteParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\NoteParser\\:\\:loadDescuentosDetail\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/NoteParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\NoteParser\\:\\:loadDocAfectado\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/NoteParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\NoteParser\\:\\:loadPricesDetail\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/NoteParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\NoteParser\\:\\:loadTaxDetail\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/NoteParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\NoteParser\\:\\:loadTotals\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/NoteParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\NoteParser\\:\\:loadTributos\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/NoteParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\PerceptionParser\\:\\:getAddress\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/PerceptionParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\PerceptionParser\\:\\:getClient\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/PerceptionParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\PerceptionParser\\:\\:getCompany\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/PerceptionParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\PerceptionParser\\:\\:getDetails\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/PerceptionParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\PerceptionParser\\:\\:getPayments\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/PerceptionParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\ReceiptParser\\:\\:getAddress\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/ReceiptParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\ReceiptParser\\:\\:getClient\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/ReceiptParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\ReceiptParser\\:\\:getPerson\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/ReceiptParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\ReceiptParser\\:\\:loadFromDetail\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/ReceiptParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\RetentionParser\\:\\:getAddress\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/RetentionParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\RetentionParser\\:\\:getClient\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/RetentionParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\RetentionParser\\:\\:getCompany\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/RetentionParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\RetentionParser\\:\\:getDetails\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/RetentionParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\RetentionParser\\:\\:getPayments\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/RetentionParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\SummaryParser\\:\\:getCompany\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/SummaryParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\SummaryParser\\:\\:getDetails\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/SummaryParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\VoidedParser\\:\\:getCompany\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/VoidedParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\VoidedParser\\:\\:getDetails\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/VoidedParser.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\XmlReader\\:\\:getNodes\\(\\) return type with generic class DOMNodeList does not specify its types\\: TNode$#"
+			count: 1
+			path: packages/xml-parser/src/XmlReader.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\XmlReader\\:\\:loadDom\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/XmlReader.php
+
+		-
+			message: "#^Method Greenter\\\\XmlParser\\\\XmlReader\\:\\:loadXml\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml-parser/src/XmlReader.php
+
+		-
+			message: "#^Method Greenter\\\\Xml\\\\Builder\\\\InvoiceBuilder\\:\\:__construct\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/xml/src/Xml/Builder/InvoiceBuilder.php
+
+		-
+			message: "#^Method Greenter\\\\Xml\\\\Builder\\\\NoteBuilder\\:\\:__construct\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/xml/src/Xml/Builder/NoteBuilder.php
+
+		-
+			message: "#^Method Greenter\\\\Xml\\\\Builder\\\\TwigBuilder\\:\\:__construct\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/xml/src/Xml/Builder/TwigBuilder.php
+
+		-
+			message: "#^Method Greenter\\\\Xml\\\\Builder\\\\TwigBuilder\\:\\:configureTimezone\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml/src/Xml/Builder/TwigBuilder.php
+
+		-
+			message: "#^Method Greenter\\\\Xml\\\\Builder\\\\TwigBuilder\\:\\:createTwig\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml/src/Xml/Builder/TwigBuilder.php
+
+		-
+			message: "#^Method Greenter\\\\Xml\\\\Builder\\\\TwigBuilder\\:\\:createTwig\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: packages/xml/src/Xml/Builder/TwigBuilder.php
+
+		-
+			message: "#^Method Greenter\\\\Xml\\\\Builder\\\\TwigBuilder\\:\\:loadFilterAndFunctions\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml/src/Xml/Builder/TwigBuilder.php
+
+		-
+			message: "#^Method Greenter\\\\Xml\\\\Filter\\\\FormatFilter\\:\\:number\\(\\) has parameter \\$decimals with no type specified\\.$#"
+			count: 1
+			path: packages/xml/src/Xml/Filter/FormatFilter.php
+
+		-
+			message: "#^Method Greenter\\\\Xml\\\\Filter\\\\FormatFilter\\:\\:number\\(\\) has parameter \\$number with no type specified\\.$#"
+			count: 1
+			path: packages/xml/src/Xml/Filter/FormatFilter.php
+
+		-
+			message: "#^Method Greenter\\\\Xml\\\\Filter\\\\FormatFilter\\:\\:numberLimit\\(\\) has parameter \\$decimals with no type specified\\.$#"
+			count: 1
+			path: packages/xml/src/Xml/Filter/FormatFilter.php
+
+		-
+			message: "#^Method Greenter\\\\Xml\\\\Filter\\\\FormatFilter\\:\\:numberLimit\\(\\) has parameter \\$number with no type specified\\.$#"
+			count: 1
+			path: packages/xml/src/Xml/Filter/FormatFilter.php
+
+		-
+			message: "#^Method Greenter\\\\Xml\\\\Filter\\\\TributoFunction\\:\\:getByAfectacion\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml/src/Xml/Filter/TributoFunction.php
+
+		-
+			message: "#^Method Greenter\\\\Xml\\\\Filter\\\\TributoFunction\\:\\:getByTributo\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: packages/xml/src/Xml/Filter/TributoFunction.php
+
+		-
+			message: "#^Method Greenter\\\\Xml\\\\Filter\\\\TributoFunction\\:\\:getCode\\(\\) has parameter \\$afectacion with no type specified\\.$#"
+			count: 1
+			path: packages/xml/src/Xml/Filter/TributoFunction.php
+
+		-
+			message: "#^Property Greenter\\\\Xml\\\\Filter\\\\TributoFunction\\:\\:\\$tributos has no type specified\\.$#"
+			count: 1
+			path: packages/xml/src/Xml/Filter/TributoFunction.php

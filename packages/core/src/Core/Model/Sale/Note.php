@@ -18,44 +18,44 @@ class Note extends BaseSale
     /**
      * @var string
      */
-    private $codMotivo;
+    private ?string $codMotivo = null;
 
     /**
      * @var string
      */
-    private $desMotivo;
+    private ?string $desMotivo = null;
 
     /**
      * @var string
      */
-    private $tipDocAfectado;
+    private ?string $tipDocAfectado = null;
 
     /**
      * @var string
      */
-    private $numDocfectado;
+    private ?string $numDocfectado = null;
 
     /**
      * @var SalePerception
      */
-    private $perception;
+    private ?SalePerception $perception = null;
 
     /**
      * @var float
      */
-    private $valorVenta;
+    private ?float $valorVenta = null;
 
     /**
      * @var float
      */
-    private $subTotal;
+    private ?float $subTotal = null;
 
     /**
      * Detracción, solo para nota de débito (08).
      *
      * @var Detraction|null
      */
-    private $detraccion;
+    private ?Detraction $detraccion = null;
 
     /**
      * @return string

@@ -18,27 +18,27 @@ class CdrResponse
     /**
      * @var string
      */
-    protected $id;
+    protected ?string $id = null;
 
     /**
      * @var string
      */
-    protected $code;
+    protected ?string $code = null;
 
     /**
      * @var string
      */
-    protected $description;
+    protected ?string $description = null;
 
     /**
      * @var string[]
      */
-    protected $notes;
+    protected ?array $notes = null;
 
     /**
      * @var string|null
      */
-    protected $reference;
+    protected ?string $reference = null;
 
     /**
      * @return string
