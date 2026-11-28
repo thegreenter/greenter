@@ -8,7 +8,6 @@ use Greenter\Api\ApiFactory;
 use Greenter\Api\GreSender;
 use Greenter\Processor\SenderResolverInterface;
 use Greenter\Services\SenderInterface;
-use Greenter\Sunat\GRE\ApiException;
 
 /**
  * Servicio de envío del API REST de SUNAT (guía de remisión electrónica).
@@ -29,19 +28,20 @@ final class GreSenderResolver implements SenderResolverInterface
     }
 
     /**
-     * @return GreSender
+     * El token de acceso se obtiene en el primer envío o consulta; si falla, el error se informa en el resultado.
      *
-     * @throws ApiException Si no se obtiene el token de acceso
+     * @return GreSender
      */
     public function find(string $docClass): SenderInterface
     {
-        $api = $this->factory->create(
-            $this->credentials['client_id'] ?? null,
-            $this->credentials['client_secret'] ?? null,
-            $this->credentials['username'] ?? null,
-            $this->credentials['password'] ?? null
-        );
+        $factory = $this->factory;
+        $credentials = $this->credentials;
 
-        return new GreSender($api);
+        return new GreSender(static fn () => $factory->create(
+            $credentials['client_id'] ?? null,
+            $credentials['client_secret'] ?? null,
+            $credentials['username'] ?? null,
+            $credentials['password'] ?? null
+        ));
     }
 }

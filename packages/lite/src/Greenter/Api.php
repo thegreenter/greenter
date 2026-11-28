@@ -16,7 +16,6 @@ use Greenter\Model\Response\StatusResult;
 use Greenter\Processor\DocumentProcessor;
 use Greenter\Processor\SignedXmlSigner;
 use Greenter\Sunat\GRE\Api\AuthApi;
-use Greenter\Sunat\GRE\ApiException;
 use Greenter\Sunat\GRE\Configuration;
 use Greenter\XMLSecLibs\Sunat\SignedXml;
 use GuzzleHttp\Client;
@@ -127,7 +126,6 @@ class Api
      * @param DocumentInterface $document
      *
      * @return BaseResult|null
-     * @throws ApiException
      */
     public function send(DocumentInterface $document): ?BaseResult
     {
@@ -143,7 +141,6 @@ class Api
      * @param string $name
      * @param string $content
      * @return BaseResult|null
-     * @throws ApiException
      */
     public function sendXml(string $name, string $content): ?BaseResult
     {
@@ -155,13 +152,12 @@ class Api
      *
      * @param string|null $ticket
      * @return StatusResult
-     * @throws ApiException
      */
     public function getStatus(?string $ticket): StatusResult
     {
         $sender = $this->createSender();
 
-        return $sender->status($ticket);
+        return $sender->getStatus($ticket);
     }
 
     /**
@@ -201,9 +197,6 @@ class Api
         return new GreSenderResolver($this->factory, $this->credentials);
     }
 
-    /**
-     * @throws ApiException
-     */
     private function createSender(): GreSender
     {
         /** @var GreSender */

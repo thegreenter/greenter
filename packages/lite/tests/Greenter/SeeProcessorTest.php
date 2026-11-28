@@ -13,6 +13,7 @@ use Greenter\Model\Sale\Invoice;
 use Greenter\Model\Summary\Summary;
 use Greenter\See;
 use Greenter\Sunat\GRE\Api\CpeApiInterface;
+use Greenter\Sunat\GRE\ApiException;
 use Greenter\Sunat\GRE\Model\CpeResponse;
 use Greenter\Sunat\GRE\Model\StatusResponse;
 use Greenter\Validator\ErrorCodeProviderInterface;
@@ -110,6 +111,22 @@ class SeeProcessorTest extends TestCase
         /** @var SummaryResult $result */
         $result = $api->sendXml('20123456789-09-T001-1', '<DespatchAdvice/>');
         $this->assertSame('TICKET-1', $result->getTicket());
+    }
+
+    public function testApiAuthenticationErrorInResult(): void
+    {
+        $factory = $this->createMock(ApiFactory::class);
+        $factory->method('create')->willThrowException(new ApiException('[401] Unauthorized', 401));
+        $api = (new Api(null, $factory, new SignedXml()))
+            ->setApiCredentials('client', 'secret')
+            ->setClaveSOL('20123456789', 'USER', 'BAD');
+
+        $result = $api->sendXml('20123456789-09-T001-1', '<DespatchAdvice/>');
+        $status = $api->getStatus('TICKET-1');
+
+        $this->assertFalse($result->isSuccess());
+        $this->assertSame('0102', $result->getError()->getCode());
+        $this->assertSame('0102', $status->getError()->getCode());
     }
 
     public function testApiGetStatus(): void

@@ -4,42 +4,66 @@ declare(strict_types=1);
 
 namespace Greenter\Api;
 
+use Closure;
 use Greenter\Model\Response\BaseResult;
 use Greenter\Model\Response\Error;
 use Greenter\Model\Response\StatusResult;
 use Greenter\Model\Response\SummaryResult;
 use Greenter\Services\SenderInterface;
+use Greenter\Services\StatusServiceInterface;
 use Greenter\Sunat\GRE\Api\CpeApiInterface;
 use Greenter\Sunat\GRE\ApiException;
 use Greenter\Sunat\GRE\Model\CpeDocument;
 use Greenter\Sunat\GRE\Model\CpeDocumentArchivo;
+use Greenter\Sunat\GRE\Model\CpeError;
+use Greenter\Sunat\GRE\Model\CpeErrorValidation;
 use Greenter\Sunat\GRE\Model\StatusResponse;
-use Greenter\Ws\Services\BaseSunat;
+use Greenter\Ws\Reader\CdrZipReader;
+use Greenter\Ws\Services\CustomErrorCodes;
+use Greenter\Zip\CompressInterface;
+use Greenter\Zip\ZipFly;
 
-class GreSender extends BaseSunat implements SenderInterface
+/**
+ * Envío y consulta de estado con el API REST de SUNAT (guía de remisión electrónica).
+ *
+ * Los errores del API, incluido el de autenticación al obtener el token, se informan en el resultado.
+ */
+class GreSender implements SenderInterface, StatusServiceInterface
 {
-    private CpeApiInterface $api;
+    /**
+     * @var CpeApiInterface|Closure(): CpeApiInterface
+     */
+    private CpeApiInterface|Closure $api;
+    private CompressInterface $compressor;
+    private CdrZipReader $cdrReader;
 
     /**
-     * @param CpeApiInterface $api
+     * @param CpeApiInterface|Closure(): CpeApiInterface $api API autenticado, o una función que lo crea al
+     *                                                         primer envío (ejm: `fn() => $factory->create(...)`),
+     *                                                         así los errores de autenticación se informan en el resultado
      */
-    public function __construct(CpeApiInterface $api)
-    {
+    public function __construct(
+        CpeApiInterface|Closure $api,
+        ?CompressInterface $compressor = null,
+        ?CdrZipReader $cdrReader = null
+    ) {
         $this->api = $api;
+        $this->compressor = $compressor ?? new ZipFly();
+        $this->cdrReader = $cdrReader ?? new CdrZipReader();
     }
 
     public function send(?string $filename, ?string $content): ?BaseResult
     {
         $result = new SummaryResult();
         try {
-            $zipContent = $this->compress($filename.'.xml', $content);
+            $zipContent = (string)$this->compressor->compress($filename.'.xml', $content);
             $document = (new CpeDocument())
                 ->setArchivo((new CpeDocumentArchivo())
                     ->setNomArchivo($filename.'.zip')
                     ->setArcGreZip(base64_encode($zipContent))
                     ->setHashZip(hash('sha256', $zipContent))
                 );
-            $response = $this->api->enviarCpe($filename, $document);
+            $response = $this->getApi()->enviarCpe($filename, $document);
             $result
                 ->setTicket($response->getNumTicket())
                 ->setSuccess(true);
@@ -50,11 +74,11 @@ class GreSender extends BaseSunat implements SenderInterface
         return $result;
     }
 
-    public function status(?string $ticket): StatusResult
+    public function getStatus(?string $ticket): StatusResult
     {
         $result = new StatusResult();
         try {
-            $response = $this->api->consultarEnvio($ticket);
+            $response = $this->getApi()->consultarEnvio($ticket);
 
             return $this->processResponse($response);
         } catch (ApiException $e) {
@@ -62,6 +86,18 @@ class GreSender extends BaseSunat implements SenderInterface
         }
 
         return $result;
+    }
+
+    /**
+     * @throws ApiException
+     */
+    private function getApi(): CpeApiInterface
+    {
+        if ($this->api instanceof Closure) {
+            $this->api = ($this->api)();
+        }
+
+        return $this->api;
     }
 
     /**
@@ -94,10 +130,10 @@ class GreSender extends BaseSunat implements SenderInterface
             }
 
             if ($status->getIndCdrGenerado() === '1') {
-                $cdrZip = base64_decode($status->getArcCdr());
+                $cdrZip = base64_decode((string)$status->getArcCdr());
                 $result
                     ->setSuccess(true)
-                    ->setCdrResponse($this->extractResponse((string)$cdrZip))
+                    ->setCdrResponse($this->cdrReader->read($cdrZip))
                     ->setCdrZip($cdrZip);
             }
         }
@@ -107,18 +143,25 @@ class GreSender extends BaseSunat implements SenderInterface
 
     private function processException(ApiException $ex): Error
     {
-        if ($ex->getCode() === 422) {
-            /**@var $resp \Greenter\Sunat\GRE\Model\CpeErrorValidation */
-            $resp = $ex->getResponseObject();
-            foreach ($resp->getErrors() as $err) {
-                return new Error($err->getCod(), $err->getMsg());
-            }
-        } elseif ($ex->getCode() === 500) {
-            /**@var $resp \Greenter\Sunat\GRE\Model\CpeError */
-            $resp = $ex->getResponseObject();
-            return new Error($resp->getCod(), $resp->getMsg());
-        }
+        $resp = $ex->getResponseObject();
+        $error = match (true) {
+            $ex->getCode() === 401 => new Error(CustomErrorCodes::UNAUTHORIZED_CODE, CustomErrorCodes::UNAUTHORIZED_API_MSG),
+            $ex->getCode() === 422 && $resp instanceof CpeErrorValidation => $this->getValidationError($resp),
+            $ex->getCode() === 500 && $resp instanceof CpeError => new Error($resp->getCod(), $resp->getMsg()),
+            default => null,
+        };
 
-        return new Error("API", $ex->getMessage());
+        return $error ?? new Error('API', $ex->getMessage());
+    }
+
+    /**
+     * Primer error de validación (HTTP 422).
+     */
+    private function getValidationError(CpeErrorValidation $resp): ?Error
+    {
+        $errors = (array)$resp->getErrors();
+        $first = reset($errors);
+
+        return $first instanceof CpeError ? new Error($first->getCod(), $first->getMsg()) : null;
     }
 }
