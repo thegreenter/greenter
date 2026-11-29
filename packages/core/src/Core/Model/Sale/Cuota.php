@@ -11,17 +11,17 @@ class Cuota
     /**
      * @var string|null
      */
-    private $moneda;
+    private ?string $moneda = null;
 
     /**
      * @var float|null
      */
-    private $monto;
+    private ?float $monto = null;
 
     /**
      * @var DateTimeInterface|null
      */
-    private $fechaPago;
+    private ?DateTimeInterface $fechaPago = null;
 
     /**
      * @return string|null

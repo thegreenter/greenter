@@ -20,137 +20,137 @@ class SaleDetail
      *
      * @var string
      */
-    private $unidad;
+    private ?string $unidad = null;
     /**
      * Cantidad de unidades por ítem.
      *
      * @var float
      */
-    private $cantidad;
+    private ?float $cantidad = null;
 
     /**
      * @var string
      */
-    private $codProducto;
+    private ?string $codProducto = null;
 
     /**
      * Codigo de Producto - SUNAT.
      *
      * @var string
      */
-    private $codProdSunat;
+    private ?string $codProdSunat = null;
 
     /**
      * Código de producto GS1.
      *
      * @var string
      */
-    private $codProdGS1;
+    private ?string $codProdGS1 = null;
 
     /**
      * Descripcion del Producto.
      *
      * @var string
      */
-    private $descripcion;
+    private ?string $descripcion = null;
 
     /**
      * Monto del valor unitario (PrecioUnitario SIN IGV).
      *
      * @var float
      */
-    private $mtoValorUnitario;
+    private ?float $mtoValorUnitario = null;
 
     /**
      * @var Charge[]
      */
-    private $cargos;
+    private ?array $cargos = null;
     /**
      * @var Charge[]
      */
-    private $descuentos;
+    private ?array $descuentos = null;
     /**
      * @var float
      */
-    private $descuento;
+    private ?float $descuento = null;
 
     /**
      * @var float
      */
-    private $mtoBaseIgv;
+    private ?float $mtoBaseIgv = null;
 
     /**
      * @var float
      */
-    private $porcentajeIgv;
+    private ?float $porcentajeIgv = null;
 
     /**
      * @var float
      */
-    private $igv;
-
-    /**
-     * @var string
-     */
-    private $tipAfeIgv;
-
-    /**
-     * @var float
-     */
-    private $mtoBaseIsc;
-
-    /**
-     * @var float
-     */
-    private $porcentajeIsc;
-    /**
-     * @var float
-     */
-    private $isc;
+    private ?float $igv = null;
 
     /**
      * @var string
      */
-    private $tipSisIsc;
+    private ?string $tipAfeIgv = null;
 
     /**
      * @var float
      */
-    private $mtoBaseOth;
+    private ?float $mtoBaseIsc = null;
+
     /**
      * @var float
      */
-    private $porcentajeOth;
+    private ?float $porcentajeIsc = null;
     /**
      * @var float
      */
-    private $otroTributo;
+    private ?float $isc = null;
+
+    /**
+     * @var string
+     */
+    private ?string $tipSisIsc = null;
+
     /**
      * @var float
      */
-    private $icbper;
+    private ?float $mtoBaseOth = null;
     /**
      * @var float
      */
-    private $factorIcbper = 0.50;
+    private ?float $porcentajeOth = null;
     /**
      * @var float
      */
-    private $totalImpuestos;
+    private ?float $otroTributo = null;
+    /**
+     * @var float
+     */
+    private ?float $icbper = null;
+    /**
+     * @var float
+     */
+    private ?float $factorIcbper = 0.50;
+    /**
+     * @var float
+     */
+    private ?float $totalImpuestos = null;
 
     /**
      * Precio de venta unitario por item.
      *
      * @var float
      */
-    private $mtoPrecioUnitario;
+    private ?float $mtoPrecioUnitario = null;
 
     /**
      * Valor de venta por ítem. (Total).
      *
      * @var float
      */
-    private $mtoValorVenta;
+    private ?float $mtoValorVenta = null;
 
     /**
      * Valor referencial unitario por ítem en
@@ -158,19 +158,19 @@ class SaleDetail
      *
      * @var float
      */
-    private $mtoValorGratuito;
+    private ?float $mtoValorGratuito = null;
 
     /**
      * @var DetailAttribute[]
      */
-    private $atributos;
+    private ?array $atributos = null;
 
     /**
      * Detracción del servicio de transporte de carga (tipo de operación 1004).
      *
      * @var TransporteCarga|null
      */
-    private $transporteCarga;
+    private ?TransporteCarga $transporteCarga = null;
 
     /**
      * @return string

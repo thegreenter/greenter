@@ -11,13 +11,13 @@ class Puerto
      *
      * @var string
      */
-    private $codigo;
+    private ?string $codigo = null;
     /**
      * Nombre del puerto o aeropuerto.
      *
      * @var string
      */
-    private $nombre;
+    private ?string $nombre = null;
 
     /**
      * @return string

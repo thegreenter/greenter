@@ -18,12 +18,12 @@ class Error
     /**
      * @var string
      */
-    protected $code;
+    protected ?string $code = null;
 
     /**
      * @var string
      */
-    protected $message;
+    protected ?string $message = null;
 
     /**
      * Error constructor.

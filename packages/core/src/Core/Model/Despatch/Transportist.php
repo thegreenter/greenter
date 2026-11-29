@@ -18,45 +18,45 @@ class Transportist
     /**
      * @var string
      */
-    private $tipoDoc;
+    private ?string $tipoDoc = null;
     /**
      * @var string
      */
-    private $numDoc;
+    private ?string $numDoc = null;
     /**
      * @var string
      */
-    private $rznSocial;
+    private ?string $rznSocial = null;
     /**
      * Autorización especial del transportista (campo 45).
      *
      * @var Autorizacion|null
      */
-    private $autorizacion;
+    private ?Autorizacion $autorizacion = null;
     /**
      * Número de Registro MTC.
      *
      * @var string
      */
-    private $nroMtc;
+    private ?string $nroMtc = null;
     /**
      * (Transporte Privado).
      *
      * @var string
      */
-    private $placa;
+    private ?string $placa = null;
     /**
      * (Transporte Privado).
      *
      * @var string
      */
-    private $choferTipoDoc;
+    private ?string $choferTipoDoc = null;
     /**
      * (Transporte Privado).
      *
      * @var string
      */
-    private $choferDoc;
+    private ?string $choferDoc = null;
 
     /**
      * @return string

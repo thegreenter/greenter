@@ -18,44 +18,44 @@ class Address
     /**
      * @var string|null
      */
-    private $ubigueo;
+    private ?string $ubigueo = null;
 
     /**
      * @var string|null
      */
-    private $codigoPais = 'PE';
+    private ?string $codigoPais = 'PE';
 
     /**
      * @var string|null
      */
-    private $departamento;
+    private ?string $departamento = null;
 
     /**
      * @var string|null
      */
-    private $provincia;
+    private ?string $provincia = null;
 
     /**
      * @var string|null
      */
-    private $distrito;
+    private ?string $distrito = null;
 
     /**
      * @var string|null
      */
-    private $urbanizacion;
+    private ?string $urbanizacion = null;
 
     /**
      * @var string|null
      */
-    private $direccion;
+    private ?string $direccion = null;
 
     /**
      * Codigo Local Anexo.
      *
      * @var string|null
      */
-    private $codLocal = '0000';
+    private ?string $codLocal = '0000';
 
     /**
      * @return string|null

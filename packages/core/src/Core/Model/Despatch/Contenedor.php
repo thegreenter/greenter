@@ -15,14 +15,14 @@ class Contenedor
      *
      * @var string|null
      */
-    private $numero;
+    private ?string $numero = null;
 
     /**
      * Número de precinto (cbc:TraceID), an..100.
      *
      * @var string|null
      */
-    private $precinto;
+    private ?string $precinto = null;
 
     /**
      * @return string|null

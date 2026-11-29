@@ -18,22 +18,22 @@ class VoidedDetail
     /**
      * @var string
      */
-    private $tipoDoc;
+    private ?string $tipoDoc = null;
 
     /**
      * @var string
      */
-    private $serie;
+    private ?string $serie = null;
 
     /**
      * @var string
      */
-    private $correlativo;
+    private ?string $correlativo = null;
 
     /**
      * @var string
      */
-    private $desMotivoBaja;
+    private ?string $desMotivoBaja = null;
 
     /**
      * @return string

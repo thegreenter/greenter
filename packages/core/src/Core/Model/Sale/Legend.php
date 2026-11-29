@@ -18,12 +18,12 @@ class Legend
     /**
      * @var string
      */
-    private $code;
+    private ?string $code = null;
 
     /**
      * @var string
      */
-    private $value;
+    private ?string $value = null;
 
     /**
      * @return string

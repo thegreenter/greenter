@@ -25,36 +25,36 @@ class Summary implements DocumentInterface
     /**
      * @var string
      */
-    protected $correlativo;
+    protected ?string $correlativo = null;
 
     /**
      * Fecha de generación de los documentos a enviar en el resumen.
      *
      * @var DateTimeInterface
      */
-    protected $fecGeneracion;
+    protected ?DateTimeInterface $fecGeneracion = null;
 
     /**
      * Fecha de generación del resumen.
      *
      * @var DateTimeInterface
      */
-    protected $fecResumen;
+    protected ?DateTimeInterface $fecResumen = null;
 
     /**
      * @var string
      */
-    protected $moneda = 'PEN';
+    protected ?string $moneda = 'PEN';
 
     /**
      * @var Company
      */
-    protected $company;
+    protected ?Company $company = null;
 
     /**
      * @var SummaryDetail[]
      */
-    protected $details;
+    protected ?array $details = null;
 
     /**
      * @return string

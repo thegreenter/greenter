@@ -10,7 +10,7 @@ namespace Greenter\Core\Validator;
 interface ErrorCodeProviderInterface
 {
     /**
-     * @return array
+     * @return array<string, string>|null Mensajes por código de error
      */
     public function getAll(): ?array;
 

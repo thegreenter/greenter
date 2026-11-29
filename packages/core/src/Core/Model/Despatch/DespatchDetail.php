@@ -20,37 +20,37 @@ class DespatchDetail
     /**
      * @var string
      */
-    private $codigo;
+    private ?string $codigo = null;
     /**
      * @var string
      */
-    private $descripcion;
+    private ?string $descripcion = null;
     /**
      * @var string
      */
-    private $unidad;
+    private ?string $unidad = null;
     /**
      * @var float
      */
-    private $cantidad;
+    private ?float $cantidad = null;
     /**
      * Codigo de Producto - SUNAT.
      *
      * @var string
      */
-    private $codProdSunat;
+    private ?string $codProdSunat = null;
 
     /**
      * Código GTIN del bien (cac:StandardItemIdentification/cbc:ID): de 8, 12, 13 o 14 caracteres.
      *
      * @var string|null
      */
-    private $codProdGS1;
+    private ?string $codProdGS1 = null;
 
     /**
      * @var DetailAttribute[]
      */
-    private $atributos;
+    private ?array $atributos = null;
 
     /**
      * @return string

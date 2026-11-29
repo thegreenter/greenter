@@ -18,12 +18,12 @@ class StatusCdrResult extends BillResult
     /**
      * @var string
      */
-    private $code;
+    private ?string $code = null;
 
     /**
      * @var string
      */
-    private $message;
+    private ?string $message = null;
 
     /**
      * @return string

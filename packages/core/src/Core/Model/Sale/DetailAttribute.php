@@ -10,7 +10,7 @@ declare(strict_types=1);
 
 namespace Greenter\Model\Sale;
 
-use DateTime;
+use DateTimeInterface;
 
 /**
  * Class DetailAttribute.
@@ -20,39 +20,39 @@ class DetailAttribute
     /**
      * @var string
      */
-    private $code;
+    private ?string $code = null;
     /**
      * @var string
      */
-    private $name;
+    private ?string $name = null;
     /**
      * @var string
      */
-    private $value;
+    private ?string $value = null;
     /**
-     * @var DateTime
+     * @var DateTimeInterface|null
      */
-    private $fecInicio;
+    private ?DateTimeInterface $fecInicio = null;
     /**
-     * @var DateTime
+     * @var DateTimeInterface|null
      */
-    private $horaInicio;
+    private ?DateTimeInterface $horaInicio = null;
     /**
-     * @var DateTime
+     * @var DateTimeInterface|null
      */
-    private $fecFin;
+    private ?DateTimeInterface $fecFin = null;
     /**
      * @var int
      */
-    private $duracion;
+    private ?int $duracion = null;
     /**
      * @var float
      */
-    private $cantidad;
+    private ?float $cantidad = null;
     /**
      * @var string
      */
-    private $unidad;
+    private ?string $unidad = null;
 
     /**
      * @return string
@@ -115,19 +115,19 @@ class DetailAttribute
     }
 
     /**
-     * @return DateTime
+     * @return DateTimeInterface|null
      */
-    public function getFecInicio(): ?DateTime
+    public function getFecInicio(): ?DateTimeInterface
     {
         return $this->fecInicio;
     }
 
     /**
-     * @param DateTime $fecInicio
+     * @param DateTimeInterface|null $fecInicio
      *
      * @return DetailAttribute
      */
-    public function setFecInicio(?DateTime $fecInicio): DetailAttribute
+    public function setFecInicio(?DateTimeInterface $fecInicio): DetailAttribute
     {
         $this->fecInicio = $fecInicio;
 
@@ -135,19 +135,19 @@ class DetailAttribute
     }
 
     /**
-     * @return DateTime
+     * @return DateTimeInterface|null
      */
-    public function getFecFin(): ?DateTime
+    public function getFecFin(): ?DateTimeInterface
     {
         return $this->fecFin;
     }
 
     /**
-     * @param DateTime $fecFin
+     * @param DateTimeInterface|null $fecFin
      *
      * @return DetailAttribute
      */
-    public function setFecFin(?DateTime $fecFin): DetailAttribute
+    public function setFecFin(?DateTimeInterface $fecFin): DetailAttribute
     {
         $this->fecFin = $fecFin;
 
@@ -177,19 +177,19 @@ class DetailAttribute
     /**
      * Hora de inicio (cbc:StartTime), p. ej. conceptos 3060 y 4047.
      *
-     * @return DateTime
+     * @return DateTimeInterface|null
      */
-    public function getHoraInicio(): ?DateTime
+    public function getHoraInicio(): ?DateTimeInterface
     {
         return $this->horaInicio;
     }
 
     /**
-     * @param DateTime $horaInicio
+     * @param DateTimeInterface|null $horaInicio
      *
      * @return DetailAttribute
      */
-    public function setHoraInicio(?DateTime $horaInicio): DetailAttribute
+    public function setHoraInicio(?DateTimeInterface $horaInicio): DetailAttribute
     {
         $this->horaInicio = $horaInicio;
 

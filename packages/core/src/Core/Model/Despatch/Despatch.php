@@ -24,70 +24,70 @@ class Despatch implements DocumentInterface
     /**
      * @var string
      */
-    private $version;
+    private ?string $version = null;
 
     /**
      * @var string
      */
-    private $tipoDoc;
+    private ?string $tipoDoc = null;
     /**
      * Serie del Documento (ejem: T001).
      *
      * @var string
      */
-    private $serie;
+    private ?string $serie = null;
     /**
      * @var string
      */
-    private $correlativo;
+    private ?string $correlativo = null;
     /**
      * @var string
      */
-    private $observacion;
+    private ?string $observacion = null;
     /**
      * @var DateTimeInterface
      */
-    private $fechaEmision;
+    private ?DateTimeInterface $fechaEmision = null;
     /**
      * @var Company
      */
-    private $company;
+    private ?Company $company = null;
     /**
      * @var Client
      */
-    private $destinatario;
+    private ?Client $destinatario = null;
     /**
      * Datos del Proveedor. (cuando se ingrese).
      *
      * @var Client
      */
-    private $tercero;
+    private ?Client $tercero = null;
     /**
      * Datos del Comprador.
      *
      * @var Client
      */
-    private $comprador;
+    private ?Client $comprador = null;
     /**
      * @var Shipment
      */
-    private $envio;
+    private ?Shipment $envio = null;
     /**
      * @var Document
      */
-    private $docBaja;
+    private ?Document $docBaja = null;
     /**
      * @var Document
      */
-    private $relDoc;
+    private ?Document $relDoc = null;
     /**
      * @var AdditionalDoc[]
      */
-    private $addDocs;
+    private ?array $addDocs = null;
     /**
      * @var DespatchDetail[]
      */
-    private $details;
+    private ?array $details = null;
 
     /**
      * @return string

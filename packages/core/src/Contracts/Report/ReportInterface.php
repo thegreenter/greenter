@@ -19,7 +19,7 @@ interface ReportInterface
 {
     /**
      * @param DocumentInterface $document
-     * @param array             $parameters
+     * @param array<string, mixed> $parameters
      *
      * @return string
      */

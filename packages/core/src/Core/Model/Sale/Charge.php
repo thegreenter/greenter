@@ -18,19 +18,19 @@ class Charge
     /**
      * @var string
      */
-    private $codTipo;
+    private ?string $codTipo = null;
     /**
      * @var float
      */
-    private $factor;
+    private ?float $factor = null;
     /**
      * @var float
      */
-    private $monto;
+    private ?float $monto = null;
     /**
      * @var float
      */
-    private $montoBase;
+    private ?float $montoBase = null;
 
     /**
      * @return string

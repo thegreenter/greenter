@@ -26,94 +26,94 @@ class Invoice extends BaseSale
      *
      * @var string
      */
-    private $tipoOperacion;
+    private ?string $tipoOperacion = null;
 
     /**
      * @var DateTimeInterface
      */
-    private $fecVencimiento;
+    private ?DateTimeInterface $fecVencimiento = null;
 
     /**
      * @var float
      */
-    private $sumDsctoGlobal;
+    private ?float $sumDsctoGlobal = null;
 
     /**
      * @var float
      */
-    private $mtoDescuentos;
+    private ?float $mtoDescuentos = null;
 
     /**
      * @var float
      */
-    private $sumOtrosDescuentos;
+    private ?float $sumOtrosDescuentos = null;
 
     /**
      * @var Charge[]
      */
-    private $descuentos;
+    private ?array $descuentos = null;
 
     /**
      * @var Charge[]
      */
-    private $cargos;
+    private ?array $cargos = null;
 
     /**
      * @var float
      */
-    private $mtoCargos;
+    private ?float $mtoCargos = null;
 
     /**
      * @var float
      */
-    private $totalAnticipos;
+    private ?float $totalAnticipos = null;
 
     /**
      * @var SalePerception
      */
-    private $perception;
+    private ?SalePerception $perception = null;
 
     /**
      * Utilizado cuando se trata de una Factura Guia.
      *
      * @var EmbededDespatch
      */
-    private $guiaEmbebida;
+    private ?EmbededDespatch $guiaEmbebida = null;
 
     /**
      * @var Prepayment[]
      */
-    private $anticipos;
+    private ?array $anticipos = null;
 
     /**
      * @var Detraction
      */
-    private $detraccion;
+    private ?Detraction $detraccion = null;
 
     /**
      * @var Client
      */
-    private $seller;
+    private ?Client $seller = null;
 
     /**
      * @var float
      */
-    private $valorVenta;
+    private ?float $valorVenta = null;
 
     /**
      * @var float
      */
-    private $subTotal;
+    private ?float $subTotal = null;
 
     /**
      * @var string
      */
-    private $observacion;
+    private ?string $observacion = null;
 
     /**
      * @var Address
      */
-    private $direccionEntrega;
+    private ?Address $direccionEntrega = null;
 
     /**
      * Dirección en el país o lugar de destino del adquirente (cac:PhysicalLocation):
@@ -121,14 +121,14 @@ class Invoice extends BaseSale
      *
      * @var Address|null
      */
-    private $direccionDestino;
+    private ?Address $direccionDestino = null;
 
     /**
      * Incoterm (cac:DeliveryTerms/cbc:ID): campo 62 de Factura2_0 y 61 de Boleta2_0.
      *
      * @var string|null
      */
-    private $incoterm;
+    private ?string $incoterm = null;
 
     /**
      * Agente de ventas: su tipo y número de documento (cac:AccountingSupplierParty/
@@ -136,14 +136,14 @@ class Invoice extends BaseSale
      *
      * @var Client|null
      */
-    private $agenteVentas;
+    private ?Client $agenteVentas = null;
 
     /**
      * Medio de pago (cac:PaymentMeans): campos 158 y 159 de Factura2_0 y 87 y 88 de Boleta2_0.
      *
      * @var MedioPago|null
      */
-    private $medioPago;
+    private ?MedioPago $medioPago = null;
 
     /**
      * @return string

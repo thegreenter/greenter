@@ -24,7 +24,7 @@ class StatusResult extends BillResult
      *
      * @var string
      */
-    protected $code;
+    protected ?string $code = null;
 
     /**
      * @return string

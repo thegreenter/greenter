@@ -71,6 +71,38 @@ grep -rl 'Greenter\\Validator\\Xml\\XsltFunctions' /ruta/xsl | xargs sed -i 's/G
 las reglas que usan esa función no se evalúan y la validación puede terminar **sin errores**. Revisar los logs
 por ese aviso después de actualizar.
 
+## Propiedades tipadas en los modelos
+
+Las propiedades de los modelos de `greenter/core` tienen tipo, el mismo que el parámetro de su setter
+(los montos siguen siendo `float` y los catálogos `string`). La API de getters y setters no cambia.
+
+Solo afecta a las subclases que redeclaran una propiedad `protected` (por ejemplo, de `BaseSale`, `Summary`,
+`Voided`, `PaymentTerms` o de los resultados en `Model\Response`): deben declararla con el mismo tipo.
+
+_Antes_
+```php
+class MiFactura extends Invoice
+{
+    protected $mtoImpVenta;
+}
+```
+
+_Ahora_
+```php
+class MiFactura extends Invoice
+{
+    protected ?float $mtoImpVenta = null;
+}
+```
+
+### Fechas
+
+Todas las fechas de los modelos son `DateTimeInterface` (aceptan `DateTime` y `DateTimeImmutable`).
+Cambian `Shipment::getFecTraslado()`, `Shipment::getFecEntregaBienes()`, `DetailAttribute::getFecInicio()`,
+`DetailAttribute::getHoraInicio()` y `DetailAttribute::getFecFin()`, que antes declaraban `DateTime`: el código
+que modifique la fecha devuelta (`modify()`, `setTime()`, etc.) debe usar el valor que retornan esos métodos,
+ya que con `DateTimeImmutable` no se modifica el original.
+
 ## `FeFactory` y `See::getFactory()`
 
 Se eliminan. Para el último XML firmado usar `See::getLastXml()`; para construir, firmar y enviar

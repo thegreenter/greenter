@@ -32,7 +32,7 @@ class XmlErrorCodeProvider implements ErrorCodeProviderInterface
     /**
      * Get all codes and messages.
      *
-     * @return array
+     * @return array<string, string>|null
      */
     public function getAll(): ?array
     {

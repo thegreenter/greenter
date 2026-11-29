@@ -18,17 +18,17 @@ class Prepayment
     /**
      * @var string
      */
-    private $tipoDocRel;
+    private ?string $tipoDocRel = null;
 
     /**
      * @var string
      */
-    private $nroDocRel;
+    private ?string $nroDocRel = null;
 
     /**
      * @var float
      */
-    private $total;
+    private ?float $total = null;
 
     /**
      * @return string

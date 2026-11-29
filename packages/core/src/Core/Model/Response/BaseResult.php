@@ -18,12 +18,12 @@ class BaseResult
     /**
      * @var bool
      */
-    protected $success;
+    protected ?bool $success = null;
 
     /**
      * @var Error
      */
-    protected $error;
+    protected ?Error $error = null;
 
     /**
      * BaseResult constructor.

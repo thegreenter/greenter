@@ -24,68 +24,68 @@ class PerceptionDetail
      *
      * @var string
      */
-    private $tipoDoc;
+    private ?string $tipoDoc = null;
 
     /**
      * Numero del documento relacionado (Serie-Correlativo).
      *
      * @var string
      */
-    private $numDoc;
+    private ?string $numDoc = null;
 
     /**
      * Fecha de Emision del documento relacionado.
      *
      * @var DateTimeInterface
      */
-    private $fechaEmision;
+    private ?DateTimeInterface $fechaEmision = null;
 
     /**
      * Importe total documento Relacionado.
      *
      * @var float
      */
-    private $impTotal;
+    private ?float $impTotal = null;
 
     /**
      * Moneda del docoumento relacionado.
      *
      * @var string
      */
-    private $moneda;
+    private ?string $moneda = null;
 
     /**
      * Datos del Cobro.
      *
      * @var Payment[]
      */
-    private $cobros;
+    private ?array $cobros = null;
 
     /**
      * Fecha de Retención.
      *
      * @var DateTimeInterface
      */
-    private $fechaPercepcion;
+    private ?DateTimeInterface $fechaPercepcion = null;
 
     /**
      * Importe Percibido.
      *
      * @var float
      */
-    private $impPercibido;
+    private ?float $impPercibido = null;
 
     /**
      * Importe total a cobrar (neto).
      *
      * @var float
      */
-    private $impCobrar;
+    private ?float $impCobrar = null;
 
     /**
      * @var Exchange
      */
-    private $tipoCambio;
+    private ?Exchange $tipoCambio = null;
 
     /**
      * @return string

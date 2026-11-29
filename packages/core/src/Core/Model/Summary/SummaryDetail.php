@@ -21,60 +21,60 @@ class SummaryDetail
     /**
      * @var string
      */
-    private $tipoDoc;
+    private ?string $tipoDoc = null;
 
     /**
      * @var string
      */
-    private $serieNro;
+    private ?string $serieNro = null;
 
     /**
      * @var string
      */
-    private $clienteTipo;
+    private ?string $clienteTipo = null;
 
     /**
      * @var string
      */
-    private $clienteNro;
+    private ?string $clienteNro = null;
 
     /**
      * Apellidos y nombres, denominación o razón social del adquiriente o usuario.
      *
      * @var string|null
      */
-    private $clienteNombre;
+    private ?string $clienteNombre = null;
 
     /**
      * Boleta de Venta que se modifica.
      *
      * @var Document
      */
-    private $docReferencia;
+    private ?Document $docReferencia = null;
 
     /**
      * @var SummaryPerception
      */
-    private $percepcion;
+    private ?SummaryPerception $percepcion = null;
 
     /**
      * Operaciones gratuitas desagregadas (catálogo 11: 06-09) e IGV de gratuitas (9996).
      *
      * @var SummaryGratuitas|null
      */
-    private $gratuitas;
+    private ?SummaryGratuitas $gratuitas = null;
 
     /**
      * Estado del item (catalog: 19).
      *
      * @var string
      */
-    private $estado;
+    private ?string $estado = null;
 
     /**
      * @var float
      */
-    private $total;
+    private ?float $total = null;
 
     /**
      * @var ?float
@@ -84,22 +84,22 @@ class SummaryDetail
     /**
      * @var float
      */
-    private $mtoOperGravadas;
+    private ?float $mtoOperGravadas = null;
 
     /**
      * @var float
      */
-    private $mtoOperInafectas;
+    private ?float $mtoOperInafectas = null;
 
     /**
      * @var float
      */
-    private $mtoOperExoneradas;
+    private ?float $mtoOperExoneradas = null;
 
     /**
      * @var float
      */
-    private $mtoOperExportacion;
+    private ?float $mtoOperExportacion = null;
 
     /**
      * Operaciones gratuitas consolidadas (catálogo 11: 05).
@@ -110,39 +110,39 @@ class SummaryDetail
      *
      * @var float
      */
-    private $mtoOperGratuitas;
+    private ?float $mtoOperGratuitas = null;
 
     /**
      * Otros Cargos.
      *
      * @var float
      */
-    private $mtoOtrosCargos;
+    private ?float $mtoOtrosCargos = null;
 
     /**
      * @var float
      */
-    private $mtoIGV;
+    private ?float $mtoIGV = null;
 
     /**
      * @var float
      */
-    private $mtoIvap;
+    private ?float $mtoIvap = null;
 
     /**
      * @var float
      */
-    private $mtoISC;
+    private ?float $mtoISC = null;
 
     /**
      * @var float
      */
-    private $mtoOtrosTributos;
+    private ?float $mtoOtrosTributos = null;
 
     /**
      * @var float
      */
-    private $mtoIcbper;
+    private ?float $mtoIcbper = null;
 
     /**
      * @return string

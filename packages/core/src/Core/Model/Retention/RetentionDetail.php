@@ -22,68 +22,68 @@ class RetentionDetail
      *
      * @var string
      */
-    private $tipoDoc;
+    private ?string $tipoDoc = null;
 
     /**
      * Numero del documento relacionado (Serie-Correlativo).
      *
      * @var string
      */
-    private $numDoc;
+    private ?string $numDoc = null;
 
     /**
      * Fecha de Emision del documento relacionado.
      *
      * @var DateTimeInterface
      */
-    private $fechaEmision;
+    private ?DateTimeInterface $fechaEmision = null;
 
     /**
      * Importe total documento Relacionado.
      *
      * @var float
      */
-    private $impTotal;
+    private ?float $impTotal = null;
 
     /**
      * Moneda del docoumento relacionado.
      *
      * @var string
      */
-    private $moneda;
+    private ?string $moneda = null;
 
     /**
      * Datos del Pago.
      *
      * @var Payment[]
      */
-    private $pagos;
+    private ?array $pagos = null;
 
     /**
      * Fecha de Retención.
      *
      * @var DateTimeInterface
      */
-    private $fechaRetencion;
+    private ?DateTimeInterface $fechaRetencion = null;
 
     /**
      * Importe retenido.
      *
      * @var float
      */
-    private $impRetenido;
+    private ?float $impRetenido = null;
 
     /**
      * Importe total a pagar (neto).
      *
      * @var float
      */
-    private $impPagar;
+    private ?float $impPagar = null;
 
     /**
      * @var Exchange
      */
-    private $tipoCambio;
+    private ?Exchange $tipoCambio = null;
 
     /**
      * @return string

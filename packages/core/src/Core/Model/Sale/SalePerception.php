@@ -18,27 +18,27 @@ class SalePerception
     /**
      * @var string
      */
-    private $codReg;
+    private ?string $codReg = null;
 
     /**
      * @var float
      */
-    private $porcentaje;
+    private ?float $porcentaje = null;
 
     /**
      * @var float
      */
-    private $mtoBase;
+    private ?float $mtoBase = null;
 
     /**
      * @var float
      */
-    private $mto;
+    private ?float $mto = null;
 
     /**
      * @var float
      */
-    private $mtoTotal;
+    private ?float $mtoTotal = null;
 
     /**
      * @return string

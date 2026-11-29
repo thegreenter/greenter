@@ -23,173 +23,173 @@ class BaseSale implements DocumentInterface
     /**
      * @var string
      */
-    protected $ublVersion = '2.0';
+    protected ?string $ublVersion = '2.0';
 
     /**
      * @var string
      */
-    protected $tipoDoc;
+    protected ?string $tipoDoc = null;
 
     /**
      * @var string
      */
-    protected $serie;
+    protected ?string $serie = null;
 
     /**
      * @var string
      */
-    protected $correlativo;
+    protected ?string $correlativo = null;
 
     /**
      * @var DateTimeInterface
      */
-    protected $fechaEmision;
+    protected ?DateTimeInterface $fechaEmision = null;
 
     /**
      * @var Company
      */
-    protected $company;
+    protected ?Company $company = null;
 
     /**
      * @var Client
      */
-    protected $client;
+    protected ?Client $client = null;
 
     /**
      * @var string
      */
-    protected $tipoMoneda;
+    protected ?string $tipoMoneda = null;
 
     /**
      * @var float
      */
-    protected $sumOtrosCargos;
+    protected ?float $sumOtrosCargos = null;
 
     /**
      * @var float
      */
-    protected $mtoOperGravadas;
+    protected ?float $mtoOperGravadas = null;
 
     /**
      * @var float
      */
-    protected $mtoOperInafectas;
+    protected ?float $mtoOperInafectas = null;
 
     /**
      * @var float
      */
-    protected $mtoOperExoneradas;
+    protected ?float $mtoOperExoneradas = null;
 
     /**
      * @var float
      */
-    protected $mtoOperExportacion;
+    protected ?float $mtoOperExportacion = null;
 
     /**
      * @var float
      */
-    protected $mtoOperGratuitas;
+    protected ?float $mtoOperGratuitas = null;
 
     /**
      * @var float
      */
-    protected $mtoIGVGratuitas;
+    protected ?float $mtoIGVGratuitas = null;
 
     /**
      * @var float
      */
-    protected $mtoIGV;
+    protected ?float $mtoIGV = null;
 
     /**
      * @var float
      */
-    protected $mtoBaseIvap;
+    protected ?float $mtoBaseIvap = null;
 
     /**
      * @var float
      */
-    protected $mtoIvap;
+    protected ?float $mtoIvap = null;
 
     /**
      * @var float
      */
-    protected $mtoBaseIsc;
+    protected ?float $mtoBaseIsc = null;
 
     /**
      * @var float
      */
-    protected $mtoISC;
+    protected ?float $mtoISC = null;
 
     /**
      * @var float
      */
-    protected $mtoBaseOth;
+    protected ?float $mtoBaseOth = null;
 
     /**
      * @var float
      */
-    protected $mtoOtrosTributos;
+    protected ?float $mtoOtrosTributos = null;
 
     /**
      * @var float
      */
-    protected $icbper;
+    protected ?float $icbper = null;
 
     /**
      * @var float
      */
-    protected $totalImpuestos;
+    protected ?float $totalImpuestos = null;
 
     /**
      * @var float
      */
-    protected $redondeo;
+    protected ?float $redondeo = null;
 
     /**
      * Importe total de la venta, cesión en uso o del servicio prestado.
      *
      * @var float
      */
-    protected $mtoImpVenta;
+    protected ?float $mtoImpVenta = null;
 
     /**
      * @var SaleDetail[]
      */
-    protected $details;
+    protected ?array $details = null;
 
     /**
      * @var Legend[]
      */
-    protected $legends;
+    protected ?array $legends = null;
 
     /**
      * Guias de Remision relacionado (caso de uso en venta itinerante).
      *
      * @var Document[]
      */
-    protected $guias;
+    protected ?array $guias = null;
 
     /**
      * @var Document[]
      */
-    protected $relDocs;
+    protected ?array $relDocs = null;
 
     /**
      * Orden de Compra relacionado.
      *
      * @var string
      */
-    protected $compra;
+    protected ?string $compra = null;
 
     /**
      * @var PaymentTerms|null
      */
-    protected $formaPago;
+    protected ?PaymentTerms $formaPago = null;
 
     /**
      * @var Cuota[]|null
      */
-    protected $cuotas;
+    protected ?array $cuotas = null;
 
     /**
      * Contrato de colaboración empresarial del que forma parte la operación
@@ -197,7 +197,7 @@ class BaseSale implements DocumentInterface
      *
      * @var Contrato|null
      */
-    protected $contrato;
+    protected ?Contrato $contrato = null;
 
     /**
      * Otros participantes asociados a la transacción: tipo y número de
@@ -205,7 +205,7 @@ class BaseSale implements DocumentInterface
      *
      * @var Client[]|null
      */
-    protected $participantes;
+    protected ?array $participantes = null;
 
     /**
      * @return string
