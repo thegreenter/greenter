@@ -95,6 +95,14 @@ class MiFactura extends Invoice
 }
 ```
 
+### Fechas
+
+Todas las fechas de los modelos son `DateTimeInterface` (aceptan `DateTime` y `DateTimeImmutable`).
+Cambian `Shipment::getFecTraslado()`, `Shipment::getFecEntregaBienes()`, `DetailAttribute::getFecInicio()`,
+`DetailAttribute::getHoraInicio()` y `DetailAttribute::getFecFin()`, que antes declaraban `DateTime`: el código
+que modifique la fecha devuelta (`modify()`, `setTime()`, etc.) debe usar el valor que retornan esos métodos,
+ya que con `DateTimeImmutable` no se modifica el original.
+
 ## `FeFactory` y `See::getFactory()`
 
 Se eliminan. Para el último XML firmado usar `See::getLastXml()`; para construir, firmar y enviar

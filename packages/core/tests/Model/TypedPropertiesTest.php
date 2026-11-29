@@ -8,6 +8,8 @@ use Greenter\Model\Company\Address;
 use Greenter\Model\Sale\Invoice;
 use Greenter\Model\Sale\SaleDetail;
 use Greenter\Model\Summary\Summary;
+use DateTimeImmutable;
+use DateTimeInterface;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -59,6 +61,33 @@ class TypedPropertiesTest extends TestCase
         $this->assertSame('PEN', (new Summary())->getMoneda());
     }
 
+    /**
+     * Todas las fechas son DateTimeInterface: aceptan DateTime y DateTimeImmutable.
+     *
+     * @dataProvider modelProvider
+     */
+    public function testDatesAcceptImmutable(string $class): void
+    {
+        $reflection = new ReflectionClass($class);
+        $constructor = $reflection->getConstructor();
+        $model = $constructor && $constructor->getNumberOfRequiredParameters() > 0
+            ? $reflection->newInstanceWithoutConstructor()
+            : $reflection->newInstance();
+        $date = new DateTimeImmutable('2026-11-29 10:30:00');
+
+        foreach ($reflection->getMethods(ReflectionMethod::IS_PUBLIC) as $setter) {
+            $type = $setter->getNumberOfParameters() === 1 ? $setter->getParameters()[0]->getType() : null;
+            if (!$type instanceof ReflectionNamedType || !is_a($type->getName(), DateTimeInterface::class, true)) {
+                continue;
+            }
+            $this->assertSame(DateTimeInterface::class, $type->getName(), $class.'::'.$setter->getName());
+            $setter->invoke($model, $date);
+            $getter = 'get'.substr($setter->getName(), 3);
+            $this->assertSame($date, $model->{$getter}(), $class.'::'.$getter);
+        }
+        $this->addToAssertionCount(1);
+    }
+
     public function testFloatAcceptsInt(): void
     {
         $detail = (new SaleDetail())->setMtoValorVenta(100);
@@ -66,7 +95,7 @@ class TypedPropertiesTest extends TestCase
         $this->assertSame(100.0, $detail->getMtoValorVenta());
     }
 
-    public function modelProvider(): array
+    public static function modelProvider(): array
     {
         $dir = __DIR__.'/../../src/Core/Model';
         $models = [];

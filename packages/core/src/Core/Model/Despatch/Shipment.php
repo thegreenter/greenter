@@ -10,7 +10,7 @@ declare(strict_types=1);
 
 namespace Greenter\Model\Despatch;
 
-use DateTime;
+use DateTimeInterface;
 
 /**
  * Class Shipment.
@@ -82,15 +82,15 @@ class Shipment
     /**
      * Fecha de inicio del traslado.
      *
-     * @var DateTime
+     * @var DateTimeInterface|null
      */
-    private ?DateTime $fecTraslado = null;
+    private ?DateTimeInterface $fecTraslado = null;
     /**
      * Fecha de entrega de bienes al transportista.
      *
-     * @var DateTime
+     * @var DateTimeInterface|null
      */
-    private ?DateTime $fecEntregaBienes = null;
+    private ?DateTimeInterface $fecEntregaBienes = null;
     /**
      * Numero de Contenedor (Motivo Importación).
      *
@@ -346,19 +346,19 @@ class Shipment
     }
 
     /**
-     * @return DateTime
+     * @return DateTimeInterface|null
      */
-    public function getFecTraslado(): ?DateTime
+    public function getFecTraslado(): ?DateTimeInterface
     {
         return $this->fecTraslado;
     }
 
     /**
-     * @param DateTime $fecTraslado
+     * @param DateTimeInterface|null $fecTraslado
      *
      * @return Shipment
      */
-    public function setFecTraslado(?DateTime $fecTraslado): Shipment
+    public function setFecTraslado(?DateTimeInterface $fecTraslado): Shipment
     {
         $this->fecTraslado = $fecTraslado;
 
@@ -366,19 +366,19 @@ class Shipment
     }
 
     /**
-     * @return DateTime
+     * @return DateTimeInterface|null
      */
-    public function getFecEntregaBienes(): ?DateTime
+    public function getFecEntregaBienes(): ?DateTimeInterface
     {
         return $this->fecEntregaBienes;
     }
 
     /**
-     * @param DateTime $fecEntregaBienes
+     * @param DateTimeInterface|null $fecEntregaBienes
      *
      * @return Shipment
      */
-    public function setFecEntregaBienes(?DateTime $fecEntregaBienes): Shipment
+    public function setFecEntregaBienes(?DateTimeInterface $fecEntregaBienes): Shipment
     {
         $this->fecEntregaBienes = $fecEntregaBienes;
 
