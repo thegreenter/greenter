@@ -15,6 +15,7 @@ use Greenter\Data\Generator\DespatchStore;
 use Greenter\Model\Despatch\Autorizacion;
 use Greenter\Model\Despatch\Contenedor;
 use Greenter\Model\Despatch\Despatch;
+use Greenter\Model\Sale\DetailAttribute;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -132,6 +133,35 @@ class CeDespatchBuilderTest extends TestCase
 
         $this->assertSame(0, $xpath->query('/*/cac:Shipment/cac:ShipmentStage/cac:CarrierParty/cac:PartyLegalEntity/cbc:CompanyID')->length);
         $this->assertSchema($xml);
+    }
+
+    /**
+     * Un atributo de línea cuyo valor es '0' se escribe: el indicador de bien normalizado (7022)
+     * y el de contenedor vacío (7028) son '0' o '1', y las reglas de GRE piden el cbc:Value
+     * siempre que el concepto existe. Sin valor (null), no se escribe el tag.
+     */
+    public function testAtributoDeLineaConValorCero()
+    {
+        /** @var Despatch $despatch */
+        $despatch = $this->createDocument(Despatch2022Store::class);
+        $despatch->getDetails()[0]->setAtributos([
+            (new DetailAttribute())->setCode('7028')->setName('Indicador de contenedor vacio')->setValue('0'),
+            (new DetailAttribute())->setCode('7022')->setName('Indicador de bien normalizado')->setValue('1'),
+            (new DetailAttribute())->setCode('7020')->setName('Partida arancelaria'),
+        ]);
+
+        $xml = $this->build($despatch);
+        $doc = new \DOMDocument();
+        $doc->loadXML($xml);
+        $xpath = new \DOMXPath($doc);
+        $xpath->registerNamespace('cac', 'urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2');
+        $xpath->registerNamespace('cbc', 'urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2');
+        $prop = '/*/cac:DespatchLine[1]/cac:Item/cac:AdditionalItemProperty';
+
+        $this->assertSame(1, $xpath->query("{$prop}[cbc:NameCode='7028']/cbc:Value")->length);
+        $this->assertSame('0', $xpath->evaluate("string({$prop}[cbc:NameCode='7028']/cbc:Value)"));
+        $this->assertSame('1', $xpath->evaluate("string({$prop}[cbc:NameCode='7022']/cbc:Value)"));
+        $this->assertSame(0, $xpath->query("{$prop}[cbc:NameCode='7020']/cbc:Value")->length);
     }
 
     public function testSinGeorreferenciaNiGtinNoSeEscriben()

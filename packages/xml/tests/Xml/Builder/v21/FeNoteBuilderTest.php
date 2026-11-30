@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Tests\Greenter\Xml\Builder\v21;
 
 use Greenter\Data\Generator\NoteStore;
+use Greenter\Model\Sale\DetailAttribute;
 use Greenter\Model\Sale\Note;
 use Tests\Greenter\Xml\Builder\FeBuilderTrait;
 use Tests\Greenter\Xml\Builder\XsdValidatorTrait;
@@ -70,6 +71,30 @@ class FeNoteBuilderTest extends TestCase
         $note->setUblVersion('2.1');
 
         $this->assertContrato($this->build($this->conContrato($note)));
+    }
+
+    /**
+     * Un atributo de línea cuyo valor es '0' se escribe también en las notas, como en la factura;
+     * sin valor (null), no se escribe el cbc:Value.
+     *
+     * @dataProvider tiposDeNota
+     */
+    public function testAtributoDeLineaConValorCero(string $tipo)
+    {
+        /**@var $note Note*/
+        $note = $this->createDocument(NoteStore::class);
+        $note->setTipoDoc($tipo);
+        $note->setUblVersion('2.1');
+        $note->getDetails()[0]->setAtributos([
+            (new DetailAttribute())->setCode('7022')->setName('Indicador de bien normalizado')->setValue('0'),
+            (new DetailAttribute())->setCode('7020')->setName('Partida arancelaria'),
+        ]);
+
+        $xml = $this->build($note);
+
+        $this->assertMatchesRegularExpression('#<cbc:NameCode[^>]*>7022</cbc:NameCode>\s*<cbc:Value>0</cbc:Value>#', $xml);
+        $this->assertDoesNotMatchRegularExpression('#<cbc:NameCode[^>]*>7020</cbc:NameCode>\s*<cbc:Value>#', $xml);
+        $this->assertSchema($xml);
     }
 
     public function tiposDeNota()
