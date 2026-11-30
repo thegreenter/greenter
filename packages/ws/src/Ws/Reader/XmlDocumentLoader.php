@@ -24,8 +24,6 @@ final class XmlDocumentLoader
     {
         try {
             return (new XmlLoader())->load($value);
-        } catch (XmlReaderException $e) {
-            throw $e;
         } catch (InvalidXmlException $e) {
             throw new XmlReaderException($e->getMessage(), 0, $e);
         }

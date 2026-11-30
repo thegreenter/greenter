@@ -84,6 +84,58 @@ class SeeProcessorTest extends TestCase
         (new See($this->createMock(SoapClient::class)))->sendXmlFile($xml);
     }
 
+    /**
+     * El tipo y el nombre del archivo se obtienen del XML (resumen diario => sendSummary).
+     */
+    public function testSeeSendXmlFile(): void
+    {
+        $response = new stdClass();
+        $response->ticket = '1700000000002';
+        $client = $this->createMock(SoapClient::class);
+        $client->expects($this->once())
+            ->method('call')
+            ->with('sendSummary', $this->callback(function (array $arguments): bool {
+                return $arguments['parameters']['fileName'] === '20000000001-RC-20171119-001.zip';
+            }))
+            ->willReturn($response);
+
+        $xml = file_get_contents(__DIR__.'/../../../ws/tests/Resources/20000000001-RC-20171119-001.xml');
+
+        /** @var SummaryResult $result */
+        $result = $this->createSee($client)->sendXmlFile($xml);
+
+        $this->assertTrue($result->isSuccess());
+        $this->assertSame('1700000000002', $result->getTicket());
+    }
+
+    public function testSeeCredentials(): void
+    {
+        $client = $this->createMock(SoapClient::class);
+        $client->expects($this->exactly(2))
+            ->method('setCredentials')
+            ->withConsecutive(['20123456789MODDATOS', 'moddatos'], ['20123456789USUARIO', 'clave']);
+
+        $see = $this->createSee($client);
+        $see->setCredentials('20123456789MODDATOS', 'moddatos');
+        $see->setClaveSOL('20123456789', 'USUARIO', 'clave');
+    }
+
+    public function testSeeGetStatus(): void
+    {
+        $response = new stdClass();
+        $response->status = new stdClass();
+        $response->status->statusCode = '98';
+        $client = $this->createMock(SoapClient::class);
+        $client->expects($this->once())
+            ->method('call')
+            ->with('getStatus', ['parameters' => ['ticket' => '1700000000003']])
+            ->willReturn($response);
+
+        $result = $this->createSee($client)->getStatus('1700000000003');
+
+        $this->assertSame('98', $result->getCode());
+    }
+
     public function invalidXmlProvider(): array
     {
         return [

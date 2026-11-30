@@ -69,6 +69,8 @@ XML;
 
         $this->assertSame('123', $reader->getValue('cbc:ID'));
         $this->assertSame('ApplicationResponse', $reader->getRoot()->localName);
+        $this->assertSame($reader->getRoot(), $reader->getDocument()->documentElement);
+        $this->assertSame($reader->getDocument(), $reader->getXpath()->document);
     }
 
     public function testInvalidQueryThrows(): void

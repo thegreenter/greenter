@@ -25,8 +25,4 @@ final class UblNs
         'ds' => self::DS,
         'sac' => self::SAC,
     ];
-
-    private function __construct()
-    {
-    }
 }
