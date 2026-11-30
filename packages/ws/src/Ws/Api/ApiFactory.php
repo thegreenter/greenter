@@ -66,8 +66,9 @@ class ApiFactory
     private function getToken(?string $clientId, ?string $secret, ?string $user, ?string $password): string
     {
         $tokenData = $this->store->get($clientId);
-        if ($tokenData && $tokenData->getExpire() > $this->addSeconds(new DateTime(), 600)) {
-            return $tokenData->getValue();
+        $cached = $tokenData?->getValue();
+        if ($tokenData !== null && $cached !== null && $cached !== '' &&$tokenData->getExpire() > $this->addSeconds(new DateTime(), 600)) {
+            return $cached;
         }
 
         // gre-api 2.0: parámetros string, un valor vacío lanza InvalidArgumentException
