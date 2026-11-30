@@ -29,7 +29,7 @@ trait XmlLoaderTrait
     private function loadDocument($value): DOMDocument
     {
         try {
-            return XmlLoader::load($value);
+            return (new XmlLoader())->load($value);
         } catch (InvalidXmlException $e) {
             throw new XmlParserException($e->getMessage(), 0, $e);
         }

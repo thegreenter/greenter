@@ -125,7 +125,7 @@ $extractor = new XmlFilenameExtractor();
 $cdrReader = new DomCdrReader();
 ```
 
-`XPathReader` recibe el documento en el constructor (`new XPathReader($doc)` o `XPathReader::load($xml)`). Sin nodo
+`XPathReader` recibe el documento en el constructor (`new XPathReader((new XmlLoader())->load($xml))`). Sin nodo
 de contexto, las consultas relativas se evalúan desde el elemento raíz (`getValue('cbc:ID')`), y `getValue()`
 devuelve `null` si no hay resultados (el tercer parámetro es el valor por defecto).
 

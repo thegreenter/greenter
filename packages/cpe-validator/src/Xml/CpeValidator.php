@@ -51,7 +51,7 @@ class CpeValidator implements ValidatorInterface
      */
     public function validateFromXml(string $filename, string $xml): array
     {
-        return $this->validate($filename, XmlLoader::load($xml));
+        return $this->validate($filename, (new XmlLoader())->load($xml));
     }
 
     /**

@@ -34,7 +34,7 @@ class SignatureDigestReaderTest extends TestCase
      */
     public function testFromDocument(string $filename, string $digest): void
     {
-        $this->assertSame($digest, (new SignatureDigestReader())->fromDocument(XmlLoader::loadFile($filename)));
+        $this->assertSame($digest, (new SignatureDigestReader())->fromDocument((new XmlLoader())->loadFile($filename)));
     }
 
     public function signedProvider(): array

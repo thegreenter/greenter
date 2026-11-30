@@ -14,6 +14,13 @@ final class SignatureDigestReader
     private const EXTENSIONS_QUERY = 'ext:UBLExtensions/ext:UBLExtension';
     private const DIGEST_QUERY = 'ext:ExtensionContent/ds:Signature/ds:SignedInfo/ds:Reference/ds:DigestValue';
 
+    private XmlLoader $loader;
+
+    public function __construct(?XmlLoader $loader = null)
+    {
+        $this->loader = $loader ?? new XmlLoader();
+    }
+
     /**
      * @return string El DigestValue, o cadena vacía si el XML no está firmado
      */
@@ -38,7 +45,7 @@ final class SignatureDigestReader
      */
     public function fromString(string $xml): string
     {
-        return $this->fromDocument(XmlLoader::load($xml));
+        return $this->fromDocument($this->loader->load($xml));
     }
 
     /**
@@ -46,6 +53,6 @@ final class SignatureDigestReader
      */
     public function fromFile(string $filename): string
     {
-        return $this->fromDocument(XmlLoader::loadFile($filename));
+        return $this->fromDocument($this->loader->loadFile($filename));
     }
 }

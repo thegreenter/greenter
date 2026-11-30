@@ -13,7 +13,7 @@ class XmlLoaderTest extends TestCase
 {
     public function testLoadString(): void
     {
-        $doc = XmlLoader::load('<Invoice xmlns="urn:test"><ID>1</ID></Invoice>');
+        $doc = (new XmlLoader())->load('<Invoice xmlns="urn:test"><ID>1</ID></Invoice>');
 
         $this->assertSame('Invoice', $doc->documentElement->localName);
     }
@@ -23,7 +23,7 @@ class XmlLoaderTest extends TestCase
         $doc = new DOMDocument();
         $doc->loadXML('<Invoice/>');
 
-        $this->assertSame($doc, XmlLoader::load($doc));
+        $this->assertSame($doc, (new XmlLoader())->load($doc));
     }
 
     /**
@@ -36,7 +36,7 @@ class XmlLoaderTest extends TestCase
         $this->expectException(InvalidXmlException::class);
         $this->expectExceptionMessage($message);
 
-        XmlLoader::load($value);
+        (new XmlLoader())->load($value);
     }
 
     public function invalidProvider(): array
@@ -55,7 +55,7 @@ class XmlLoaderTest extends TestCase
     {
         $previous = libxml_use_internal_errors(false);
         try {
-            XmlLoader::load('<a>');
+            (new XmlLoader())->load('<a>');
         } catch (InvalidXmlException $e) {
         } finally {
             $this->assertFalse(libxml_use_internal_errors($previous));
@@ -66,7 +66,7 @@ class XmlLoaderTest extends TestCase
 
     public function testLoadFile(): void
     {
-        $doc = XmlLoader::loadFile(__DIR__.'/../Resources/20505310072-01-F001-00019772.xml');
+        $doc = (new XmlLoader())->loadFile(__DIR__.'/../Resources/20505310072-01-F001-00019772.xml');
 
         $this->assertSame('Invoice', $doc->documentElement->localName);
     }
@@ -76,14 +76,14 @@ class XmlLoaderTest extends TestCase
         $this->expectException(InvalidXmlException::class);
         $this->expectExceptionMessage('No se puede leer el archivo XML');
 
-        XmlLoader::loadFile(__DIR__.'/../Resources/no-existe.xml');
+        (new XmlLoader())->loadFile(__DIR__.'/../Resources/no-existe.xml');
     }
 
     public function testLoadFileInvalid(): void
     {
         $this->expectException(InvalidXmlException::class);
 
-        XmlLoader::loadFile(__FILE__);
+        (new XmlLoader())->loadFile(__FILE__);
     }
 
     public function testExceptionIsInvalidArgument(): void

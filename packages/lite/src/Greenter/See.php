@@ -222,7 +222,7 @@ class See
     public function sendXmlFile(string $xmlContent): ?BaseResult
     {
         try {
-            $doc = XmlLoader::load($xmlContent);
+            $doc = (new XmlLoader())->load($xmlContent);
         } catch (InvalidXmlException $e) {
             throw new XmlReaderException('El contenido no es un XML válido.', 0, $e);
         }

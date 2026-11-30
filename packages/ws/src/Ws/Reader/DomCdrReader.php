@@ -85,6 +85,6 @@ class DomCdrReader implements CdrReaderInterface
      */
     private function loadXml(string $xml): void
     {
-        $this->reader = new XPathReader(XmlDocumentLoader::load($xml));
+        $this->reader = new XPathReader((new XmlDocumentLoader())->load($xml));
     }
 }

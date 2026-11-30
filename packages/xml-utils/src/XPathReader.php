@@ -40,18 +40,6 @@ class XPathReader
         }
     }
 
-    /**
-     * Carga el XML (ver XmlLoader::load) y crea el lector.
-     *
-     * @param string|DOMDocument|null $xml
-     *
-     * @throws InvalidXmlException
-     */
-    public static function load($xml): self
-    {
-        return new self(XmlLoader::load($xml));
-    }
-
     public function getXpath(): DOMXPath
     {
         return $this->xpath;

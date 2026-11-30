@@ -31,6 +31,6 @@ class XmlTypeResolver implements TypeResolverInterface
      */
     public function getTypeFromXml(?string $xml): ?string
     {
-        return $this->getType(XmlLoader::load($xml));
+        return $this->getType((new XmlLoader())->load($xml));
     }
 }

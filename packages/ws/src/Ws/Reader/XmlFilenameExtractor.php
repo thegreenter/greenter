@@ -31,7 +31,7 @@ class XmlFilenameExtractor implements FilenameExtractorInterface
      */
     public function getFilename($content): ?string
     {
-        $doc = XmlDocumentLoader::load($content);
+        $doc = (new XmlDocumentLoader())->load($content);
         $this->reader = new XPathReader($doc);
 
         $nameType = $doc->documentElement->localName;

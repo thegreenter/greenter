@@ -17,7 +17,7 @@ use Greenter\XmlUtils\SignatureDigestReader;
 use Greenter\XmlUtils\XmlLoader;
 use Greenter\XmlUtils\XPathReader;
 
-$doc = XmlLoader::load($xml);
+$doc = (new XmlLoader())->load($xml);
 
 $type = (new DocumentTypeDetector())->detect($doc);       // '01'
 $id = (new XPathReader($doc))->getValue('cbc:ID');         // 'F001-1'

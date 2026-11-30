@@ -17,7 +17,7 @@ class DocumentTypeDetectorTest extends TestCase
      */
     public function testDetect(string $xml, ?string $expected): void
     {
-        $type = (new DocumentTypeDetector())->detect(XmlLoader::load($xml));
+        $type = (new DocumentTypeDetector())->detect((new XmlLoader())->load($xml));
 
         $this->assertSame($expected, $type);
     }

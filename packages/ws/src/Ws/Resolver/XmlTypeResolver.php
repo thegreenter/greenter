@@ -53,7 +53,7 @@ class XmlTypeResolver implements TypeResolverInterface
      */
     public function getType($value): ?string
     {
-        $type = $this->detector->detect(XmlDocumentLoader::load($value));
+        $type = $this->detector->detect((new XmlDocumentLoader())->load($value));
 
         return self::MODELS[$type] ?? '';
     }

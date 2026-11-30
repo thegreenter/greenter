@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Greenter\XmlUtils;
 
 use Greenter\XmlUtils\InvalidXmlException;
+use Greenter\XmlUtils\XmlLoader;
 use Greenter\XmlUtils\XPathReader;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
@@ -25,7 +26,7 @@ XML;
 
     public function testRelativeQueryFromRoot(): void
     {
-        $reader = XPathReader::load(self::XML);
+        $reader = $this->read(self::XML);
 
         $this->assertSame('F001-1', $reader->getValue('cbc:ID'));
         $this->assertSame('2.1', $reader->getValue('cbc:UBLVersionID'));
@@ -33,14 +34,14 @@ XML;
 
     public function testAbsoluteQueryWithRootPrefix(): void
     {
-        $reader = XPathReader::load(self::XML);
+        $reader = $this->read(self::XML);
 
         $this->assertSame('F001-1', $reader->getValue('/x:Invoice/cbc:ID'));
     }
 
     public function testContextNode(): void
     {
-        $reader = XPathReader::load(self::XML);
+        $reader = $this->read(self::XML);
         $lines = $reader->getNodes('cac:InvoiceLine');
 
         $this->assertSame(2, $lines->length);
@@ -50,7 +51,7 @@ XML;
 
     public function testDefaultValue(): void
     {
-        $reader = XPathReader::load(self::XML);
+        $reader = $this->read(self::XML);
 
         $this->assertNull($reader->getValue('cbc:Note'));
         $this->assertSame('', $reader->getValue('cbc:Note', null, ''));
@@ -64,7 +65,7 @@ XML;
     {
         $xml = '<ar:ApplicationResponse xmlns:ar="urn:oasis:names:specification:ubl:schema:xsd:ApplicationResponse-2"'
             .' xmlns:b="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"><b:ID>123</b:ID></ar:ApplicationResponse>';
-        $reader = XPathReader::load($xml);
+        $reader = $this->read($xml);
 
         $this->assertSame('123', $reader->getValue('cbc:ID'));
         $this->assertSame('ApplicationResponse', $reader->getRoot()->localName);
@@ -74,13 +75,18 @@ XML;
     {
         $this->expectException(InvalidArgumentException::class);
 
-        XPathReader::load(self::XML)->getValue('cbc:ID[');
+        $this->read(self::XML)->getValue('cbc:ID[');
     }
 
     public function testLoadInvalidXmlThrows(): void
     {
         $this->expectException(InvalidXmlException::class);
 
-        XPathReader::load('texto');
+        $this->read('texto');
+    }
+
+    private function read(string $xml): XPathReader
+    {
+        return new XPathReader((new XmlLoader())->load($xml));
     }
 }

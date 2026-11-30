@@ -23,6 +23,18 @@ final class DocumentTypeDetector
     public const RESUMEN_REVERSION = 'RR';
 
     /**
+     * Elemento raíz => tipo, para los comprobantes que no dependen del contenido.
+     */
+    private const ROOT_TYPES = [
+        'CreditNote' => self::NOTA_CREDITO,
+        'DebitNote' => self::NOTA_DEBITO,
+        'DespatchAdvice' => self::GUIA_REMISION,
+        'Retention' => self::RETENCION,
+        'Perception' => self::PERCEPCION,
+        'SummaryDocuments' => self::RESUMEN_DIARIO,
+    ];
+
+    /**
      * @return string|null Código del tipo de comprobante, null si el XML no es un comprobante soportado
      */
     public function detect(DOMDocument $document): ?string
@@ -35,25 +47,18 @@ final class DocumentTypeDetector
         switch ($root->localName) {
             case 'Invoice':
                 return $this->getValue($document, 'cbc:InvoiceTypeCode') === self::BOLETA ? self::BOLETA : self::FACTURA;
-            case 'CreditNote':
-                return self::NOTA_CREDITO;
-            case 'DebitNote':
-                return self::NOTA_DEBITO;
-            case 'DespatchAdvice':
-                return self::GUIA_REMISION;
-            case 'Retention':
-                return self::RETENCION;
-            case 'Perception':
-                return self::PERCEPCION;
-            case 'SummaryDocuments':
-                return self::RESUMEN_DIARIO;
             case 'VoidedDocuments':
-                return str_starts_with((string)$this->getValue($document, 'cbc:ID'), self::RESUMEN_REVERSION)
-                    ? self::RESUMEN_REVERSION
-                    : self::COMUNICACION_BAJA;
+                return $this->getVoidedType($document);
             default:
-                return null;
+                return self::ROOT_TYPES[$root->localName] ?? null;
         }
+    }
+
+    private function getVoidedType(DOMDocument $document): string
+    {
+        $id = (string)$this->getValue($document, 'cbc:ID');
+
+        return str_starts_with($id, self::RESUMEN_REVERSION) ? self::RESUMEN_REVERSION : self::COMUNICACION_BAJA;
     }
 
     private function getValue(DOMDocument $document, string $query): ?string

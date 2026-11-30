@@ -16,7 +16,7 @@ final class XmlLoader
      *
      * @throws InvalidXmlException Si el contenido está vacío o no es un XML válido
      */
-    public static function load($xml): DOMDocument
+    public function load($xml): DOMDocument
     {
         if ($xml instanceof DOMDocument) {
             if ($xml->documentElement === null) {
@@ -32,13 +32,13 @@ final class XmlLoader
 
         $doc = new DOMDocument();
 
-        return self::parse(static fn (): bool => $doc->loadXML($xml, LIBXML_NONET), $doc, 'El contenido no es un XML válido');
+        return $this->parse(static fn (): bool => $doc->loadXML($xml, LIBXML_NONET), $doc, 'El contenido no es un XML válido');
     }
 
     /**
      * @throws InvalidXmlException Si el archivo no se puede leer o no es un XML válido
      */
-    public static function loadFile(string $filename): DOMDocument
+    public function loadFile(string $filename): DOMDocument
     {
         if (!is_file($filename) || !is_readable($filename)) {
             throw new InvalidXmlException("No se puede leer el archivo XML: $filename.");
@@ -46,13 +46,13 @@ final class XmlLoader
 
         $doc = new DOMDocument();
 
-        return self::parse(static fn (): bool => $doc->load($filename, LIBXML_NONET), $doc, "El archivo $filename no es un XML válido");
+        return $this->parse(static fn (): bool => $doc->load($filename, LIBXML_NONET), $doc, "El archivo $filename no es un XML válido");
     }
 
     /**
      * @param callable(): bool $loader
      */
-    private static function parse(callable $loader, DOMDocument $doc, string $message): DOMDocument
+    private function parse(callable $loader, DOMDocument $doc, string $message): DOMDocument
     {
         $useErrors = libxml_use_internal_errors(true);
         try {
@@ -70,9 +70,5 @@ final class XmlLoader
         }
 
         return $doc;
-    }
-
-    private function __construct()
-    {
     }
 }

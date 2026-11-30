@@ -20,18 +20,14 @@ final class XmlDocumentLoader
      *
      * @throws XmlReaderException
      */
-    public static function load($value): DOMDocument
+    public function load($value): DOMDocument
     {
         try {
-            return XmlLoader::load($value);
+            return (new XmlLoader())->load($value);
         } catch (XmlReaderException $e) {
             throw $e;
         } catch (InvalidXmlException $e) {
             throw new XmlReaderException($e->getMessage(), 0, $e);
         }
-    }
-
-    private function __construct()
-    {
     }
 }
