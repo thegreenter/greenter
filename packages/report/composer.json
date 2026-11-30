@@ -18,7 +18,6 @@
         "php": ">=8.1",
         "twig/twig": "^3.31.1",
         "greenter/core": "^6.0",
-        "greenter/xml-utils": "^6.0",
         "bacon/bacon-qr-code": "^2.0||^3.0"
     },
     "require-dev": {

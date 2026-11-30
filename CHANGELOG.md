@@ -23,10 +23,10 @@ Los cambios notables de cada lanzamiento serán documentados en este archivo.
 - **BC** Requerir `greenter/gre-api` `^2.0` (modelos `final` con `fromArray()`, parámetros `string`, ver UPGRADE-6.0.md) y `greenter/xmldsig` `^6.0` (PHP 8.1).
 - **BC** UBL 2.1 por defecto: `BaseSale::$ublVersion` (factura, boleta y notas) es `2.1` (antes `2.0`, que SUNAT ya no acepta) y `greenter/validator` aplica las reglas de 2.1 si no se llama a `setVersion()`. Para UBL 2.0: `setUblVersion('2.0')` y `SymfonyValidator::setVersion('2.0')`.
 - `greenter/xml-parser`: `InvoiceParser` y `NoteParser` asignan la versión UBL del XML (`cbc:UBLVersionID`) al modelo.
-- Nuevo paquete `greenter/xml-utils` (`XmlLoader`, `XPathReader`, `DocumentTypeDetector`, `SignatureDigestReader`, `UblNs`): utilidades XML compartidas por `ws`, `lite`, `xml-parser`, `cpe-validator` y `report`.
+- Nuevo paquete `greenter/xml-utils` (`XmlLoader`, `XPathReader`, `DocumentTypeDetector`, `SignatureDigestReader`, `UblNs`): utilidades XML compartidas por `ws`, `lite`, `xml-parser` y `cpe-validator`.
 - **BC** Se eliminan `Greenter\Ws\Reader\XmlReader`, `Greenter\Ws\Reader\UblNs` y `Greenter\XmlParser\XmlReader` (usar `Greenter\XmlUtils\XPathReader` y `UblNs`). `XmlTypeResolver`, `XmlFilenameExtractor` y `DomCdrReader` ya no reciben un `XmlReader` en el constructor.
 - **BC** XML inválido: `xml-parser` lanza `XmlParserException`, `ws` lanza `XmlReaderException` y `cpe-validator` lanza `InvalidXmlException` (antes se ignoraba el error). `XmlReaderException` extiende `Greenter\XmlUtils\InvalidXmlException`.
-- **Deprecado** `Greenter\Report\XmlUtils`: usar `Greenter\XmlUtils\SignatureDigestReader`. Se elimina en 7.0.
+- **BC** Se elimina `Greenter\Report\XmlUtils`: usar `Greenter\XmlUtils\SignatureDigestReader` (lanza `InvalidXmlException` si el XML no es válido).
 - **BC** Se elimina el paquete `greenter/data`: los documentos de ejemplo pasan a `tests/Fixtures` (`Tests\Fixtures\`), solo para los tests del monorepo.
 - CI: PHP 8.1, 8.3 y 8.4.
 

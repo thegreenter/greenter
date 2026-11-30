@@ -18,7 +18,7 @@ herramientas como `symfony/phpunit-bridge` o un `set_error_handler`).
 
 Cada paquete tiene su propio namespace. Actualizar los `use` según esta tabla (no hay alias de los nombres anteriores);
 los modelos (`Greenter\Model\*`), `Greenter\See`, `Greenter\Api` y los paquetes `greenter/validator`,
-`greenter/report` y `greenter/xml` no cambian.
+`greenter/report` (salvo `XmlUtils`) y `greenter/xml` no cambian.
 
 | Paquete | Antes | Ahora |
 |---|---|---|
@@ -33,6 +33,7 @@ los modelos (`Greenter\Model\*`), `Greenter\See`, `Greenter\Api` y los paquetes 
 | `greenter/ws` | `Greenter\Api\ApiFactory`, `GreSender`, `InMemoryStore` | `Greenter\Ws\Api\ApiFactory`, `GreSender`, `InMemoryStore` |
 | `greenter/xml-utils` | `Greenter\Ws\Reader\XmlReader`, `Greenter\XmlParser\XmlReader` | `Greenter\XmlUtils\XPathReader` (ver [`greenter/xml-utils`](#greenterxml-utils)) |
 | `greenter/xml-utils` | `Greenter\Ws\Reader\UblNs` | `Greenter\XmlUtils\UblNs` |
+| `greenter/xml-utils` | `Greenter\Report\XmlUtils` | `Greenter\XmlUtils\SignatureDigestReader` |
 
 _Antes_
 ```php
@@ -95,15 +96,15 @@ un XML 2.0 leído y vuelto a generar sigue siendo 2.0.
 ## `greenter/xml-utils`
 
 Nuevo paquete (solo requiere `ext-dom`) con las utilidades XML que antes estaban repetidas en `ws`, `xml-parser`,
-`cpe-validator` y `report`. Lo requieren `greenter/ws`, `greenter/lite`, `greenter/xml-parser`,
-`greenter/cpe-validator` y `greenter/report`.
+`cpe-validator` y `report`. Lo requieren `greenter/ws`, `greenter/lite`, `greenter/xml-parser` y
+`greenter/cpe-validator`.
 
 | Clase | Reemplaza a |
 |---|---|
 | `XmlLoader` | `DOMDocument::loadXML()` con los errores silenciados (`@`) |
 | `XPathReader` | `Greenter\Ws\Reader\XmlReader` y `Greenter\XmlParser\XmlReader` (eliminadas) |
 | `DocumentTypeDetector` | La detección del tipo de comprobante de `Ws\Resolver\XmlTypeResolver` y `CpeValidator\Resolver\XmlTypeResolver` |
-| `SignatureDigestReader` | `Greenter\Report\XmlUtils` (deprecada, se elimina en 7.0) |
+| `SignatureDigestReader` | `Greenter\Report\XmlUtils` (eliminada) |
 | `UblNs` | `Greenter\Ws\Reader\UblNs` (eliminada) |
 
 ### Constructores
@@ -142,17 +143,25 @@ El contenido que no es un XML válido (vacío o mal formado) ya no se ignora: se
 `XmlReaderException` ahora extiende `InvalidXmlException`, que extiende `InvalidArgumentException`: sigue siendo un
 `LogicException` y un `GreenterException`.
 
-`Greenter\Report\XmlUtils` mantiene su comportamiento (cadena vacía si el XML no es válido) y emite un aviso
-`E_USER_DEPRECATED`. `SignatureDigestReader` lanza `InvalidXmlException`:
+`Greenter\Report\XmlUtils` se elimina: usar `SignatureDigestReader`, que lanza `InvalidXmlException` si el XML no
+es válido (antes devolvía una cadena vacía) y la cadena vacía solo si el XML no está firmado:
 
 _Antes_
 ```php
+use Greenter\Report\XmlUtils;
+
 $hash = (new XmlUtils())->getHashSign($xml);
+$hash = (new XmlUtils())->getHashSignFromFile($filename);
+$hash = (new XmlUtils())->getHashSignFromDoc($doc);
 ```
 
 _Ahora_
 ```php
+use Greenter\XmlUtils\SignatureDigestReader;
+
 $hash = (new SignatureDigestReader())->fromString($xml);
+$hash = (new SignatureDigestReader())->fromFile($filename);
+$hash = (new SignatureDigestReader())->fromDocument($doc);
 ```
 
 ## `greenter/data`

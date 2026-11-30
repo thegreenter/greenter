@@ -11,28 +11,45 @@ use PHPUnit\Framework\TestCase;
 
 class SignatureDigestReaderTest extends TestCase
 {
-    private const SIGNED = __DIR__.'/../Resources/signed-invoice.xml';
-    private const DIGEST = 'QopX8PilAQ07gETkbx8SN5NFvng=';
+    private const RESOURCES = __DIR__.'/../Resources/';
 
-    public function testFromFile(): void
+    /**
+     * @dataProvider signedProvider
+     */
+    public function testFromFile(string $filename, string $digest): void
     {
-        $this->assertSame(self::DIGEST, (new SignatureDigestReader())->fromFile(self::SIGNED));
+        $this->assertSame($digest, (new SignatureDigestReader())->fromFile($filename));
     }
 
-    public function testFromString(): void
+    /**
+     * @dataProvider signedProvider
+     */
+    public function testFromString(string $filename, string $digest): void
     {
-        $this->assertSame(self::DIGEST, (new SignatureDigestReader())->fromString(file_get_contents(self::SIGNED)));
+        $this->assertSame($digest, (new SignatureDigestReader())->fromString(file_get_contents($filename)));
     }
 
-    public function testFromDocument(): void
+    /**
+     * @dataProvider signedProvider
+     */
+    public function testFromDocument(string $filename, string $digest): void
     {
-        $this->assertSame(self::DIGEST, (new SignatureDigestReader())->fromDocument(XmlLoader::loadFile(self::SIGNED)));
+        $this->assertSame($digest, (new SignatureDigestReader())->fromDocument(XmlLoader::loadFile($filename)));
+    }
+
+    public function signedProvider(): array
+    {
+        return [
+            'factura' => [self::RESOURCES.'20505310072-01-F001-00019772.xml', 'QopX8PilAQ07gETkbx8SN5NFvng='],
+            'boleta' => [self::RESOURCES.'20505310072-03-B001-00000088.xml', 'e8VEaQJV403wQ6SHYaC+F62NO8c='],
+            'otro emisor' => [self::RESOURCES.'dte_1513569521004.xml', 'T8CQ0EjaW/LKbvjM38ShzEcWRrg='],
+        ];
     }
 
     public function testUnsignedReturnsEmpty(): void
     {
         $this->assertSame('', (new SignatureDigestReader())->fromString('<h1>EMPTY</h1>'));
-        $this->assertSame('', (new SignatureDigestReader())->fromFile(__DIR__.'/../Resources/empty-sign.xml'));
+        $this->assertSame('', (new SignatureDigestReader())->fromFile(self::RESOURCES.'EmptySign.xml'));
     }
 
     public function testInvalidXmlThrows(): void

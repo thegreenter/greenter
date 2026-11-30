@@ -66,7 +66,7 @@ class XmlLoaderTest extends TestCase
 
     public function testLoadFile(): void
     {
-        $doc = XmlLoader::loadFile(__DIR__.'/../Resources/signed-invoice.xml');
+        $doc = XmlLoader::loadFile(__DIR__.'/../Resources/20505310072-01-F001-00019772.xml');
 
         $this->assertSame('Invoice', $doc->documentElement->localName);
     }
