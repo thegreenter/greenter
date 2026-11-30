@@ -56,27 +56,28 @@ class ApiFactory
 
         return new CpeApi(
             $this->client,
-            $config->setHost($this->cpeEndpoint ?? $config->getHostFromSettings(1))
+            $config->setHost($this->cpeEndpoint ?? Configuration::HOST_CPE)
         );
     }
 
     /**
      * @throws Exception
      */
-    private function getToken(?string $clientId, ?string $secret, ?string $user, ?string $password): ?string
+    private function getToken(?string $clientId, ?string $secret, ?string $user, ?string $password): string
     {
         $tokenData = $this->store->get($clientId);
         if ($tokenData && $tokenData->getExpire() > $this->addSeconds(new DateTime(), 600)) {
             return $tokenData->getValue();
         }
 
+        // gre-api 2.0: parámetros string, un valor vacío lanza InvalidArgumentException
         $result = $this->api->getToken(
             'password',
             'https://api-cpe.sunat.gob.pe',
-            $clientId,
-            $secret,
-            $user,
-            $password
+            (string)$clientId,
+            (string)$secret,
+            (string)$user,
+            (string)$password
         );
 
         $token = $result->getAccessToken();
@@ -84,7 +85,7 @@ class ApiFactory
             throw new InvalidServiceResponseException('Cliente No autorizado');
         }
 
-        $expire =  $this->addSeconds(new DateTime(), $result->getExpiresIn());
+        $expire = $this->addSeconds(new DateTime(), (int)$result->getExpiresIn());
         $this->store->set($clientId, new BasicToken($token, $expire));
 
         return $token;

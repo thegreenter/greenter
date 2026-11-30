@@ -11,8 +11,8 @@ use Greenter\Sunat\GRE\ApiException;
 use Greenter\Sunat\GRE\Model\CpeError;
 use Greenter\Sunat\GRE\Model\CpeErrorValidation;
 use Greenter\Sunat\GRE\Model\CpeResponse;
+use Greenter\Sunat\GRE\Model\ModelInterface;
 use Greenter\Sunat\GRE\Model\StatusResponse;
-use Greenter\Sunat\GRE\Model\StatusResponseError;
 use Greenter\Services\StatusServiceInterface;
 use Greenter\Ws\Services\CustomErrorCodes;
 use Greenter\Ws\Services\ExtService;
@@ -25,7 +25,7 @@ class GreSenderTest extends TestCase
     {
         $api = Mockery::mock(CpeApiInterface::class);
         $api->shouldReceive('enviarCpe')
-            ->andReturn(new CpeResponse(['num_ticket' => 'a.b.c', 'fec_recepcion' => '2023-01-10T20:10:50']));
+            ->andReturn(CpeResponse::fromArray(['numTicket' => 'a.b.c', 'fecRecepcion' => '2023-01-10T20:10:50']));
         $sender = new GreSender($api);
 
         $nameXml = '20600055519-01-F001-00000001';
@@ -42,12 +42,12 @@ class GreSenderTest extends TestCase
         $api = Mockery::mock(CpeApiInterface::class);
         $api->shouldReceive('enviarCpe')
             ->andThrowExceptions([
-               $this->createException(422, new CpeErrorValidation([
+               $this->createException(422, CpeErrorValidation::fromArray([
                    'cod' => '422',
                    'msg' => 'Unprocessable Entity',
-                   'errors' => [new CpeError(['cod' => '501', 'msg' => 'El valor de codCpe no permitido o no valido'])]
+                   'errors' => [['cod' => '501', 'msg' => 'El valor de codCpe no permitido o no valido']]
                ])),
-                $this->createException(500, new CpeError(['cod' => '500', 'msg' => 'Internal Server Error'])),
+                $this->createException(500, CpeError::fromArray(['cod' => '500', 'msg' => 'Internal Server Error'])),
                 $this->createException(400, new CpeError())
             ]);
         $sender = new GreSender($api);
@@ -78,10 +78,10 @@ class GreSenderTest extends TestCase
         $api = Mockery::mock(CpeApiInterface::class);
         $api->shouldReceive('consultarEnvio')
             ->andReturn(
-                new StatusResponse([
-                    'cod_respuesta' => '0',
-                    'arc_cdr' => base64_encode(file_get_contents(__DIR__."/../../Resources/cdrGRE.zip")),
-                    'ind_cdr_generado' => '1',
+                StatusResponse::fromArray([
+                    'codRespuesta' => '0',
+                    'arcCdr' => base64_encode(file_get_contents(__DIR__."/../../Resources/cdrGRE.zip")),
+                    'indCdrGenerado' => '1',
                 ])
             );
         $sender = new GreSender($api);
@@ -100,7 +100,7 @@ class GreSenderTest extends TestCase
         $api = Mockery::mock(CpeApiInterface::class);
         $api->shouldReceive('consultarEnvio')
             ->andThrowExceptions([
-                $this->createException(500, new CpeError(['cod' => '500', 'msg' => 'Internal Server Error'])),
+                $this->createException(500, CpeError::fromArray(['cod' => '500', 'msg' => 'Internal Server Error'])),
             ]);
         $sender = new GreSender($api);
         $result = $sender->getStatus('a.b.c');
@@ -115,17 +115,17 @@ class GreSenderTest extends TestCase
         $api = Mockery::mock(CpeApiInterface::class);
         $api->shouldReceive('consultarEnvio')
             ->andReturn(
-                new StatusResponse([
-                    'cod_respuesta' => '98',
-                    'ind_cdr_generado' => '0',
+                StatusResponse::fromArray([
+                    'codRespuesta' => '98',
+                    'indCdrGenerado' => '0',
                 ]),
-                new StatusResponse([
-                    'cod_respuesta' => '99',
-                    'error' => new StatusResponseError([
-                        'num_error' => '1345',
-                        'des_error' => 'El RUC no valido'
-                    ]),
-                    'ind_cdr_generado' => '0',
+                StatusResponse::fromArray([
+                    'codRespuesta' => '99',
+                    'error' => [
+                        'numError' => '1345',
+                        'desError' => 'El RUC no valido'
+                    ],
+                    'indCdrGenerado' => '0',
                 ])
             );
         $sender = new GreSender($api);
@@ -144,8 +144,8 @@ class GreSenderTest extends TestCase
     public function testLazyApiIsCreatedOnce(): void
     {
         $api = Mockery::mock(CpeApiInterface::class);
-        $api->shouldReceive('enviarCpe')->andReturn(new CpeResponse(['num_ticket' => 'a.b.c']));
-        $api->shouldReceive('consultarEnvio')->andReturn(new StatusResponse(['cod_respuesta' => '98']));
+        $api->shouldReceive('enviarCpe')->andReturn(CpeResponse::fromArray(['numTicket' => 'a.b.c']));
+        $api->shouldReceive('consultarEnvio')->andReturn(StatusResponse::fromArray(['codRespuesta' => '98']));
         $calls = 0;
         $sender = new GreSender(function () use ($api, &$calls) {
             $calls++;
@@ -216,7 +216,7 @@ class GreSenderTest extends TestCase
     {
         $api = Mockery::mock(CpeApiInterface::class);
         $api->shouldReceive('enviarCpe')
-            ->andThrow($this->createException(422, new CpeErrorValidation(['cod' => '422', 'msg' => 'Unprocessable Entity', 'errors' => []])));
+            ->andThrow($this->createException(422, CpeErrorValidation::fromArray(['cod' => '422', 'msg' => 'Unprocessable Entity', 'errors' => []])));
 
         $result = (new GreSender($api))->send('20600055519-09-T001-1', '<DespatchAdvice/>');
 
@@ -230,11 +230,8 @@ class GreSenderTest extends TestCase
         $this->assertInstanceOf(StatusServiceInterface::class, new ExtService());
     }
 
-    private function createException(int $code, object $data): ApiException
+    private function createException(int $code, ModelInterface $data): ApiException
     {
-        $ex = new ApiException('TEST ERROR', $code);
-        $ex->setResponseObject($data);
-
-        return $ex;
+        return new ApiException('TEST ERROR', $code, responseObject: $data);
     }
 }

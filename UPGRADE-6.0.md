@@ -6,6 +6,7 @@ herramientas como `symfony/phpunit-bridge` o un `set_error_handler`).
 
 - La versión mínima de **PHP** es `8.1`.
 - `twig/twig` `^3.31.1` y `symfony/validator` `^6.4 || ^7.4.23`.
+- `greenter/gre-api` `^2.0` (ver [API GRE: `greenter/gre-api` 2.0](#api-gre-greentergre-api-20)) y `greenter/xmldsig` `^6.0`.
 
 ```json
 {
@@ -226,6 +227,21 @@ if (!$result->isSuccess() && $result->getError()->getCode() === '0102') {
     // credenciales inválidas
 }
 ```
+
+## API GRE: `greenter/gre-api` 2.0
+
+`greenter/ws` requiere `greenter/gre-api` `^2.0`. Si solo usas `Api`, `ApiFactory` o `GreSender` no hay
+cambios. Si usas directamente las clases de `Greenter\Sunat\GRE\` (por ejemplo, en pruebas o con tu propio
+`CpeApiInterface`), revisa la [guía de migración de gre-api](https://github.com/thegreenter/gre-api/blob/main/UPGRADE-2.0.md).
+Los cambios más comunes:
+
+- Los modelos son clases `final` y su constructor ya no recibe un array: usar `fromArray()` con los nombres
+  de campo del API (`CpeResponse::fromArray(['numTicket' => '...'])`, antes `new CpeResponse(['num_ticket' => '...'])`).
+- Los parámetros de `AuthApiInterface::getToken()`, `CpeApiInterface::enviarCpe()` y `consultarEnvio()` son `string`
+  (un valor vacío lanza `InvalidArgumentException`).
+- `ApiException::setResponseObject()` se elimina: el objeto de error se pasa al constructor
+  (`new ApiException($message, $code, responseObject: $error)`).
+- `CpeResponse::getFecRecepcion()` devuelve `DateTimeImmutable`.
 
 ## Verificación TLS
 
