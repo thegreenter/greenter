@@ -39,19 +39,18 @@ final class DocumentTypeDetector
      */
     public function detect(DOMDocument $document): ?string
     {
-        $root = $document->documentElement;
-        if ($root === null) {
-            return null;
-        }
+        $rootName = (string)$document->documentElement?->localName;
 
-        switch ($root->localName) {
-            case 'Invoice':
-                return $this->getValue($document, 'cbc:InvoiceTypeCode') === self::BOLETA ? self::BOLETA : self::FACTURA;
-            case 'VoidedDocuments':
-                return $this->getVoidedType($document);
-            default:
-                return self::ROOT_TYPES[$root->localName] ?? null;
-        }
+        return match ($rootName) {
+            'Invoice' => $this->getInvoiceType($document),
+            'VoidedDocuments' => $this->getVoidedType($document),
+            default => self::ROOT_TYPES[$rootName] ?? null,
+        };
+    }
+
+    private function getInvoiceType(DOMDocument $document): string
+    {
+        return $this->getValue($document, 'cbc:InvoiceTypeCode') === self::BOLETA ? self::BOLETA : self::FACTURA;
     }
 
     private function getVoidedType(DOMDocument $document): string

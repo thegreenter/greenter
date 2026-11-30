@@ -80,7 +80,8 @@ class XPathReader
     }
 
     /**
-     * @return DOMNodeList<DOMNode>
+     * @return DOMNodeList
+     * @phpstan-return DOMNodeList<DOMNode>
      *
      * @throws InvalidArgumentException Si la consulta XPath no es válida
      */
