@@ -17,7 +17,7 @@
     "require": {
         "php": ">=8.1",
         "ext-dom": "*",
-        "greenter/xmldsig": "^5.0 || ^6.0",
+        "greenter/xmldsig": "^6.0",
         "greenter/core": "^6.0",
         "greenter/ws": "^6.0",
         "greenter/xml": "^6.0"

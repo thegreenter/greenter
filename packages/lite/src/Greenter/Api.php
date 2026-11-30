@@ -30,8 +30,8 @@ class Api
 
     private array $credentials = [];
     private array $defaultEndpoints = [
-        'auth' => 'https://api-seguridad.sunat.gob.pe/v1',
-        'cpe' => 'https://api-cpe.sunat.gob.pe/v1',
+        'auth' => Configuration::HOST_SEGURIDAD,
+        'cpe' => Configuration::HOST_CPE,
     ];
 
     /**

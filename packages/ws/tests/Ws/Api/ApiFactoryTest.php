@@ -50,7 +50,7 @@ class ApiFactoryTest extends TestCase
         $auth = Mockery::mock(AuthApiInterface::class);
         $auth->shouldReceive('getToken')
                 ->times($times)
-                ->andReturn(new ApiToken([
+                ->andReturn(ApiToken::fromArray([
                     'access_token' => $token ?? 'xxxx.xxxx.xxxx',
                     'token_type' => 'JWT',
                     'expires_in' => 3600,

@@ -63,7 +63,7 @@ class GreSender implements SenderInterface, StatusServiceInterface
                     ->setArcGreZip(base64_encode($zipContent))
                     ->setHashZip(hash('sha256', $zipContent))
                 );
-            $response = $this->getApi()->enviarCpe($filename, $document);
+            $response = $this->getApi()->enviarCpe((string)$filename, $document);
             $result
                 ->setTicket($response->getNumTicket())
                 ->setSuccess(true);
@@ -78,7 +78,7 @@ class GreSender implements SenderInterface, StatusServiceInterface
     {
         $result = new StatusResult();
         try {
-            $response = $this->getApi()->consultarEnvio($ticket);
+            $response = $this->getApi()->consultarEnvio((string)$ticket);
 
             return $this->processResponse($response);
         } catch (ApiException $e) {
@@ -111,14 +111,14 @@ class GreSender implements SenderInterface, StatusServiceInterface
         $result = new StatusResult();
         $result->setCode($code);
 
-        $isPending = $code === '98';
+        $isPending = $code === StatusResponse::COD_EN_PROCESO;
         if ($isPending) {
             $result->setError(new Error($code, 'En proceso'));
 
             return $result;
         }
 
-        $isCompleted = $code === '0' || $code === '99';
+        $isCompleted = $code === StatusResponse::COD_OK || $code === StatusResponse::COD_ERROR;
         if ($isCompleted) {
             if ($status->getError()) {
                 $result->setError(
