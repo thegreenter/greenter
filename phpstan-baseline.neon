@@ -931,6 +931,11 @@ parameters:
 			path: packages/xml-parser/src/VoidedParser.php
 
 		-
+			message: "#^Method Greenter\\\\XmlUtils\\\\XPathReader\\:\\:getNodes\\(\\) return type with generic class DOMNodeList does not specify its types\\: TNode$#"
+			count: 1
+			path: packages/xml-utils/src/XPathReader.php
+
+		-
 			message: "#^Method Greenter\\\\Xml\\\\Builder\\\\InvoiceBuilder\\:\\:__construct\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
 			count: 1
 			path: packages/xml/src/Xml/Builder/InvoiceBuilder.php
