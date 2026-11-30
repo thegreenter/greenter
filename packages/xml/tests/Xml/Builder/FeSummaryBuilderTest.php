@@ -11,8 +11,8 @@ declare(strict_types=1);
 namespace Tests\Greenter\Xml\Builder;
 
 use DateTime;
-use Greenter\Data\Generator\SummaryIcbperStore;
-use Greenter\Data\Generator\SummaryStore;
+use Tests\Fixtures\Generator\SummaryIcbperStore;
+use Tests\Fixtures\Generator\SummaryStore;
 use Greenter\Model\Summary\Summary;
 use PHPUnit\Framework\TestCase;
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Greenter\Report;
 
-use Greenter\Data\GeneratorFactory;
+use Tests\Fixtures\GeneratorFactory;
 
 trait SharedBuilderTrait
 {

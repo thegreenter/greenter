@@ -8,11 +8,11 @@
 
 declare(strict_types=1);
 
-namespace Greenter\Data\Generator;
+namespace Tests\Fixtures\Generator;
 
 use DateTime;
-use Greenter\Data\DocumentGeneratorInterface;
-use Greenter\Data\SharedStore;
+use Tests\Fixtures\DocumentGeneratorInterface;
+use Tests\Fixtures\SharedStore;
 use Greenter\Model\Client\Client;
 use Greenter\Model\Despatch\Direction;
 use Greenter\Model\DocumentInterface;

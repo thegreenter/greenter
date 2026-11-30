@@ -12,7 +12,7 @@ namespace Tests\Greenter\Xml\Builder;
 
 use DateTime;
 use DateTimeImmutable;
-use Greenter\Data\Generator\VoidedStore;
+use Tests\Fixtures\Generator\VoidedStore;
 use Greenter\Model\Voided\Voided;
 use PHPUnit\Framework\TestCase;
 

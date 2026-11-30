@@ -6,7 +6,6 @@ parameters:
     paths:
     - packages/core/src
     - packages/cpe-validator/src
-    - packages/data/src
     - packages/htmltopdf/src
     - packages/lite/src
     - packages/report/src
@@ -15,3 +14,4 @@ parameters:
     - packages/xcodes/src
     - packages/xml/src
     - packages/xml-parser/src
+    - tests/Fixtures

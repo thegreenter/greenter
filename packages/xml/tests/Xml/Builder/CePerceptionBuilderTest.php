@@ -12,7 +12,7 @@ namespace Tests\Greenter\Xml\Builder;
 
 use DOMDocument;
 use DOMElement;
-use Greenter\Data\Generator\PerceptionStore;
+use Tests\Fixtures\Generator\PerceptionStore;
 use Greenter\Model\Perception\Perception;
 use PHPUnit\Framework\TestCase;
 

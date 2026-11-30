@@ -11,7 +11,7 @@ declare(strict_types=1);
 namespace Tests\Greenter\Xml\Builder;
 
 use DateTime;
-use Greenter\Data\Generator\ReversionStore;
+use Tests\Fixtures\Generator\ReversionStore;
 use Greenter\Model\Voided\Reversion;
 use PHPUnit\Framework\TestCase;
 

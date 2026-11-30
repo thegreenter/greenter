@@ -10,9 +10,9 @@ declare(strict_types=1);
 
 namespace Tests\Greenter\Xml\Builder;
 
-use Greenter\Data\Generator\BoletaStore;
-use Greenter\Data\Generator\InvoiceFullStore;
-use Greenter\Data\Generator\InvoiceStore;
+use Tests\Fixtures\Generator\BoletaStore;
+use Tests\Fixtures\Generator\InvoiceFullStore;
+use Tests\Fixtures\Generator\InvoiceStore;
 use Greenter\Model\Sale\Invoice;
 use PHPUnit\Framework\TestCase;
 

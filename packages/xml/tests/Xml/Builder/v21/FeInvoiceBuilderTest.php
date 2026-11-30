@@ -10,11 +10,11 @@ declare(strict_types=1);
 
 namespace Tests\Greenter\Xml\Builder\v21;
 
-use Greenter\Data\Generator\InvoiceDiscountStore;
-use Greenter\Data\Generator\InvoiceFullStore;
-use Greenter\Data\Generator\InvoiceIcbperStore;
-use Greenter\Data\Generator\InvoiceIvapStore;
-use Greenter\Data\Generator\InvoicePagoCreditoStore;
+use Tests\Fixtures\Generator\InvoiceDiscountStore;
+use Tests\Fixtures\Generator\InvoiceFullStore;
+use Tests\Fixtures\Generator\InvoiceIcbperStore;
+use Tests\Fixtures\Generator\InvoiceIvapStore;
+use Tests\Fixtures\Generator\InvoicePagoCreditoStore;
 use Greenter\Model\Client\Client;
 use Greenter\Model\Company\Address;
 use Greenter\Model\Sale\Invoice;

@@ -6,8 +6,8 @@ namespace Tests\Greenter\Xml\Builder;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use Greenter\Data\Generator\Despatch2022Store;
-use Greenter\Data\Generator\InvoiceFullStore;
+use Tests\Fixtures\Generator\Despatch2022Store;
+use Tests\Fixtures\Generator\InvoiceFullStore;
 use Greenter\Model\Despatch\Despatch;
 use Greenter\Model\Sale\DetailAttribute;
 use Greenter\Model\Sale\Invoice;

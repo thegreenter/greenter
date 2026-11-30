@@ -6,8 +6,8 @@ namespace Tests\Greenter\Xml\Builder;
 
 use DOMDocument;
 use DOMXPath;
-use Greenter\Data\Generator\PerceptionStore;
-use Greenter\Data\Generator\RetentionStore;
+use Tests\Fixtures\Generator\PerceptionStore;
+use Tests\Fixtures\Generator\RetentionStore;
 use Greenter\Model\Company\Address;
 use Greenter\Model\Perception\Perception;
 use Greenter\Model\Retention\Retention;

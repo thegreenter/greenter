@@ -10,14 +10,14 @@ declare(strict_types=1);
 
 namespace Tests\Greenter\Report;
 
-use Greenter\Data\Generator\DespatchStore;
-use Greenter\Data\Generator\InvoiceStore;
-use Greenter\Data\Generator\NoteStore;
-use Greenter\Data\Generator\PerceptionStore;
-use Greenter\Data\Generator\RetentionStore;
-use Greenter\Data\Generator\ReversionStore;
-use Greenter\Data\Generator\SummaryStore;
-use Greenter\Data\Generator\VoidedStore;
+use Tests\Fixtures\Generator\DespatchStore;
+use Tests\Fixtures\Generator\InvoiceStore;
+use Tests\Fixtures\Generator\NoteStore;
+use Tests\Fixtures\Generator\PerceptionStore;
+use Tests\Fixtures\Generator\RetentionStore;
+use Tests\Fixtures\Generator\ReversionStore;
+use Tests\Fixtures\Generator\SummaryStore;
+use Tests\Fixtures\Generator\VoidedStore;
 use Greenter\Model\DocumentInterface;
 use PHPUnit\Framework\TestCase;
 

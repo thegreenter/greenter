@@ -21,6 +21,7 @@ Los cambios notables de cada lanzamiento serán documentados en este archivo.
 - PHPStan nivel 6, con un baseline (`phpstan-baseline.neon`) para los errores existentes fuera de los modelos.
 - `greenter/validator`: constraints con argumentos con nombre (sin deprecaciones en symfony/validator 7.4).
 - **BC** Requerir `greenter/gre-api` `^2.0` (modelos `final` con `fromArray()`, parámetros `string`, ver UPGRADE-6.0.md) y `greenter/xmldsig` `^6.0` (PHP 8.1).
+- **BC** Se elimina el paquete `greenter/data`: los documentos de ejemplo pasan a `tests/Fixtures` (`Tests\Fixtures\`), solo para los tests del monorepo.
 - CI: PHP 8.1, 8.3 y 8.4.
 
 ## 5.5.0 - 2026-11-27

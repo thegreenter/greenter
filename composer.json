@@ -49,7 +49,6 @@
             ],
             "Greenter\\Core\\": "packages/core/src/Contracts/",
             "Greenter\\CpeValidator\\": "packages/cpe-validator/src/",
-            "Greenter\\Data\\": "packages/data/src/Data/",
             "Greenter\\HtmlToPdf\\": "packages/htmltopdf/src/",
             "Greenter\\Report\\": "packages/report/src/Report/",
             "Greenter\\Validator\\": "packages/validator/src/Validator/",
@@ -84,7 +83,6 @@
     "replace": {
         "greenter/core": "self.version",
         "greenter/cpe-validator": "self.version",
-        "greenter/data": "self.version",
         "greenter/htmltopdf": "self.version",
         "greenter/lite": "self.version",
         "greenter/report": "self.version",

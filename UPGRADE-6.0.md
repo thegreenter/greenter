@@ -72,6 +72,12 @@ grep -rl 'Greenter\\Validator\\Xml\\XsltFunctions' /ruta/xsl | xargs sed -i 's/G
 las reglas que usan esa función no se evalúan y la validación puede terminar **sin errores**. Revisar los logs
 por ese aviso después de actualizar.
 
+## `greenter/data`
+
+El paquete `greenter/data` (documentos de ejemplo usados por los tests) se elimina: los generadores pasan a
+`tests/Fixtures` del monorepo (namespace `Tests\Fixtures\`) y no se distribuyen. Si se usaban en tests propios,
+fijar `"greenter/data": "^5.5"` (requiere `greenter/core` 5.x) o copiar los generadores al proyecto.
+
 ## Propiedades tipadas en los modelos
 
 Las propiedades de los modelos de `greenter/core` tienen tipo, el mismo que el parámetro de su setter

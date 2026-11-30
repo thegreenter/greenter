@@ -6,9 +6,9 @@ namespace Tests\Greenter;
 
 use Greenter\Api;
 use Greenter\Ws\Api\ApiFactory;
-use Greenter\Data\Generator\Despatch2022Store;
-use Greenter\Data\Generator\InvoiceFullStore;
-use Greenter\Data\GeneratorFactory;
+use Tests\Fixtures\Generator\Despatch2022Store;
+use Tests\Fixtures\Generator\InvoiceFullStore;
+use Tests\Fixtures\GeneratorFactory;
 use Greenter\Model\Response\BillResult;
 use Greenter\Model\Response\SummaryResult;
 use Greenter\Model\Sale\Invoice;

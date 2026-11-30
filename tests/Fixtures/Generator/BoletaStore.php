@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Greenter\Data\Generator;
+namespace Tests\Fixtures\Generator;
 
 use DateTime;
-use Greenter\Data\DocumentGeneratorInterface;
-use Greenter\Data\SharedStore;
+use Tests\Fixtures\DocumentGeneratorInterface;
+use Tests\Fixtures\SharedStore;
 use Greenter\Model\DocumentInterface;
 use Greenter\Model\Sale\Invoice;
 use Greenter\Model\Sale\Legend;

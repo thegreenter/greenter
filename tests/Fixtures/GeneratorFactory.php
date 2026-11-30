@@ -8,7 +8,7 @@
 
 declare(strict_types=1);
 
-namespace Greenter\Data;
+namespace Tests\Fixtures;
 
 /**
  * Class GeneratorFactory.

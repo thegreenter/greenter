@@ -6,8 +6,8 @@ namespace Tests\Greenter;
 
 use Greenter\Api;
 use Greenter\Ws\Api\ApiFactory;
-use Greenter\Data\Generator\InvoiceFullStore;
-use Greenter\Data\GeneratorFactory;
+use Tests\Fixtures\Generator\InvoiceFullStore;
+use Tests\Fixtures\GeneratorFactory;
 use Greenter\Model\Response\SummaryResult;
 use Greenter\Model\Sale\Invoice;
 use Greenter\Model\Summary\Summary;

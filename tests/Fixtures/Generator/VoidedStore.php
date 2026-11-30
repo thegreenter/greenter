@@ -3,20 +3,20 @@
  * Created by PhpStorm.
  * User: Giansalex
  * Date: 10/03/2019
- * Time: 22:14
+ * Time: 21:59
  */
 
 declare(strict_types=1);
 
-namespace Greenter\Data\Generator;
+namespace Tests\Fixtures\Generator;
 
-use Greenter\Data\DocumentGeneratorInterface;
-use Greenter\Data\SharedStore;
+use Tests\Fixtures\DocumentGeneratorInterface;
+use Tests\Fixtures\SharedStore;
 use Greenter\Model\DocumentInterface;
-use Greenter\Model\Voided\Reversion;
+use Greenter\Model\Voided\Voided;
 use Greenter\Model\Voided\VoidedDetail;
 
-class ReversionStore implements DocumentGeneratorInterface
+class VoidedStore implements DocumentGeneratorInterface
 {
     /**
      * @var SharedStore
@@ -31,24 +31,24 @@ class ReversionStore implements DocumentGeneratorInterface
     public function create(): ?DocumentInterface
     {
         $detial1 = new VoidedDetail();
-        $detial1->setTipoDoc('20')
-            ->setSerie('R001')
+        $detial1->setTipoDoc('01')
+            ->setSerie('F001')
             ->setCorrelativo('02132132')
-            ->setDesMotivoBaja('ERROR DE SISTEMA');
+            ->setDesMotivoBaja('ERROR DE SISTEMÁ');
 
         $detial2 = new VoidedDetail();
-        $detial2->setTipoDoc('20')
-            ->setSerie('R001')
-            ->setCorrelativo('123')
+        $detial2->setTipoDoc('07')
+            ->setSerie('FC01')
+            ->setCorrelativo('222')
             ->setDesMotivoBaja('ERROR DE RUC');
 
-        $reversion = new Reversion();
-        $reversion->setCorrelativo('001')
+        $voided = new Voided();
+        $voided->setCorrelativo('00111')
             ->setFecComunicacion(new \DateTime())
             ->setFecGeneracion(new \DateTime())
             ->setCompany($this->shared->getCompany())
             ->setDetails([$detial1, $detial2]);
 
-        return $reversion;
+        return $voided;
     }
 }

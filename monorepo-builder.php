@@ -27,6 +27,16 @@ return static function (MBConfig $mbConfig): void {
         ],
     ]);
 
+    // Rutas del autoload-dev raíz que no provienen de ningún paquete (fixtures de tests y herramientas).
+    $mbConfig->dataToAppend([
+        'autoload-dev' => [
+            'psr-4' => [
+                'Tests\\' => 'tests/',
+                'GreenTools\\Monorepo\\' => 'tools/monorepo',
+            ],
+        ],
+    ]);
+
     $mbConfig->workers([
         // release workers - in order to execute
         UpdateReplaceReleaseWorker::class,

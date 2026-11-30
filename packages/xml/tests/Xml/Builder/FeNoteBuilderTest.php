@@ -10,7 +10,7 @@ declare(strict_types=1);
 
 namespace Tests\Greenter\Xml\Builder;
 
-use Greenter\Data\Generator\NoteStore;
+use Tests\Fixtures\Generator\NoteStore;
 use Greenter\Model\Sale\Note;
 use PHPUnit\Framework\TestCase;
 
