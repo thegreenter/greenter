@@ -67,7 +67,10 @@ class ApiFactory
     {
         $tokenData = $this->store->get($clientId);
         $cached = $tokenData?->getValue();
-        if ($tokenData !== null && $cached !== null && $cached !== '' &&$tokenData->getExpire() > $this->addSeconds(new DateTime(), 600)) {
+        if (
+            $tokenData !== null && $cached !== null && $cached !== ''
+            && $tokenData->getExpire() > $this->addSeconds(new DateTime(), 600)
+        ) {
             return $cached;
         }
 
