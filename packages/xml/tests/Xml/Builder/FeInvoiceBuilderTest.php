@@ -17,8 +17,7 @@ use Greenter\Model\Sale\Invoice;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Class FeInvoiceBuilderTest
- * @package Tests\Greenter\Xml\Builder
+ * Factura y boleta en UBL 2.0 (formato heredado, la versión por defecto es 2.1).
  */
 class FeInvoiceBuilderTest extends TestCase
 {
@@ -28,6 +27,7 @@ class FeInvoiceBuilderTest extends TestCase
     public function testCreateXmlInvoice()
     {
         $invoice = $this->createDocument(InvoiceFullStore::class);
+        $invoice->setUblVersion('2.0');
 
         $xml = $this->build($invoice);
 
@@ -47,6 +47,7 @@ class FeInvoiceBuilderTest extends TestCase
     public function testCreateXmlBoleta()
     {
         $invoice = $this->createDocument(BoletaStore::class);
+        $invoice->setUblVersion('2.0');
 
         $xml = $this->build($invoice);
 

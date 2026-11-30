@@ -18,7 +18,10 @@ use Symfony\Component\Validator\Mapping\MetadataInterface;
  */
 class CustomMetadataFactory implements MetadataFactoryInterface
 {
-    private $version;
+    /**
+     * Versión UBL de las reglas (2.1 por defecto). Con null o '2.0' se usan solo los loaders base (UBL 2.0).
+     */
+    private ?string $version = '2.1';
 
     private $listener;
 

@@ -37,6 +37,23 @@ class NoteParserTest extends TestCase
         $this->assertGreaterThan(1, count($obj->getGuias()));
     }
 
+    /**
+     * La versión UBL del modelo es la del XML (cbc:UBLVersionID), no la versión por defecto (2.1).
+     */
+    public function testParseUblVersion()
+    {
+        $parser = new NoteParser();
+        $xml = file_get_contents(__DIR__.'/../Resources/note/notacr-fac.xml');
+
+        /**@var $ubl20 Note */
+        $ubl20 = $parser->parse($xml);
+        $this->assertSame('2.0', $ubl20->getUblVersion());
+
+        /**@var $ubl21 Note */
+        $ubl21 = $parser->parse(str_replace('<cbc:UBLVersionID>2.0<', '<cbc:UBLVersionID>2.1<', $xml));
+        $this->assertSame('2.1', $ubl21->getUblVersion());
+    }
+
     public function testParseContrato()
     {
         $parser = new NoteParser();

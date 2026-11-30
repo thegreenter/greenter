@@ -66,6 +66,11 @@ class NoteParser implements DocumentParserInterface
             ->setCompany($this->getCompany())
             ->setClient($this->getClient());
 
+        $ublVersion = $xml->getValue('cbc:UBLVersionID', $root);
+        if (!empty($ublVersion)) {
+            $note->setUblVersion($ublVersion);
+        }
+
         $extensions = $xml->getNode('ext:UBLExtensions', $root);
         $additional = $xml->getNode('//sac:AdditionalInformation', $extensions);
         $this->loadTotals($note, $additional);

@@ -16,10 +16,8 @@ trait Validator21Trait
      */
     private function getValidator()
     {
-        $validator = new SymfonyValidator();
-        $validator->setVersion('2.1');
-
-        return $validator;
+        // Sin setVersion(): las reglas de UBL 2.1 son las de por defecto.
+        return new SymfonyValidator();
     }
 
     /**

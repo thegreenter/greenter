@@ -23,7 +23,7 @@ class BaseSale implements DocumentInterface
     /**
      * @var string
      */
-    protected ?string $ublVersion = '2.0';
+    protected ?string $ublVersion = '2.1';
 
     /**
      * @var string

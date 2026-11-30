@@ -72,6 +72,24 @@ grep -rl 'Greenter\\Validator\\Xml\\XsltFunctions' /ruta/xsl | xargs sed -i 's/G
 las reglas que usan esa función no se evalúan y la validación puede terminar **sin errores**. Revisar los logs
 por ese aviso después de actualizar.
 
+## UBL 2.1 por defecto
+
+Factura, boleta y notas (`BaseSale`) usan UBL `2.1` si no se indica la versión (antes `2.0`, que SUNAT ya no
+acepta), y `SymfonyValidator` aplica las reglas de 2.1 si no se llama a `setVersion()` (antes las de 2.0).
+Quien ya llamaba a `setUblVersion('2.1')` y `setVersion('2.1')` no tiene que cambiar nada.
+
+Para seguir generando y validando UBL 2.0, indicar la versión:
+
+```php
+$invoice->setUblVersion('2.0');
+
+$validator = new SymfonyValidator();
+$validator->setVersion('2.0'); // o null
+```
+
+`InvoiceParser` y `NoteParser` (`greenter/xml-parser`) asignan al modelo la versión del XML (`cbc:UBLVersionID`):
+un XML 2.0 leído y vuelto a generar sigue siendo 2.0.
+
 ## `greenter/data`
 
 El paquete `greenter/data` (documentos de ejemplo usados por los tests) se elimina: los generadores pasan a

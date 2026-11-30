@@ -57,6 +57,11 @@ class InvoiceParser implements DocumentParserInterface
             ->setCompany($this->getCompany($xpt))
             ->setClient($this->getClient($xpt));
 
+        $ublVersion = $this->defValue($xpt->query('/xt:Invoice/cbc:UBLVersionID'));
+        if ($ublVersion !== '') {
+            $inv->setUblVersion($ublVersion);
+        }
+
         $extensions = $xpt->query('/xt:Invoice/ext:UBLExtensions')->item(0);
         $additional = $xpt->query('//sac:AdditionalInformation', $extensions)->item(0);
         $this->loadTotals($inv, $xpt, $additional);

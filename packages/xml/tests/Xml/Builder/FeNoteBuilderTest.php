@@ -15,8 +15,7 @@ use Greenter\Model\Sale\Note;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Class FeNoteBuilderTest
- * @package tests\Greenter\Xml\Builder
+ * Notas de crédito y débito en UBL 2.0 (formato heredado, la versión por defecto es 2.1).
  */
 class FeNoteBuilderTest extends TestCase
 {
@@ -26,6 +25,7 @@ class FeNoteBuilderTest extends TestCase
     public function testCreateXmlCreditNote()
     {
         $note = $this->createDocument(NoteStore::class);
+        $note->setUblVersion('2.0');
 
         $xml = $this->build($note);
 
@@ -37,7 +37,7 @@ class FeNoteBuilderTest extends TestCase
     {
         /**@var $note Note*/
         $note = $this->createDocument(NoteStore::class);
-        $note->setTipoDoc('08');
+        $note->setTipoDoc('08')->setUblVersion('2.0');
 
         $xml = $this->build($note);
 

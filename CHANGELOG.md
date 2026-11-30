@@ -21,6 +21,8 @@ Los cambios notables de cada lanzamiento serán documentados en este archivo.
 - PHPStan nivel 6, con un baseline (`phpstan-baseline.neon`) para los errores existentes fuera de los modelos.
 - `greenter/validator`: constraints con argumentos con nombre (sin deprecaciones en symfony/validator 7.4).
 - **BC** Requerir `greenter/gre-api` `^2.0` (modelos `final` con `fromArray()`, parámetros `string`, ver UPGRADE-6.0.md) y `greenter/xmldsig` `^6.0` (PHP 8.1).
+- **BC** UBL 2.1 por defecto: `BaseSale::$ublVersion` (factura, boleta y notas) es `2.1` (antes `2.0`, que SUNAT ya no acepta) y `greenter/validator` aplica las reglas de 2.1 si no se llama a `setVersion()`. Para UBL 2.0: `setUblVersion('2.0')` y `SymfonyValidator::setVersion('2.0')`.
+- `greenter/xml-parser`: `InvoiceParser` y `NoteParser` asignan la versión UBL del XML (`cbc:UBLVersionID`) al modelo.
 - **BC** Se elimina el paquete `greenter/data`: los documentos de ejemplo pasan a `tests/Fixtures` (`Tests\Fixtures\`), solo para los tests del monorepo.
 - CI: PHP 8.1, 8.3 y 8.4.
 

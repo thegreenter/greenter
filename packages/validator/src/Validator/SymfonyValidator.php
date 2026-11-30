@@ -57,9 +57,9 @@ class SymfonyValidator implements DocumentValidatorInterface
     }
 
     /**
-     * Set UBL Version preference.
+     * Versión UBL de las reglas de validación, `2.1` por defecto (`2.0` o null para UBL 2.0).
      *
-     * @param string $version
+     * @param string|null $version
      */
     public function setVersion(?string $version)
     {
