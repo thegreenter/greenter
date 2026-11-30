@@ -24,6 +24,7 @@ use Greenter\Model\Sale\Note;
 use Greenter\Model\Sale\SaleDetail;
 use Greenter\Model\Sale\SalePerception;
 use Greenter\Parser\DocumentParserInterface;
+use Greenter\XmlUtils\XPathReader;
 
 /**
  * Class NoteParser
@@ -34,7 +35,7 @@ class NoteParser implements DocumentParserInterface
     use XmlLoaderTrait;
 
     /**
-     * @var XmlReader
+     * @var XPathReader
      */
     private $reader;
 
@@ -56,17 +57,17 @@ class NoteParser implements DocumentParserInterface
         $isNcr = $root->nodeName == 'CreditNote';
 
         $note = new Note();
-        $idNum = explode('-', $xml->getValue('cbc:ID', $root));
+        $idNum = explode('-', $xml->getValue('cbc:ID', $root, ''));
         $this->loadDocAfectado($note);
         $note->setSerie($idNum[0])
             ->setCorrelativo($idNum[1])
             ->setTipoDoc($isNcr ? '07' : '08')
-            ->setTipoMoneda($xml->getValue('cbc:DocumentCurrencyCode', $root))
-            ->setFechaEmision(new DateTime($xml->getValue('cbc:IssueDate', $root)))
+            ->setTipoMoneda($xml->getValue('cbc:DocumentCurrencyCode', $root, ''))
+            ->setFechaEmision(new DateTime($xml->getValue('cbc:IssueDate', $root, '')))
             ->setCompany($this->getCompany())
             ->setClient($this->getClient());
 
-        $ublVersion = $xml->getValue('cbc:UBLVersionID', $root);
+        $ublVersion = $xml->getValue('cbc:UBLVersionID', $root, '');
         if (!empty($ublVersion)) {
             $note->setUblVersion($ublVersion);
         }
@@ -128,7 +129,7 @@ class NoteParser implements DocumentParserInterface
         $xml = $this->reader;
         $taxs = $xml->getNodes('cac:TaxTotal', $this->rootNode);
         foreach ($taxs as $tax) {
-            $name = $xml->getValue('cac:TaxSubtotal/cac:TaxCategory/cac:TaxScheme/cbc:Name', $tax);
+            $name = $xml->getValue('cac:TaxSubtotal/cac:TaxCategory/cac:TaxScheme/cbc:Name', $tax, '');
             $name = trim($name);
             $val = (float)$xml->getValue('cbc:TaxAmount', $tax, '0');
             switch ($name) {
@@ -156,8 +157,8 @@ class NoteParser implements DocumentParserInterface
         foreach ($legends as $legend) {
             /**@var $legend DOMElement*/
             $leg = (new Legend())
-                ->setCode($xml->getValue('cbc:ID', $legend))
-                ->setValue($xml->getValue('cbc:Value', $legend));
+                ->setCode($xml->getValue('cbc:ID', $legend, ''))
+                ->setValue($xml->getValue('cbc:Value', $legend, ''));
 
             yield $leg;
         }
@@ -167,10 +168,10 @@ class NoteParser implements DocumentParserInterface
     {
         $xml = $this->reader;
         $node = $xml->getNode('cac:DiscrepancyResponse', $this->rootNode);
-        $note->setCodMotivo($xml->getValue('cbc:ResponseCode', $node))
-            ->setDesMotivo($xml->getValue('cbc:Description', $node))
-            ->setNumDocfectado($xml->getValue('cbc:ReferenceID', $node))
-            ->setTipDocAfectado($xml->getValue('cac:BillingReference/cac:InvoiceDocumentReference/cbc:DocumentTypeCode'));
+        $note->setCodMotivo($xml->getValue('cbc:ResponseCode', $node, ''))
+            ->setDesMotivo($xml->getValue('cbc:Description', $node, ''))
+            ->setNumDocfectado($xml->getValue('cbc:ReferenceID', $node, ''))
+            ->setTipDocAfectado($xml->getValue('cac:BillingReference/cac:InvoiceDocumentReference/cbc:DocumentTypeCode', null, ''));
     }
 
     /**
@@ -183,11 +184,11 @@ class NoteParser implements DocumentParserInterface
         $xml = $this->reader;
         $node = $xml->getNode('cac:ContractDocumentReference', $root);
         if ($node !== null) {
-            $descripcion = $xml->getValue('cbc:DocumentDescription', $node);
-            $porcentaje = $xml->getValue('cac:IssuerParty/cac:PartyLegalEntity/cac:ShareholderParty/cbc:PartecipationPercent', $node);
+            $descripcion = $xml->getValue('cbc:DocumentDescription', $node, '');
+            $porcentaje = $xml->getValue('cac:IssuerParty/cac:PartyLegalEntity/cac:ShareholderParty/cbc:PartecipationPercent', $node, '');
             $note->setContrato((new Contrato())
-                ->setNumero($xml->getValue('cbc:ID', $node))
-                ->setTipo($xml->getValue('cbc:DocumentTypeCode', $node))
+                ->setNumero($xml->getValue('cbc:ID', $node, ''))
+                ->setTipo($xml->getValue('cbc:DocumentTypeCode', $node, ''))
                 ->setDescripcion($descripcion === '' ? null : $descripcion)
                 ->setPorcentaje($porcentaje === '' ? null : (float) $porcentaje));
         }
@@ -198,8 +199,8 @@ class NoteParser implements DocumentParserInterface
             $id = $xml->getNode('cac:PartyIdentification/cbc:ID', $party);
             $participantes[] = (new Client())
                 ->setTipoDoc($id === null ? '' : $id->getAttribute('schemeID'))
-                ->setNumDoc($xml->getValue('cac:PartyIdentification/cbc:ID', $party))
-                ->setRznSocial($xml->getValue('cac:PartyLegalEntity/cbc:RegistrationName', $party));
+                ->setNumDoc($xml->getValue('cac:PartyIdentification/cbc:ID', $party, ''))
+                ->setRznSocial($xml->getValue('cac:PartyLegalEntity/cbc:RegistrationName', $party, ''));
         }
         if ($participantes !== []) {
             $note->setParticipantes($participantes);
@@ -212,9 +213,9 @@ class NoteParser implements DocumentParserInterface
         $node = $xml->getNode('cac:AccountingCustomerParty', $this->rootNode);
 
         $cl = new Client();
-        $cl->setNumDoc($xml->getValue('cbc:CustomerAssignedAccountID', $node))
-            ->setTipoDoc($xml->getValue('cbc:AdditionalAccountID', $node))
-            ->setRznSocial($xml->getValue('cac:Party/cac:PartyLegalEntity/cbc:RegistrationName', $node))
+        $cl->setNumDoc($xml->getValue('cbc:CustomerAssignedAccountID', $node, ''))
+            ->setTipoDoc($xml->getValue('cbc:AdditionalAccountID', $node, ''))
+            ->setRznSocial($xml->getValue('cac:Party/cac:PartyLegalEntity/cbc:RegistrationName', $node, ''))
             ->setAddress($this->getAddress($node));
 
         return $cl;
@@ -226,9 +227,9 @@ class NoteParser implements DocumentParserInterface
         $node = $xml->getNode('cac:AccountingSupplierParty', $this->rootNode);
 
         $cl = new Company();
-        $cl->setRuc($xml->getValue('cbc:CustomerAssignedAccountID', $node))
-            ->setNombreComercial($xml->getValue('cac:Party/cac:PartyName/cbc:Name', $node))
-            ->setRazonSocial($xml->getValue('cac:Party/cac:PartyLegalEntity/cbc:RegistrationName', $node))
+        $cl->setRuc($xml->getValue('cbc:CustomerAssignedAccountID', $node, ''))
+            ->setNombreComercial($xml->getValue('cac:Party/cac:PartyName/cbc:Name', $node, ''))
+            ->setRazonSocial($xml->getValue('cac:Party/cac:PartyLegalEntity/cbc:RegistrationName', $node, ''))
             ->setAddress($this->getAddress($node));
 
         return $cl;
@@ -244,8 +245,8 @@ class NoteParser implements DocumentParserInterface
 
         foreach ($guias as $guia) {
             $item = new Document();
-            $item->setTipoDoc($xml->getValue('cbc:DocumentTypeCode', $guia));
-            $item->setNroDoc($xml->getValue('cbc:ID', $guia));
+            $item->setTipoDoc($xml->getValue('cbc:DocumentTypeCode', $guia, ''));
+            $item->setNroDoc($xml->getValue('cbc:ID', $guia, ''));
 
             yield $item;
         }
@@ -261,11 +262,11 @@ class NoteParser implements DocumentParserInterface
         $address = $xml->getNode('cac:Party/cac:PostalAddress', $node);
         if ($address) {
             return (new Address())
-                ->setDireccion($xml->getValue('cbc:StreetName', $address))
-                ->setDepartamento($xml->getValue('cbc:CityName', $address))
-                ->setProvincia($xml->getValue('cbc:CountrySubentity', $address))
-                ->setDistrito($xml->getValue('cbc:District', $address))
-                ->setUbigueo($xml->getValue('cbc:ID', $address));
+                ->setDireccion($xml->getValue('cbc:StreetName', $address, ''))
+                ->setDepartamento($xml->getValue('cbc:CityName', $address, ''))
+                ->setProvincia($xml->getValue('cbc:CountrySubentity', $address, ''))
+                ->setDistrito($xml->getValue('cbc:District', $address, ''))
+                ->setUbigueo($xml->getValue('cbc:ID', $address, ''));
         }
 
         return null;
@@ -281,11 +282,11 @@ class NoteParser implements DocumentParserInterface
             $det = new SaleDetail();
             $det->setCantidad((float)$quant->nodeValue)
                 ->setUnidad($quant->getAttribute('unitCode'))
-                ->setMtoValorVenta((float)$xml->getValue('cbc:LineExtensionAmount', $node))
-                ->setMtoValorUnitario((float)$xml->getValue('cac:Price/cbc:PriceAmount', $node))
-                ->setDescripcion($xml->getValue('cac:Item/cbc:Description', $node))
-                ->setCodProducto($xml->getValue('cac:Item/cac:SellersItemIdentification/cbc:ID', $node))
-                ->setCodProdSunat($xml->getValue('cac:Item/cac:CommodityClassification/cbc:ItemClassificationCode', $node));
+                ->setMtoValorVenta((float)$xml->getValue('cbc:LineExtensionAmount', $node, ''))
+                ->setMtoValorUnitario((float)$xml->getValue('cac:Price/cbc:PriceAmount', $node, ''))
+                ->setDescripcion($xml->getValue('cac:Item/cbc:Description', $node, ''))
+                ->setCodProducto($xml->getValue('cac:Item/cac:SellersItemIdentification/cbc:ID', $node, ''))
+                ->setCodProdSunat($xml->getValue('cac:Item/cac:CommodityClassification/cbc:ItemClassificationCode', $node, ''));
 
 
             $this->loadTaxDetail($det, $xml, $node);
@@ -296,31 +297,31 @@ class NoteParser implements DocumentParserInterface
         }
     }
 
-    private function loadTaxDetail(SaleDetail $detail, XmlReader $xml, DOMNode $detailNode)
+    private function loadTaxDetail(SaleDetail $detail, XPathReader $xml, DOMNode $detailNode)
     {
         $taxs = $xml->getNodes('cac:TaxTotal', $detailNode);
         foreach ($taxs as $tax) {
-            $name = $xml->getValue('cac:TaxSubtotal/cac:TaxCategory/cac:TaxScheme/cbc:Name', $tax);
+            $name = $xml->getValue('cac:TaxSubtotal/cac:TaxCategory/cac:TaxScheme/cbc:Name', $tax, '');
             $name = trim($name);
             $val = (float)$xml->getValue('cbc:TaxAmount', $tax, '0');
             switch ($name) {
                 case 'IGV':
                     $detail->setIgv($val);
-                    $detail->setTipAfeIgv($xml->getValue('cac:TaxSubtotal/cac:TaxCategory/cbc:TaxExemptionReasonCode', $tax));
+                    $detail->setTipAfeIgv($xml->getValue('cac:TaxSubtotal/cac:TaxCategory/cbc:TaxExemptionReasonCode', $tax, ''));
                     break;
                 case 'ISC':
                     $detail->setIsc($val);
-                    $detail->setTipSisIsc($xml->getValue('cac:TaxSubtotal/cac:TaxCategory/cbc:TierRange', $tax));
+                    $detail->setTipSisIsc($xml->getValue('cac:TaxSubtotal/cac:TaxCategory/cbc:TierRange', $tax, ''));
                     break;
             }
         }
     }
 
-    private function loadDescuentosDetail(SaleDetail $detail, XmlReader $xml, DOMNode $detailNode)
+    private function loadDescuentosDetail(SaleDetail $detail, XPathReader $xml, DOMNode $detailNode)
     {
         $descs = $xml->getNodes('cac:AllowanceCharge', $detailNode);
         foreach ($descs as $desc) {
-            $charge = $xml->getValue('cbc:ChargeIndicator', $desc);
+            $charge = $xml->getValue('cbc:ChargeIndicator', $desc, '');
             $charge = trim($charge);
             if ($charge == 'false') {
                 $val = (float)$xml->getValue('cbc:Amount', $desc, '0');
@@ -329,11 +330,11 @@ class NoteParser implements DocumentParserInterface
         }
     }
 
-    private function loadPricesDetail(SaleDetail $detail, XmlReader $xml, DOMNode $detailNode)
+    private function loadPricesDetail(SaleDetail $detail, XPathReader $xml, DOMNode $detailNode)
     {
         $prices = $xml->getNodes('cac:PricingReference', $detailNode);
         foreach ($prices as $price) {
-            $code = $xml->getValue('cac:AlternativeConditionPrice/cbc:PriceTypeCode', $price);
+            $code = $xml->getValue('cac:AlternativeConditionPrice/cbc:PriceTypeCode', $price, '');
             $code = trim($code);
             $value = (float)$xml->getValue('cac:AlternativeConditionPrice/cbc:PriceAmount', $price, '0');
 

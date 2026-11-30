@@ -9,93 +9,63 @@
 namespace Greenter\Report;
 
 use DOMDocument;
-use DOMNodeList;
-use DOMXPath;
+use Greenter\XmlUtils\InvalidXmlException;
+use Greenter\XmlUtils\SignatureDigestReader;
 
 /**
- * Class XmlUtils.
+ * Valor resumen (DigestValue) de la firma del comprobante.
+ *
+ * @deprecated desde greenter/report 6.0, se elimina en 7.0: usar Greenter\XmlUtils\SignatureDigestReader
+ *             (lanza InvalidXmlException si el XML no es válido, en lugar de devolver una cadena vacía).
  */
 final class XmlUtils
 {
-    const EXT_NAMESPACE = 'urn:oasis:names:specification:ubl:schema:xsd:CommonExtensionComponents-2';
-    const DS_NAMESPACE = 'http://www.w3.org/2000/09/xmldsig#';
-    const DIGEST_QUERY = 'ext:ExtensionContent/ds:Signature/ds:SignedInfo/ds:Reference/ds:DigestValue';
+    private SignatureDigestReader $reader;
+
+    public function __construct()
+    {
+        @trigger_error(sprintf('"%s" está deprecada desde greenter/report 6.0 y se elimina en 7.0, usar "%s".', self::class, SignatureDigestReader::class), E_USER_DEPRECATED);
+
+        $this->reader = new SignatureDigestReader();
+    }
 
     /**
      * @param string $xml
      *
-     * @return string
+     * @return string Cadena vacía si el XML no es válido o no está firmado
      */
     public function getHashSign($xml): ?string
     {
-        $doc = new DOMDocument();
-        @$doc->loadXML($xml);
-
-        return $this->getHashSignFromDoc($doc);
+        try {
+            return $this->reader->fromString((string)$xml);
+        } catch (InvalidXmlException $e) {
+            return '';
+        }
     }
 
     /**
      * @param string $filename
      *
-     * @return string
+     * @return string Cadena vacía si el archivo no es un XML válido o no está firmado
      */
     public function getHashSignFromFile($filename): ?string
     {
-        $doc = new DOMDocument();
-        @$doc->load($filename);
-
-        return $this->getHashSignFromDoc($doc);
+        try {
+            return $this->reader->fromFile((string)$filename);
+        } catch (InvalidXmlException $e) {
+            return '';
+        }
     }
 
     /**
-     * @param DOMDocument $document
-     *
-     * @return string
+     * @return string Cadena vacía si el XML no está firmado
      */
     public function getHashSignFromDoc(DOMDocument $document): ?string
     {
-        $xpt = $this->getXpath($document);
-
-        $exts = $xpt->query('ext:UBLExtensions/ext:UBLExtension', $document->documentElement);
-        if ($exts->length == 0) {
+        if ($document->documentElement === null) {
             return '';
         }
 
-        return $this->getHash($exts, $xpt);
-    }
-
-    /**
-     * @param DOMDocument $document
-     *
-     * @return DOMXPath
-     */
-    private function getXpath(DOMDocument $document)
-    {
-        $xpt = new DOMXPath($document);
-        $xpt->registerNamespace('ext', self::EXT_NAMESPACE);
-        $xpt->registerNamespace('ds', self::DS_NAMESPACE);
-
-        return $xpt;
-    }
-
-    /**
-     * @param DOMNodeList $exts
-     * @param DOMXPath $xpt
-     * @return string|null
-     */
-    private function getHash(DOMNodeList $exts, DOMXPath $xpt): ?string
-    {
-        for ($i = $exts->length; $i-- > 0;) {
-            $nodeSign = $exts->item($i);
-            $hash = $xpt->query(self::DIGEST_QUERY, $nodeSign);
-
-            if ($hash->length == 0) {
-                continue;
-            }
-
-            return $hash->item(0)->nodeValue;
-        }
-
-        return '';
+        return $this->reader->fromDocument($document);
     }
 }

@@ -7,6 +7,7 @@ namespace Tests\Greenter\CpeValidator\Resolver;
 use DOMDocument;
 use Greenter\CpeValidator\Entity\DocumentType;
 use Greenter\CpeValidator\Resolver\XmlTypeResolver;
+use Greenter\XmlUtils\InvalidXmlException;
 use PHPUnit\Framework\TestCase;
 
 class XmlTypeResolverTest extends TestCase
@@ -56,5 +57,12 @@ class XmlTypeResolverTest extends TestCase
         $type = $this->xmlTypeResolver->getTypeFromXml('<ApplicationResponse></ApplicationResponse>');
 
         $this->assertNull($type);
+    }
+
+    public function testInvalidXmlThrows()
+    {
+        $this->expectException(InvalidXmlException::class);
+
+        $this->xmlTypeResolver->getTypeFromXml('texto');
     }
 }

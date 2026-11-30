@@ -9,6 +9,8 @@ use Greenter\CpeValidator\Entity\CpeError;
 use Greenter\CpeValidator\Entity\ErrorLevel;
 use Greenter\CpeValidator\Resolver\RuleResolverInterface;
 use Greenter\CpeValidator\Resolver\TypeResolverInterface;
+use Greenter\XmlUtils\InvalidXmlException;
+use Greenter\XmlUtils\XmlLoader;
 
 class CpeValidator implements ValidatorInterface
 {
@@ -44,13 +46,12 @@ class CpeValidator implements ValidatorInterface
      * @param string $filename
      * @param string $xml
      * @return CpeError[]
+     *
+     * @throws InvalidXmlException Si el contenido no es un XML válido
      */
     public function validateFromXml(string $filename, string $xml): array
     {
-        $document = new DOMDocument();
-        $document->loadXML($xml);
-
-        return $this->validate($filename, $document);
+        return $this->validate($filename, XmlLoader::load($xml));
     }
 
     /**

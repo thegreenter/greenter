@@ -17,7 +17,8 @@
     "require": {
         "php": ">=8.1",
         "ext-dom": "*",
-        "greenter/core": "^6.0"
+        "greenter/core": "^6.0",
+        "greenter/xml-utils": "^6.0"
     },
     "autoload": {
         "psr-4": {

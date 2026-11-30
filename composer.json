@@ -55,7 +55,8 @@
             "Greenter\\Ws\\": "packages/ws/src/Ws/",
             "Greenter\\XCodes\\": "packages/xcodes/src/",
             "Greenter\\Xml\\": "packages/xml/src/Xml/",
-            "Greenter\\XmlParser\\": "packages/xml-parser/src/"
+            "Greenter\\XmlParser\\": "packages/xml-parser/src/",
+            "Greenter\\XmlUtils\\": "packages/xml-utils/src/"
         }
     },
     "autoload-dev": {
@@ -73,7 +74,8 @@
                 "packages/ws/tests/",
                 "packages/xcodes/tests/",
                 "packages/xml-parser/tests/",
-                "packages/xml/tests/"
+                "packages/xml/tests/",
+                "packages/xml-utils/tests/"
             ],
             "GreenTools\\Monorepo\\": [
                 "tools/monorepo"
@@ -90,7 +92,8 @@
         "greenter/ws": "self.version",
         "greenter/xcodes": "self.version",
         "greenter/xml": "self.version",
-        "greenter/xml-parser": "self.version"
+        "greenter/xml-parser": "self.version",
+        "greenter/xml-utils": "self.version"
     },
     "scripts": {
         "test": "phpunit",

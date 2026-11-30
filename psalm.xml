@@ -17,6 +17,7 @@
         <directory name="packages/xcodes/src" />
         <directory name="packages/xml-parser/src" />
         <directory name="packages/xml/src" />
+        <directory name="packages/xml-utils/src" />
         <directory name="tests/Fixtures" />
         <ignoreFiles>
             <directory name="vendor" />

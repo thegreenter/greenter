@@ -18,7 +18,7 @@ use Greenter\Model\Sale\Note;
 use Greenter\Model\Summary\Summary;
 use Greenter\Model\Voided\Reversion;
 use Greenter\Model\Voided\Voided;
-use Greenter\Ws\Reader\XmlReader;
+use Greenter\Ws\Reader\XmlReaderException;
 use Greenter\Ws\Resolver\TypeResolverInterface;
 use Greenter\Ws\Resolver\XmlTypeResolver;
 use PHPUnit\Framework\TestCase;
@@ -32,7 +32,7 @@ class TypeResolverTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->resolver = new XmlTypeResolver(new XmlReader());
+        $this->resolver = new XmlTypeResolver();
     }
 
     /**
@@ -48,6 +48,20 @@ class TypeResolverTest extends TestCase
         $resultType = $this->resolver->getType($xml);
 
         $this->assertEquals($expectedType, $resultType);
+    }
+
+    public function testResolveFromString()
+    {
+        $xml = file_get_contents(__DIR__.'/../../Resources/20600055519-01-F001-00000001.xml');
+
+        $this->assertSame(Invoice::class, $this->resolver->getType($xml));
+    }
+
+    public function testInvalidXmlThrows()
+    {
+        $this->expectException(XmlReaderException::class);
+
+        $this->resolver->getType('texto');
     }
 
     public function testNotFoundType()

@@ -10,7 +10,6 @@ declare(strict_types=1);
 
 namespace Greenter;
 
-use DOMDocument;
 use Exception;
 use Greenter\Factory\WsSenderResolver;
 use Greenter\Factory\XmlBuilderResolver;
@@ -22,12 +21,13 @@ use Greenter\Processor\SignedXmlSigner;
 use Greenter\Core\Validator\ErrorCodeProviderInterface;
 use Greenter\Ws\Builder\DocumentNoSupportException;
 use Greenter\Ws\Reader\XmlFilenameExtractor;
-use Greenter\Ws\Reader\XmlReader;
 use Greenter\Ws\Reader\XmlReaderException;
 use Greenter\Ws\Resolver\XmlTypeResolver;
 use Greenter\Ws\Services\ExtService;
 use Greenter\Ws\Services\SoapClient;
 use Greenter\XMLSecLibs\Sunat\SignedXml;
+use Greenter\XmlUtils\InvalidXmlException;
+use Greenter\XmlUtils\XmlLoader;
 
 /**
  * Sistema de Emision del Contribuyente.
@@ -221,20 +221,18 @@ class See
      */
     public function sendXmlFile(string $xmlContent): ?BaseResult
     {
-        $doc = new DOMDocument();
-        if (trim($xmlContent) === '' || !@$doc->loadXML($xmlContent)) {
-            throw new XmlReaderException('El contenido no es un XML válido.');
+        try {
+            $doc = XmlLoader::load($xmlContent);
+        } catch (InvalidXmlException $e) {
+            throw new XmlReaderException('El contenido no es un XML válido.', 0, $e);
         }
 
-        $reader = new XmlReader();
-        $resolver = new XmlTypeResolver($reader);
-        $type = $resolver->getType($doc);
+        $type = (new XmlTypeResolver())->getType($doc);
         if (empty($type)) {
             throw new DocumentNoSupportException('Tipo de comprobante no soportado: '.$doc->documentElement->localName);
         }
 
-        $extractor = new XmlFilenameExtractor($reader);
-        $name = $extractor->getFilename($doc);
+        $name = (new XmlFilenameExtractor())->getFilename($doc);
 
         return $this->sendXml($type, $name, $xmlContent);
     }

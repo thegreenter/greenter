@@ -12,7 +12,6 @@ namespace Tests\Greenter\Ws\Reader;
 
 use Greenter\Ws\Reader\FilenameExtractorInterface;
 use Greenter\Ws\Reader\XmlFilenameExtractor;
-use Greenter\Ws\Reader\XmlReader;
 use PHPUnit\Framework\TestCase;
 
 class XmlFilenameExtractorTest extends TestCase
@@ -26,7 +25,7 @@ class XmlFilenameExtractorTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->extractor = new XmlFilenameExtractor(new XmlReader());
+        $this->extractor = new XmlFilenameExtractor();
     }
 
     /**

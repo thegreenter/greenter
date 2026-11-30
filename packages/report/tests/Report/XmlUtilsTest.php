@@ -15,7 +15,7 @@ use Greenter\Report\XmlUtils;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Class XmlUtilsTest.
+ * XmlUtils (deprecada) delega en Greenter\XmlUtils\SignatureDigestReader.
  */
 class XmlUtilsTest extends TestCase
 {
@@ -80,6 +80,32 @@ class XmlUtilsTest extends TestCase
         $hash = $this->utils->getHashSignFromFile(__DIR__.'/../Resources/EmptySign.xml');
 
         $this->assertEmpty($hash);
+    }
+
+    public function testInvalidXmlReturnsEmpty()
+    {
+        $this->assertSame('', $this->utils->getHashSign('texto'));
+        $this->assertSame('', $this->utils->getHashSign(''));
+        $this->assertSame('', $this->utils->getHashSignFromFile(__DIR__.'/../Resources/no-existe.xml'));
+        $this->assertSame('', $this->utils->getHashSignFromDoc(new DOMDocument()));
+    }
+
+    public function testDeprecationNotice()
+    {
+        $deprecations = [];
+        set_error_handler(function (int $type, string $message) use (&$deprecations): bool {
+            $deprecations[] = $message;
+
+            return true;
+        }, E_USER_DEPRECATED);
+        try {
+            new XmlUtils();
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertCount(1, $deprecations);
+        $this->assertStringContainsString('SignatureDigestReader', $deprecations[0]);
     }
 
     public function xmlPathProvider()

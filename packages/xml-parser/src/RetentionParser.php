@@ -22,13 +22,14 @@ use Greenter\Model\Retention\Payment;
 use Greenter\Model\Retention\Retention;
 use Greenter\Model\Retention\RetentionDetail;
 use Greenter\Parser\DocumentParserInterface;
+use Greenter\XmlUtils\XPathReader;
 
 class RetentionParser implements DocumentParserInterface
 {
     use XmlLoaderTrait;
 
     /**
-     * @var XmlReader
+     * @var XPathReader
      */
     private $reader;
 
@@ -47,16 +48,16 @@ class RetentionParser implements DocumentParserInterface
         $xml = $this->reader;
         $root = $this->rootNode = $xml->getXpath()->document->documentElement;
 
-        $idNum = explode('-', $xml->getValue('cbc:ID'));
+        $idNum = explode('-', $xml->getValue('cbc:ID', null, ''));
         $retention = new Retention();
         $retention->setSerie($idNum[0])
             ->setCorrelativo($idNum[1])
-            ->setFechaEmision(new DateTime($xml->getValue('cbc:IssueDate')))
+            ->setFechaEmision(new DateTime($xml->getValue('cbc:IssueDate', null, '')))
             ->setCompany($this->getCompany())
             ->setProveedor($this->getClient())
-            ->setRegimen($xml->getValue('sac:SUNATRetentionSystemCode'))
+            ->setRegimen($xml->getValue('sac:SUNATRetentionSystemCode', null, ''))
             ->setTasa((float)$xml->getValue('sac:SUNATRetentionPercent', $root, '0'))
-            ->setObservacion($xml->getValue('cbc:Note'))
+            ->setObservacion($xml->getValue('cbc:Note', null, ''))
             ->setImpRetenido((float)$xml->getValue('cbc:TotalInvoiceAmount', $root, '0'))
             ->setImpPagado((float)$xml->getValue('sac:SUNATTotalPaid', $root, '0'))
             ->setDetails(iterator_to_array($this->getDetails()));
@@ -70,9 +71,9 @@ class RetentionParser implements DocumentParserInterface
         $node = $xml->getNode('cac:AgentParty', $this->rootNode);
 
         $cl = new Company();
-        $cl->setRuc($xml->getValue('cac:PartyIdentification/cbc:ID', $node))
-            ->setNombreComercial($xml->getValue('cac:PartyName/cbc:Name', $node))
-            ->setRazonSocial($xml->getValue('cac:PartyLegalEntity/cbc:RegistrationName', $node))
+        $cl->setRuc($xml->getValue('cac:PartyIdentification/cbc:ID', $node, ''))
+            ->setNombreComercial($xml->getValue('cac:PartyName/cbc:Name', $node, ''))
+            ->setRazonSocial($xml->getValue('cac:PartyLegalEntity/cbc:RegistrationName', $node, ''))
             ->setAddress($this->getAddress($node));
 
         return $cl;
@@ -87,7 +88,7 @@ class RetentionParser implements DocumentParserInterface
         $client = new Client();
         $client->setNumDoc($ident->nodeValue)
             ->setTipoDoc($ident->getAttribute('schemeID'))
-            ->setRznSocial($xml->getValue('cac:PartyLegalEntity/cbc:RegistrationName', $node))
+            ->setRznSocial($xml->getValue('cac:PartyLegalEntity/cbc:RegistrationName', $node, ''))
             ->setAddress($this->getAddress($node));
 
         return $client;
@@ -103,11 +104,11 @@ class RetentionParser implements DocumentParserInterface
         $address = $xml->getNode('cac:PostalAddress', $node);
         if ($address) {
             return (new Address())
-                ->setDireccion($xml->getValue('cbc:StreetName', $address))
-                ->setDepartamento($xml->getValue('cbc:CityName', $address))
-                ->setProvincia($xml->getValue('cbc:CountrySubentity', $address))
-                ->setDistrito($xml->getValue('cbc:District', $address))
-                ->setUbigueo($xml->getValue('cbc:ID', $address));
+                ->setDireccion($xml->getValue('cbc:StreetName', $address, ''))
+                ->setDepartamento($xml->getValue('cbc:CityName', $address, ''))
+                ->setProvincia($xml->getValue('cbc:CountrySubentity', $address, ''))
+                ->setDistrito($xml->getValue('cbc:District', $address, ''))
+                ->setUbigueo($xml->getValue('cbc:ID', $address, ''));
         }
 
         return null;
@@ -125,7 +126,7 @@ class RetentionParser implements DocumentParserInterface
             $det = new RetentionDetail();
             $det->setTipoDoc($temp->getAttribute('schemeID'))
                 ->setNumDoc($temp->nodeValue)
-                ->setFechaEmision(new DateTime($xml->getValue('cbc:IssueDate', $node)))
+                ->setFechaEmision(new DateTime($xml->getValue('cbc:IssueDate', $node, '')))
                 ->setImpTotal((float)$mount->nodeValue)
                 ->setMoneda($mount->getAttribute('currencyID'))
                 ->setPagos(iterator_to_array($this->getPayments($node)));
@@ -141,17 +142,17 @@ class RetentionParser implements DocumentParserInterface
             }
 
             $det
-                ->setImpRetenido((float)$xml->getValue('sac:SUNATRetentionAmount', $temp))
-                ->setFechaRetencion(new DateTime($xml->getValue('sac:SUNATRetentionDate', $temp)))
-                ->setImpPagar((float)$xml->getValue('sac:SUNATNetTotalPaid', $temp));
+                ->setImpRetenido((float)$xml->getValue('sac:SUNATRetentionAmount', $temp, ''))
+                ->setFechaRetencion(new DateTime($xml->getValue('sac:SUNATRetentionDate', $temp, '')))
+                ->setImpPagar((float)$xml->getValue('sac:SUNATNetTotalPaid', $temp, ''));
 
             $cambio = $xml->getNode('cac:ExchangeRate', $temp);
             if ($cambio) {
                 $exc = new Exchange();
-                $exc->setMonedaRef($xml->getValue('cbc:SourceCurrencyCode', $cambio))
-                    ->setMonedaObj($xml->getValue('cbc:TargetCurrencyCode', $cambio))
+                $exc->setMonedaRef($xml->getValue('cbc:SourceCurrencyCode', $cambio, ''))
+                    ->setMonedaObj($xml->getValue('cbc:TargetCurrencyCode', $cambio, ''))
                     ->setFactor((float)$xml->getValue('cbc:CalculationRate', $cambio, '0'))
-                    ->setFecha(new DateTime($xml->getValue('cbc:Date', $cambio)));
+                    ->setFecha(new DateTime($xml->getValue('cbc:Date', $cambio, '')));
                 $det->setTipoCambio($exc);
             }
 
@@ -166,12 +167,12 @@ class RetentionParser implements DocumentParserInterface
         $pays = $xml->getNodes('cac:Payment', $node);
         foreach ($pays as $pay) {
             $temp = $xml->getNode('cbc:PaidAmount', $pay);
-            $numero = $xml->getValue('cbc:ID', $pay);
+            $numero = $xml->getValue('cbc:ID', $pay, '');
             $payment = new Payment();
             $payment->setNumero($numero === null || $numero === '' ? null : (int)$numero)
                 ->setMoneda($temp->getAttribute('currencyID'))
                 ->setImporte((float)$temp->nodeValue)
-                ->setFecha(new DateTime($xml->getValue('cbc:PaidDate', $pay)));
+                ->setFecha(new DateTime($xml->getValue('cbc:PaidDate', $pay, '')));
 
             yield $payment;
         }

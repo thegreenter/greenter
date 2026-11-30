@@ -17,6 +17,7 @@ use Greenter\Model\Voided\Reversion;
 use Greenter\Model\Voided\Voided;
 use Greenter\Model\Voided\VoidedDetail;
 use Greenter\Parser\DocumentParserInterface;
+use Greenter\XmlUtils\XPathReader;
 
 /**
  * Class VoidedParser
@@ -27,7 +28,7 @@ class VoidedParser implements DocumentParserInterface
     use XmlLoaderTrait;
 
     /**
-     * @var XmlReader
+     * @var XPathReader
      */
     private $reader;
 
@@ -46,12 +47,12 @@ class VoidedParser implements DocumentParserInterface
         $xml = $this->reader;
         $root = $this->rootNode = $xml->getXpath()->document->documentElement;
 
-        $id = explode('-', $xml->getValue('cbc:ID', $root));
+        $id = explode('-', $xml->getValue('cbc:ID', $root, ''));
 
         $voided = $id[0] == 'RA' ? new Voided() : new Reversion();
         $voided->setCorrelativo($id[2])
-            ->setFecGeneracion(new DateTime($xml->getValue('cbc:ReferenceDate', $root)))
-            ->setFecComunicacion(new DateTime($xml->getValue('cbc:IssueDate', $root)))
+            ->setFecGeneracion(new DateTime($xml->getValue('cbc:ReferenceDate', $root, '')))
+            ->setFecComunicacion(new DateTime($xml->getValue('cbc:IssueDate', $root, '')))
             ->setCompany($this->getCompany())
             ->setDetails(iterator_to_array($this->getDetails()));
 
@@ -64,9 +65,9 @@ class VoidedParser implements DocumentParserInterface
         $node = $xml->getNode('cac:AccountingSupplierParty', $this->rootNode);
 
         $cl = new Company();
-        $cl->setRuc($xml->getValue('cbc:CustomerAssignedAccountID', $node))
-            ->setNombreComercial($xml->getValue('cac:Party/cac:PartyName/cbc:Name', $node))
-            ->setRazonSocial($xml->getValue('cac:Party/cac:PartyLegalEntity/cbc:RegistrationName', $node));
+        $cl->setRuc($xml->getValue('cbc:CustomerAssignedAccountID', $node, ''))
+            ->setNombreComercial($xml->getValue('cac:Party/cac:PartyName/cbc:Name', $node, ''))
+            ->setRazonSocial($xml->getValue('cac:Party/cac:PartyLegalEntity/cbc:RegistrationName', $node, ''));
 
         return $cl;
     }
@@ -78,10 +79,10 @@ class VoidedParser implements DocumentParserInterface
 
         foreach ($nodes as $node) {
             $det = new VoidedDetail();
-            $det->setTipoDoc($xml->getValue('cbc:DocumentTypeCode', $node))
-                ->setSerie($xml->getValue('sac:DocumentSerialID', $node))
-                ->setCorrelativo($xml->getValue('sac:DocumentNumberID', $node))
-                ->setDesMotivoBaja($xml->getValue('sac:VoidReasonDescription', $node));
+            $det->setTipoDoc($xml->getValue('cbc:DocumentTypeCode', $node, ''))
+                ->setSerie($xml->getValue('sac:DocumentSerialID', $node, ''))
+                ->setCorrelativo($xml->getValue('sac:DocumentNumberID', $node, ''))
+                ->setDesMotivoBaja($xml->getValue('sac:VoidReasonDescription', $node, ''));
 
             yield $det;
         }

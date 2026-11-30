@@ -11,7 +11,6 @@ declare(strict_types=1);
 namespace Greenter\XmlParser;
 
 use DateTime;
-use DOMDocument;
 use DOMElement;
 use DOMNode;
 use DOMNodeList;
@@ -40,6 +39,8 @@ use Greenter\Parser\DocumentParserInterface;
  */
 class InvoiceParser implements DocumentParserInterface
 {
+    use XmlLoaderTrait;
+
     /**
      * @param mixed $value
      * @return DocumentInterface
@@ -81,17 +82,15 @@ class InvoiceParser implements DocumentParserInterface
         return $inv;
     }
 
-    private function getXpath($value)
+    /**
+     * @param mixed $value
+     *
+     * @throws XmlParserException Si el contenido no es un XML válido
+     */
+    private function getXpath($value): DOMXPath
     {
-        $doc = $value;
-        if (!($value instanceof DOMDocument)) {
-            $doc = new DOMDocument();
-            @$doc->loadXML($value);
-        }
-
-        $rootNamespace = $doc->documentElement->namespaceURI;
-        $xpt = new DOMXPath($doc);
-        $xpt->registerNamespace('xt', $rootNamespace);
+        $xpt = $this->load($value)->getXpath();
+        $xpt->registerNamespace('xt', (string)$xpt->document->documentElement->namespaceURI);
 
         return $xpt;
     }

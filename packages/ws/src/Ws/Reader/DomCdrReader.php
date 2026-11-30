@@ -11,25 +11,17 @@ declare(strict_types=1);
 namespace Greenter\Ws\Reader;
 
 use Greenter\Model\Response\CdrResponse;
+use Greenter\XmlUtils\XPathReader;
 
 /**
- * Class DomCdrReader.
+ * Lee el CDR (ApplicationResponse) con DOM.
  */
 class DomCdrReader implements CdrReaderInterface
 {
     /**
-     * @var XmlReader
+     * @var XPathReader
      */
     private $reader;
-
-    /**
-     * DomCdrReader constructor.
-     * @param XmlReader $reader
-     */
-    public function __construct(XmlReader $reader)
-    {
-        $this->reader = $reader;
-    }
 
     /**
      * Get Cdr using DomDocument.
@@ -74,9 +66,7 @@ class DomCdrReader implements CdrReaderInterface
      */
     private function getNotes(): array
     {
-        $xpath = $this->reader->getXpath();
-
-        $nodes = $xpath->query($this->reader->getRoot().'/cbc:Note');
+        $nodes = $this->reader->getNodes('cbc:Note');
         $notes = [];
         if ($nodes->length === 0) {
             return $notes;
@@ -90,11 +80,11 @@ class DomCdrReader implements CdrReaderInterface
         return $notes;
     }
 
+    /**
+     * @throws XmlReaderException
+     */
     private function loadXml(string $xml): void
     {
-        $this->reader->loadXpath($xml);
-        $xpath = $this->reader->getXpath();
-        $xpath->registerNamespace('cac', UblNs::CAC);
-        $xpath->registerNamespace('cbc', UblNs::CBC);
+        $this->reader = new XPathReader(XmlDocumentLoader::load($xml));
     }
 }
