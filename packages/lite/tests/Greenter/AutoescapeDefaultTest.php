@@ -6,8 +6,8 @@ namespace Tests\Greenter;
 
 use DOMDocument;
 use Greenter\Api;
-use Greenter\Data\Generator\InvoiceFullStore;
-use Greenter\Data\GeneratorFactory;
+use Tests\Fixtures\Generator\InvoiceFullStore;
+use Tests\Fixtures\GeneratorFactory;
 use Greenter\Model\Sale\Invoice;
 use Greenter\See;
 use PHPUnit\Framework\TestCase;

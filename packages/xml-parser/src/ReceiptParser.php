@@ -18,6 +18,7 @@ use Greenter\Model\Company\Company;
 use Greenter\Model\DocumentInterface;
 use Greenter\Model\Sale\Receipt;
 use Greenter\Parser\DocumentParserInterface;
+use Greenter\XmlUtils\XPathReader;
 
 /**
  * Class ReceiptParser
@@ -28,7 +29,7 @@ class ReceiptParser implements DocumentParserInterface
     use XmlLoaderTrait;
 
     /**
-     * @var XmlReader
+     * @var XPathReader
      */
     private $reader;
 
@@ -50,11 +51,11 @@ class ReceiptParser implements DocumentParserInterface
         $root = $this->rootNode = $xml->getXpath()->document->documentElement;
 
         $receipt = new Receipt();
-        $docFac = explode('-', $xml->getValue('cbc:ID', $root));
+        $docFac = explode('-', $xml->getValue('cbc:ID', $root, ''));
         $receipt->setSerie($docFac[0])
             ->setCorrelativo($docFac[1])
-            ->setFechaEmision(new DateTime($xml->getValue('cbc:IssueDate', $root)))
-            ->setMontoLetras($xml->getValue('cbc:Note', $root))
+            ->setFechaEmision(new DateTime($xml->getValue('cbc:IssueDate', $root, '')))
+            ->setMontoLetras($xml->getValue('cbc:Note', $root, ''))
             ->setPerson($this->getPerson())
             ->setReceptor($this->getClient());
 
@@ -74,9 +75,9 @@ class ReceiptParser implements DocumentParserInterface
         $node = $xml->getNode('cac:AccountingCustomerParty', $this->rootNode);
 
         $cl = new Client();
-        $cl->setNumDoc($xml->getValue('cbc:CustomerAssignedAccountID', $node))
-            ->setTipoDoc($xml->getValue('cbc:AdditionalAccountID', $node))
-            ->setRznSocial($xml->getValue('cac:Party/cac:PartyName/cbc:Name', $node))
+        $cl->setNumDoc($xml->getValue('cbc:CustomerAssignedAccountID', $node, ''))
+            ->setTipoDoc($xml->getValue('cbc:AdditionalAccountID', $node, ''))
+            ->setRznSocial($xml->getValue('cac:Party/cac:PartyName/cbc:Name', $node, ''))
             ->setAddress($this->getAddress($node));
 
         return $cl;
@@ -88,8 +89,8 @@ class ReceiptParser implements DocumentParserInterface
         $node = $xml->getNode('cac:AccountingSupplierParty', $this->rootNode);
 
         $cl = new Company();
-        $cl->setRuc($xml->getValue('cbc:CustomerAssignedAccountID', $node))
-            ->setRazonSocial($xml->getValue('cac:Party/cac:PartyName/cbc:Name', $node))
+        $cl->setRuc($xml->getValue('cbc:CustomerAssignedAccountID', $node, ''))
+            ->setRazonSocial($xml->getValue('cac:Party/cac:PartyName/cbc:Name', $node, ''))
             ->setAddress($this->getAddress($node));
 
         return $cl;
@@ -102,7 +103,7 @@ class ReceiptParser implements DocumentParserInterface
     {
         $xml = $this->reader;
         $address = new Address();
-        $address->setDireccion($xml->getValue('cac:Party/cac:PostalAddress/cbc:StreetName', $node));
+        $address->setDireccion($xml->getValue('cac:Party/cac:PostalAddress/cbc:StreetName', $node, ''));
 
         return $address;
     }
@@ -114,6 +115,6 @@ class ReceiptParser implements DocumentParserInterface
 
         $receipt
             ->setPorcentaje((float)$xml->getValue('cac:TaxTotal/cac:TaxSubtotal/cbc:Percent', $node, '0'))
-            ->setConcepto($xml->getValue('cac:Item/cbc:Description', $node));
+            ->setConcepto($xml->getValue('cac:Item/cbc:Description', $node, ''));
     }
 }

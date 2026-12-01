@@ -10,7 +10,7 @@ declare(strict_types=1);
 
 namespace Tests\Greenter\Xml\Builder;
 
-use Greenter\Data\Generator\RetentionStore;
+use Tests\Fixtures\Generator\RetentionStore;
 use Greenter\Model\Retention\Retention;
 use PHPUnit\Framework\TestCase;
 

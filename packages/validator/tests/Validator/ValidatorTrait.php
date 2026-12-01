@@ -17,7 +17,7 @@ use Greenter\Core\Validator\ErrorCodeProviderInterface;
 use Greenter\Validator\SymfonyValidator;
 
 /**
- * Trait ValidatorTrait
+ * Validador con las reglas de UBL 2.0 (formato heredado, la versión por defecto es 2.1).
  */
 trait ValidatorTrait
 {
@@ -27,6 +27,7 @@ trait ValidatorTrait
     private function getValidator()
     {
         $validator = new SymfonyValidator($this->getCodeProvider());
+        $validator->setVersion('2.0');
 
         return $validator;
     }

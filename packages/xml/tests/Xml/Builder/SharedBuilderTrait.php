@@ -10,8 +10,8 @@ declare(strict_types=1);
 
 namespace Tests\Greenter\Xml\Builder;
 
-use Greenter\Data\GeneratorFactory;
-use Greenter\Data\SharedStore;
+use Tests\Fixtures\GeneratorFactory;
+use Tests\Fixtures\SharedStore;
 
 trait SharedBuilderTrait
 {

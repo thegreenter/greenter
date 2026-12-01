@@ -6,7 +6,7 @@ namespace Tests\Greenter\Xml\Builder;
 
 use DOMDocument;
 use DOMXPath;
-use Greenter\Data\Generator\SummaryStore;
+use Tests\Fixtures\Generator\SummaryStore;
 use Greenter\Model\Summary\Summary;
 use Greenter\Model\Summary\SummaryDetail;
 use Greenter\Model\Summary\SummaryGratuitas;

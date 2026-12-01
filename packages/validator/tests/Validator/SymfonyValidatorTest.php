@@ -36,9 +36,27 @@ class SymfonyValidatorTest extends TestCase
     public function testInvoiceValidate()
     {
         $validator = new SymfonyValidator();
+        $validator->setVersion('2.0');
         $errors = $validator->validate($this->getInvoice());
 
         $this->assertEquals(0, count($errors));
+    }
+
+    /**
+     * Sin setVersion() se aplican las reglas de UBL 2.1; con null, las de 2.0.
+     */
+    public function testDefaultVersionIs21()
+    {
+        $invoice = $this->getInvoice();
+
+        $default = new SymfonyValidator();
+        $paths = array_map(fn($error) => $error->getPropertyPath(), iterator_to_array($default->validate($invoice)));
+        $this->assertContains('valorVenta', $paths);
+        $this->assertContains('formaPago', $paths);
+
+        $legacy = new SymfonyValidator();
+        $legacy->setVersion(null);
+        $this->assertCount(0, $legacy->validate($invoice));
     }
 
     public function testNotValidReversion()

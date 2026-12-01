@@ -96,6 +96,23 @@ class InvoiceParserTest extends TestCase
         $this->assertNull($without->getIncoterm());
     }
 
+    /**
+     * La versión UBL del modelo es la del XML (cbc:UBLVersionID), no la versión por defecto (2.1).
+     */
+    public function testParseUblVersion()
+    {
+        $parser = new InvoiceParser();
+        $xml = file_get_contents(__DIR__.'/../Resources/invoice/gravada.xml');
+
+        /**@var $ubl20 Invoice */
+        $ubl20 = $parser->parse($xml);
+        $this->assertSame('2.0', $ubl20->getUblVersion());
+
+        /**@var $ubl21 Invoice */
+        $ubl21 = $parser->parse(str_replace('<cbc:UBLVersionID>2.0<', '<cbc:UBLVersionID>2.1<', $xml));
+        $this->assertSame('2.1', $ubl21->getUblVersion());
+    }
+
     public function testParseTransporteCarga()
     {
         $parser = new InvoiceParser();

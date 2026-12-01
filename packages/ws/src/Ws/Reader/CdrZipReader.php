@@ -20,7 +20,7 @@ final class CdrZipReader
     public function __construct(?DecompressInterface $decompressor = null, ?CdrReaderInterface $reader = null)
     {
         $this->decompressor = $decompressor ?? new ZipDecompressDecorator(new ZipFly());
-        $this->reader = $reader ?? new DomCdrReader(new XmlReader());
+        $this->reader = $reader ?? new DomCdrReader();
     }
 
     /**

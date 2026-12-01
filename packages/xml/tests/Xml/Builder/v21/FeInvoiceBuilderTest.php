@@ -10,11 +10,11 @@ declare(strict_types=1);
 
 namespace Tests\Greenter\Xml\Builder\v21;
 
-use Greenter\Data\Generator\InvoiceDiscountStore;
-use Greenter\Data\Generator\InvoiceFullStore;
-use Greenter\Data\Generator\InvoiceIcbperStore;
-use Greenter\Data\Generator\InvoiceIvapStore;
-use Greenter\Data\Generator\InvoicePagoCreditoStore;
+use Tests\Fixtures\Generator\InvoiceDiscountStore;
+use Tests\Fixtures\Generator\InvoiceFullStore;
+use Tests\Fixtures\Generator\InvoiceIcbperStore;
+use Tests\Fixtures\Generator\InvoiceIvapStore;
+use Tests\Fixtures\Generator\InvoicePagoCreditoStore;
 use Greenter\Model\Client\Client;
 use Greenter\Model\Company\Address;
 use Greenter\Model\Sale\Invoice;
@@ -44,6 +44,20 @@ class FeInvoiceBuilderTest extends TestCase
         $this->assertNotEmpty($xml);
         $this->assertSchema($xml);
         $this->assertZeroTaxAmountFormat($xml, 3);
+    }
+
+    /**
+     * Sin setUblVersion() se genera UBL 2.1.
+     */
+    public function testDefaultUblVersion()
+    {
+        /**@var $invoice Invoice*/
+        $invoice = $this->createDocument(InvoiceFullStore::class);
+
+        $xml = $this->build($invoice);
+
+        $this->assertStringContainsString('<cbc:UBLVersionID>2.1</cbc:UBLVersionID>', $xml);
+        $this->assertSchema($xml);
     }
 
     /**

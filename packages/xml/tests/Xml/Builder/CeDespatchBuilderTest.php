@@ -10,8 +10,8 @@ declare(strict_types=1);
 
 namespace Tests\Greenter\Xml\Builder;
 
-use Greenter\Data\Generator\Despatch2022Store;
-use Greenter\Data\Generator\DespatchStore;
+use Tests\Fixtures\Generator\Despatch2022Store;
+use Tests\Fixtures\Generator\DespatchStore;
 use Greenter\Model\Despatch\Autorizacion;
 use Greenter\Model\Despatch\Contenedor;
 use Greenter\Model\Despatch\Despatch;

@@ -5,23 +5,33 @@ declare(strict_types=1);
 namespace Greenter\XmlParser;
 
 use DOMDocument;
+use Greenter\XmlUtils\InvalidXmlException;
+use Greenter\XmlUtils\XmlLoader;
+use Greenter\XmlUtils\XPathReader;
 
 trait XmlLoaderTrait
 {
     /**
-     * @param mixed $value
-     * @return XmlReader
+     * @param DOMDocument|string|null $value
+     *
+     * @throws XmlParserException Si el contenido no es un XML válido
      */
-    private function load($value): XmlReader
+    private function load($value): XPathReader
     {
-        $reader = new XmlReader();
+        return new XPathReader($this->loadDocument($value));
+    }
 
-        if ($value instanceof DOMDocument) {
-            $reader->loadDom($value);
-            return $reader;
+    /**
+     * @param DOMDocument|string|null $value
+     *
+     * @throws XmlParserException Si el contenido no es un XML válido
+     */
+    private function loadDocument($value): DOMDocument
+    {
+        try {
+            return (new XmlLoader())->load($value);
+        } catch (InvalidXmlException $e) {
+            throw new XmlParserException($e->getMessage(), 0, $e);
         }
-
-        $reader->loadXml($value);
-        return $reader;
     }
 }

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Greenter\Processor;
 
 use Greenter\Builder\BuilderInterface;
-use Greenter\Data\Generator\InvoiceFullStore;
-use Greenter\Data\Generator\SummaryStore;
-use Greenter\Data\GeneratorFactory;
+use Tests\Fixtures\Generator\InvoiceFullStore;
+use Tests\Fixtures\Generator\SummaryStore;
+use Tests\Fixtures\GeneratorFactory;
 use Greenter\Exception\GreenterException;
 use Greenter\Factory\WsSenderResolver;
 use Greenter\Factory\XmlBuilderResolver;

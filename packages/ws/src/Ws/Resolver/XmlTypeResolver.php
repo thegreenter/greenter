@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Greenter\Ws\Resolver;
 
-use DOMDocument;
 use Greenter\Model\Despatch\Despatch;
 use Greenter\Model\Perception\Perception;
 use Greenter\Model\Retention\Retention;
@@ -13,61 +12,49 @@ use Greenter\Model\Sale\Note;
 use Greenter\Model\Summary\Summary;
 use Greenter\Model\Voided\Reversion;
 use Greenter\Model\Voided\Voided;
-use Greenter\Ws\Reader\XmlReader;
+use Greenter\Ws\Reader\XmlDocumentLoader;
+use Greenter\Ws\Reader\XmlReaderException;
+use Greenter\XmlUtils\DocumentTypeDetector;
 
+/**
+ * Clase del modelo que corresponde a un XML.
+ */
 class XmlTypeResolver implements TypeResolverInterface
 {
     /**
-     * @var XmlReader
+     * Tipo de comprobante => clase del modelo.
      */
-    private $reader;
+    private const MODELS = [
+        DocumentTypeDetector::FACTURA => Invoice::class,
+        DocumentTypeDetector::BOLETA => Invoice::class,
+        DocumentTypeDetector::NOTA_CREDITO => Note::class,
+        DocumentTypeDetector::NOTA_DEBITO => Note::class,
+        DocumentTypeDetector::GUIA_REMISION => Despatch::class,
+        DocumentTypeDetector::PERCEPCION => Perception::class,
+        DocumentTypeDetector::RETENCION => Retention::class,
+        DocumentTypeDetector::RESUMEN_DIARIO => Summary::class,
+        DocumentTypeDetector::COMUNICACION_BAJA => Voided::class,
+        DocumentTypeDetector::RESUMEN_REVERSION => Reversion::class,
+    ];
 
-    /**
-     * XmlTypeResolver constructor.
-     *
-     * @param XmlReader $reader
-     */
-    public function __construct(XmlReader $reader)
+    private DocumentTypeDetector $detector;
+
+    public function __construct(?DocumentTypeDetector $detector = null)
     {
-        $this->reader = $reader;
+        $this->detector = $detector ?? new DocumentTypeDetector();
     }
 
     /**
-     * @param DOMDocument|string $value
+     * @param \DOMDocument|string $value
      *
-     * @return string|null
+     * @return string|null Clase del modelo, cadena vacía si el XML no es un comprobante soportado
+     *
+     * @throws XmlReaderException Si el contenido no es un XML válido
      */
     public function getType($value): ?string
     {
-        $doc = $this->reader->parseToDocument($value);
-        $name = $doc->documentElement->localName;
+        $type = $this->detector->detect((new XmlDocumentLoader())->load($value));
 
-        switch ($name) {
-            case 'Invoice':
-                return Invoice::class;
-            case 'CreditNote':
-            case 'DebitNote':
-                return Note::class;
-            case 'DespatchAdvice':
-                return Despatch::class;
-            case 'Perception':
-                return Perception::class;
-            case 'Retention':
-                return Retention::class;
-            case 'SummaryDocuments':
-                return Summary::class;
-            case 'VoidedDocuments':
-                return $this->getFromVoidedDoc($doc);
-            default:
-                return '';
-        }
-    }
-
-    private function getFromVoidedDoc(DOMDocument $doc)
-    {
-        $this->reader->loadXpathFromDoc($doc);
-        $id = $this->reader->getValue('cbc:ID');
-
-        return 'RA' === substr($id, 0, 2) ? Voided::class : Reversion::class;
+        return self::MODELS[$type] ?? '';
     }
 }

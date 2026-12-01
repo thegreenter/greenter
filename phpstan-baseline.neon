@@ -1,16 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: "#^Method Greenter\\\\CpeValidator\\\\Resolver\\\\XmlTypeResolver\\:\\:fromInvoice\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/cpe-validator/src/Resolver/XmlTypeResolver.php
-
-		-
-			message: "#^Method Greenter\\\\CpeValidator\\\\Resolver\\\\XmlTypeResolver\\:\\:fromVoided\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/cpe-validator/src/Resolver/XmlTypeResolver.php
-
-		-
 			message: "#^Property Greenter\\\\CpeValidator\\\\Resolver\\\\XslPathResolver\\:\\:\\$pathMapping has no type specified\\.$#"
 			count: 1
 			path: packages/cpe-validator/src/Resolver/XslPathResolver.php
@@ -219,11 +209,6 @@ parameters:
 			message: "#^Method Greenter\\\\Report\\\\Render\\\\QrRender\\:\\:getQrImage\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: packages/report/src/Report/Render/QrRender.php
-
-		-
-			message: "#^Method Greenter\\\\Report\\\\XmlUtils\\:\\:getHash\\(\\) has parameter \\$exts with generic class DOMNodeList but does not specify its types\\: TNode$#"
-			count: 1
-			path: packages/report/src/Report/XmlUtils.php
 
 		-
 			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\AddressLoader\\:\\:load\\(\\) has no return type specified\\.$#"
@@ -481,11 +466,6 @@ parameters:
 			path: packages/validator/src/Validator/Metadata/CustomMetadataFactory.php
 
 		-
-			message: "#^Property Greenter\\\\Validator\\\\Metadata\\\\CustomMetadataFactory\\:\\:\\$version has no type specified\\.$#"
-			count: 1
-			path: packages/validator/src/Validator/Metadata/CustomMetadataFactory.php
-
-		-
 			message: "#^Method Greenter\\\\Validator\\\\Metadata\\\\LoaderListenerInterface\\:\\:onLoaded\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: packages/validator/src/Validator/Metadata/LoaderListenerInterface.php
@@ -569,21 +549,6 @@ parameters:
 			message: "#^Method Greenter\\\\Ws\\\\Reader\\\\XmlFilenameExtractor\\:\\:getTypeFromDoc\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: packages/ws/src/Ws/Reader/XmlFilenameExtractor.php
-
-		-
-			message: "#^Method Greenter\\\\Ws\\\\Reader\\\\XmlReader\\:\\:loadXpath\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/ws/src/Ws/Reader/XmlReader.php
-
-		-
-			message: "#^Method Greenter\\\\Ws\\\\Reader\\\\XmlReader\\:\\:loadXpathFromDoc\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/ws/src/Ws/Reader/XmlReader.php
-
-		-
-			message: "#^Method Greenter\\\\Ws\\\\Resolver\\\\XmlTypeResolver\\:\\:getFromVoidedDoc\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/ws/src/Ws/Resolver/XmlTypeResolver.php
 
 		-
 			message: "#^Method Greenter\\\\Ws\\\\Services\\\\BaseSunat\\:\\:setCodeProvider\\(\\) has no return type specified\\.$#"
@@ -757,16 +722,6 @@ parameters:
 
 		-
 			message: "#^Method Greenter\\\\XmlParser\\\\InvoiceParser\\:\\:getPrepayments\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/xml-parser/src/InvoiceParser.php
-
-		-
-			message: "#^Method Greenter\\\\XmlParser\\\\InvoiceParser\\:\\:getXpath\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/xml-parser/src/InvoiceParser.php
-
-		-
-			message: "#^Method Greenter\\\\XmlParser\\\\InvoiceParser\\:\\:getXpath\\(\\) has parameter \\$value with no type specified\\.$#"
 			count: 1
 			path: packages/xml-parser/src/InvoiceParser.php
 
@@ -976,19 +931,9 @@ parameters:
 			path: packages/xml-parser/src/VoidedParser.php
 
 		-
-			message: "#^Method Greenter\\\\XmlParser\\\\XmlReader\\:\\:getNodes\\(\\) return type with generic class DOMNodeList does not specify its types\\: TNode$#"
+			message: "#^Method Greenter\\\\XmlUtils\\\\XPathReader\\:\\:getNodes\\(\\) return type with generic class DOMNodeList does not specify its types\\: TNode$#"
 			count: 1
-			path: packages/xml-parser/src/XmlReader.php
-
-		-
-			message: "#^Method Greenter\\\\XmlParser\\\\XmlReader\\:\\:loadDom\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/xml-parser/src/XmlReader.php
-
-		-
-			message: "#^Method Greenter\\\\XmlParser\\\\XmlReader\\:\\:loadXml\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/xml-parser/src/XmlReader.php
+			path: packages/xml-utils/src/XPathReader.php
 
 		-
 			message: "#^Method Greenter\\\\Xml\\\\Builder\\\\InvoiceBuilder\\:\\:__construct\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"

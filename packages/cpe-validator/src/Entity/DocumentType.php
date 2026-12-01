@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Greenter\CpeValidator\Entity;
 
+use Greenter\XmlUtils\DocumentTypeDetector;
+
 /**
  * Document Type (Cat. 01)
  *
@@ -11,14 +13,14 @@ namespace Greenter\CpeValidator\Entity;
  */
 class DocumentType
 {
-    public const FACTURA = '01';
-    public const BOLETA = '03';
-    public const NOTA_CREDITO = '07';
-    public const NOTA_DEBITO = '08';
-    public const RESUMEN_DIARIO = 'RC';
-    public const COMUNICACION_BAJA = 'RA';
-    public const GUIA_REMISION = '09';
-    public const RETENCION = '20';
-    public const PERCEPCION = '40';
-    public const RESUMEN_REVERSION = 'RR';
+    public const FACTURA = DocumentTypeDetector::FACTURA;
+    public const BOLETA = DocumentTypeDetector::BOLETA;
+    public const NOTA_CREDITO = DocumentTypeDetector::NOTA_CREDITO;
+    public const NOTA_DEBITO = DocumentTypeDetector::NOTA_DEBITO;
+    public const RESUMEN_DIARIO = DocumentTypeDetector::RESUMEN_DIARIO;
+    public const COMUNICACION_BAJA = DocumentTypeDetector::COMUNICACION_BAJA;
+    public const GUIA_REMISION = DocumentTypeDetector::GUIA_REMISION;
+    public const RETENCION = DocumentTypeDetector::RETENCION;
+    public const PERCEPCION = DocumentTypeDetector::PERCEPCION;
+    public const RESUMEN_REVERSION = DocumentTypeDetector::RESUMEN_REVERSION;
 }

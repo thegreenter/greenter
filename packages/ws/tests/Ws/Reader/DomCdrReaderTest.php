@@ -13,7 +13,6 @@ namespace Tests\Greenter\Ws\Reader;
 use DOMDocument;
 use Exception;
 use Greenter\Ws\Reader\DomCdrReader;
-use Greenter\Ws\Reader\XmlReader;
 use Greenter\Ws\Reader\XmlReaderException;
 use PHPUnit\Framework\TestCase;
 
@@ -29,7 +28,7 @@ class DomCdrReaderTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->reader = new DomCdrReader(new XmlReader());
+        $this->reader = new DomCdrReader();
     }
 
     /**
@@ -127,6 +126,13 @@ XML;
         $cdr = $this->reader->getCdrResponse($xml);
 
         $this->assertEmpty($cdr->getId());
+    }
+
+    public function testInvalidXml(): void
+    {
+        $this->expectException(XmlReaderException::class);
+
+        $this->reader->getCdrResponse('<ar:ApplicationResponse>');
     }
 
     public function testEmptyXml(): void

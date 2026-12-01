@@ -18,7 +18,7 @@ herramientas como `symfony/phpunit-bridge` o un `set_error_handler`).
 
 Cada paquete tiene su propio namespace. Actualizar los `use` según esta tabla (no hay alias de los nombres anteriores);
 los modelos (`Greenter\Model\*`), `Greenter\See`, `Greenter\Api` y los paquetes `greenter/validator`,
-`greenter/report` y `greenter/xml` no cambian.
+`greenter/report` (salvo `XmlUtils`) y `greenter/xml` no cambian.
 
 | Paquete | Antes | Ahora |
 |---|---|---|
@@ -31,6 +31,9 @@ los modelos (`Greenter\Model\*`), `Greenter\See`, `Greenter\Api` y los paquetes 
 | `greenter/xml-parser` | `Greenter\Xml\Parser\*Parser`, `Greenter\Xml\XmlReader` | `Greenter\XmlParser\*Parser`, `Greenter\XmlParser\XmlReader` |
 | `greenter/ws` | `Greenter\Zip\*` | `Greenter\Ws\Zip\*` |
 | `greenter/ws` | `Greenter\Api\ApiFactory`, `GreSender`, `InMemoryStore` | `Greenter\Ws\Api\ApiFactory`, `GreSender`, `InMemoryStore` |
+| `greenter/xml-utils` | `Greenter\Ws\Reader\XmlReader`, `Greenter\XmlParser\XmlReader` | `Greenter\XmlUtils\XPathReader` (ver [`greenter/xml-utils`](#greenterxml-utils)) |
+| `greenter/xml-utils` | `Greenter\Ws\Reader\UblNs` | `Greenter\XmlUtils\UblNs` |
+| `greenter/xml-utils` | `Greenter\Report\XmlUtils` | `Greenter\XmlUtils\SignatureDigestReader` |
 
 _Antes_
 ```php
@@ -71,6 +74,101 @@ grep -rl 'Greenter\\Validator\\Xml\\XsltFunctions' /ruta/xsl | xargs sed -i 's/G
 `XSLTProcessor::transformToXml(): Unable to call handler Greenter\Validator\Xml\XsltFunctions::matches()`,
 las reglas que usan esa función no se evalúan y la validación puede terminar **sin errores**. Revisar los logs
 por ese aviso después de actualizar.
+
+## UBL 2.1 por defecto
+
+Factura, boleta y notas (`BaseSale`) usan UBL `2.1` si no se indica la versión (antes `2.0`, que SUNAT ya no
+acepta), y `SymfonyValidator` aplica las reglas de 2.1 si no se llama a `setVersion()` (antes las de 2.0).
+Quien ya llamaba a `setUblVersion('2.1')` y `setVersion('2.1')` no tiene que cambiar nada.
+
+Para seguir generando y validando UBL 2.0, indicar la versión:
+
+```php
+$invoice->setUblVersion('2.0');
+
+$validator = new SymfonyValidator();
+$validator->setVersion('2.0'); // o null
+```
+
+`InvoiceParser` y `NoteParser` (`greenter/xml-parser`) asignan al modelo la versión del XML (`cbc:UBLVersionID`):
+un XML 2.0 leído y vuelto a generar sigue siendo 2.0.
+
+## `greenter/xml-utils`
+
+Nuevo paquete (solo requiere `ext-dom`) con las utilidades XML que antes estaban repetidas en `ws`, `xml-parser`,
+`cpe-validator` y `report`. Lo requieren `greenter/ws`, `greenter/lite`, `greenter/xml-parser` y
+`greenter/cpe-validator`.
+
+| Clase | Reemplaza a |
+|---|---|
+| `XmlLoader` | `DOMDocument::loadXML()` con los errores silenciados (`@`) |
+| `XPathReader` | `Greenter\Ws\Reader\XmlReader` y `Greenter\XmlParser\XmlReader` (eliminadas) |
+| `DocumentTypeDetector` | La detección del tipo de comprobante de `Ws\Resolver\XmlTypeResolver` y `CpeValidator\Resolver\XmlTypeResolver` |
+| `SignatureDigestReader` | `Greenter\Report\XmlUtils` (eliminada) |
+| `UblNs` | `Greenter\Ws\Reader\UblNs` (eliminada) |
+
+### Constructores
+
+`Greenter\Ws\Reader\XmlReader` ya no existe, así que estos constructores ya no lo reciben:
+
+_Antes_
+```php
+$resolver = new XmlTypeResolver(new XmlReader());
+$extractor = new XmlFilenameExtractor(new XmlReader());
+$cdrReader = new DomCdrReader(new XmlReader());
+```
+
+_Ahora_
+```php
+$resolver = new XmlTypeResolver();       // opcional: un DocumentTypeDetector
+$extractor = new XmlFilenameExtractor();
+$cdrReader = new DomCdrReader();
+```
+
+`XPathReader` recibe el documento en el constructor (`new XPathReader((new XmlLoader())->load($xml))`). Sin nodo
+de contexto, las consultas relativas se evalúan desde el elemento raíz (`getValue('cbc:ID')`), y `getValue()`
+devuelve `null` si no hay resultados (el tercer parámetro es el valor por defecto).
+
+### XML inválido
+
+El contenido que no es un XML válido (vacío o mal formado) ya no se ignora: se lanza una excepción que extiende
+`Greenter\XmlUtils\InvalidXmlException` (un `InvalidArgumentException`).
+
+| Paquete | Antes | Ahora |
+|---|---|---|
+| `greenter/xml-parser` | Aviso de PHP silenciado y un modelo vacío o un error posterior | `Greenter\XmlParser\XmlParserException` (`GreenterException`) |
+| `greenter/ws` | `XmlReaderException` solo en `DomCdrReader` con XML vacío | `XmlReaderException` en `XmlTypeResolver`, `XmlFilenameExtractor` y `DomCdrReader` |
+| `greenter/cpe-validator` | Aviso de PHP en `CpeValidator::validateFromXml()` y `XmlTypeResolver::getTypeFromXml()` | `InvalidXmlException` |
+
+`XmlReaderException` ahora extiende `InvalidXmlException`, que extiende `InvalidArgumentException`: sigue siendo un
+`LogicException` y un `GreenterException`.
+
+`Greenter\Report\XmlUtils` se elimina: usar `SignatureDigestReader`, que lanza `InvalidXmlException` si el XML no
+es válido (antes devolvía una cadena vacía) y la cadena vacía solo si el XML no está firmado:
+
+_Antes_
+```php
+use Greenter\Report\XmlUtils;
+
+$hash = (new XmlUtils())->getHashSign($xml);
+$hash = (new XmlUtils())->getHashSignFromFile($filename);
+$hash = (new XmlUtils())->getHashSignFromDoc($doc);
+```
+
+_Ahora_
+```php
+use Greenter\XmlUtils\SignatureDigestReader;
+
+$hash = (new SignatureDigestReader())->fromString($xml);
+$hash = (new SignatureDigestReader())->fromFile($filename);
+$hash = (new SignatureDigestReader())->fromDocument($doc);
+```
+
+## `greenter/data`
+
+El paquete `greenter/data` (documentos de ejemplo usados por los tests) se elimina: los generadores pasan a
+`tests/Fixtures` del monorepo (namespace `Tests\Fixtures\`) y no se distribuyen. Si se usaban en tests propios,
+fijar `"greenter/data": "^5.5"` (requiere `greenter/core` 5.x) o copiar los generadores al proyecto.
 
 ## Propiedades tipadas en los modelos
 

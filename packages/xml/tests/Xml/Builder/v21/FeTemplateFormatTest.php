@@ -6,8 +6,8 @@ namespace Tests\Greenter\Xml\Builder\v21;
 
 use DateTime;
 use DateTimeZone;
-use Greenter\Data\Generator\InvoiceFullStore;
-use Greenter\Data\Generator\NoteStore;
+use Tests\Fixtures\Generator\InvoiceFullStore;
+use Tests\Fixtures\Generator\NoteStore;
 use Greenter\Model\Company\Address;
 use Greenter\Model\Sale\Charge;
 use Greenter\Model\Sale\Cuota;
