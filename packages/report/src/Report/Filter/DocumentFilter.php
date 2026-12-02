@@ -31,7 +31,7 @@ class DocumentFilter
      * - 02: símbolo de la moneda.
      * - 021: nombre de la moneda.
      *
-     * @var array<string, array<string, string>>
+     * @var array<string, array<array-key, string>>
      */
     private const LABELS = [
         '01' => [
