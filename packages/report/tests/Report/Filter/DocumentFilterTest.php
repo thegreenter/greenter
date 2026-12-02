@@ -110,16 +110,36 @@ class DocumentFilterTest extends TestCase
         ];
     }
 
+    /**
+     * Códigos e ids de catálogo inválidos por formato, para no depender de los datos de greenter/sunat-catalog:
+     * los códigos de los catálogos 01 y 06 tienen 2 y 1 caracteres, los ids de catálogo son de 2 dígitos ("06"),
+     * subcatálogos ("25.1") o letra-guion-número ("D-37"), y 021 es la etiqueta local del nombre de moneda.
+     */
     public function providerBadCodes()
     {
         return [
-            ['011', '01'],
-            ['01', '50'],
-            ['021', 'GB'],
-            ['022', 'USD'],
-            ['02', 'GBP'],
-            ['06', 'X'],
-            ['99', '01'],
+            'id de 3 dígitos' => ['011', '01'],
+            'id con letras' => ['ZZ', '01'],
+            'código de 3 letras en 01' => ['01', 'ZZZ'],
+            'código de 2 caracteres en 06' => ['06', 'ZZ'],
+            'moneda sin nombre local' => ['021', 'GB'],
+            'moneda sin símbolo local' => ['02', 'GBP'],
+            'id 022' => ['022', 'USD'],
+            'vacío' => ['', ''],
         ];
+    }
+
+    /**
+     * Las instancias sin catálogos propios comparten los de Source::Cpe y Source::Gre.
+     */
+    public function testDefaultCatalogsAreShared()
+    {
+        $catalogs = new \ReflectionProperty(DocumentFilter::class, 'catalogs');
+        $catalogs->setAccessible(true);
+
+        $first = $catalogs->getValue(new DocumentFilter());
+        $this->assertSame($first, $catalogs->getValue(new DocumentFilter()));
+        $this->assertCount(2, $first);
+        $this->assertNotSame($first, $catalogs->getValue(new DocumentFilter(new Catalogs(Source::Cpe))));
     }
 }

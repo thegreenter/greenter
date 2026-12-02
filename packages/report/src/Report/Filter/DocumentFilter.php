@@ -64,6 +64,14 @@ class DocumentFilter
     ];
 
     /**
+     * Catálogos por defecto, compartidos entre instancias: cada HtmlReport crea su propio filtro y así los datos de
+     * cada catálogo se cargan una sola vez por proceso.
+     *
+     * @var list<Catalogs>|null
+     */
+    private static ?array $defaultCatalogs = null;
+
+    /**
      * @var list<Catalogs>
      */
     private array $catalogs;
@@ -73,7 +81,7 @@ class DocumentFilter
      */
     public function __construct(Catalogs ...$catalogs)
     {
-        $this->catalogs = $catalogs !== [] ? array_values($catalogs) : [new Catalogs(Source::Cpe), new Catalogs(Source::Gre)];
+        $this->catalogs = $catalogs !== [] ? array_values($catalogs) : self::getDefaultCatalogs();
     }
 
     /**
@@ -98,5 +106,13 @@ class DocumentFilter
         }
 
         return '';
+    }
+
+    /**
+     * @return list<Catalogs>
+     */
+    private static function getDefaultCatalogs(): array
+    {
+        return self::$defaultCatalogs ??= [new Catalogs(Source::Cpe), new Catalogs(Source::Gre)];
     }
 }
