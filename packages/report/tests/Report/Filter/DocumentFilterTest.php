@@ -11,6 +11,8 @@ declare(strict_types=1);
 namespace Tests\Greenter\Report\Filter;
 
 use Greenter\Report\Filter\DocumentFilter;
+use Greenter\SunatCatalog\Catalogs;
+use Greenter\SunatCatalog\Source;
 use PHPUnit\Framework\TestCase;
 
 class DocumentFilterTest extends TestCase
@@ -74,10 +76,23 @@ class DocumentFilterTest extends TestCase
             'modalidad de transporte' => ['18', '02', 'PRIVADO'],
             'estado del ítem' => ['19', '3', 'ANULADO'],
             'motivo de traslado' => ['20', '04', 'Traslado entre establecimientos de la misma empresa'],
-            'motivo de traslado GRE' => ['20', '19', 'Traslado a zona primaria'],
+            'motivo de traslado GRE' => ['20', '19', 'Traslado de mercancía extranjera'],
+            'unidad de medida GRE' => ['65', 'UNI', 'UNIDADES (UNI)'],
+            'documento relacionado GRE' => ['61', '91', 'Manifiesto de carga (MC)'],
             'detracción' => ['54', '019', 'Arrendamiento de bienes muebles'],
             'medio de pago' => ['59', '001', 'Depósito en cuenta'],
         ];
+    }
+
+    /**
+     * Con catálogos propios solo se busca en ellos (sin la fuente GRE, el motivo 19 no existe).
+     */
+    public function testCustomCatalogs()
+    {
+        $filter = new DocumentFilter(new Catalogs(Source::Cpe));
+
+        $this->assertSame('', $filter->getValueCatalog('19', '20'));
+        $this->assertSame('Venta', $filter->getValueCatalog('01', '20'));
     }
 
     public function testValueAsInt()

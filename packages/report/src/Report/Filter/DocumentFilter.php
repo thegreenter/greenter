@@ -11,9 +11,11 @@ declare(strict_types=1);
 namespace Greenter\Report\Filter;
 
 use Greenter\SunatCatalog\Catalogs;
+use Greenter\SunatCatalog\Source;
 
 /**
- * Filtro Twig `catalog`: descripción de un código de los catálogos de SUNAT (greenter/sunat-catalog).
+ * Filtro Twig `catalog`: descripción de un código de los catálogos de SUNAT (greenter/sunat-catalog), primero en los
+ * de los comprobantes electrónicos y luego en los de la guía de remisión.
  */
 class DocumentFilter
 {
@@ -28,7 +30,6 @@ class DocumentFilter
      *
      * - 02: símbolo de la moneda.
      * - 021: nombre de la moneda.
-     * - 20 "19": motivo de traslado de la GRE que no está en el Excel de reglas de los comprobantes.
      *
      * @var array<string, array<string, string>>
      */
@@ -62,16 +63,19 @@ class DocumentFilter
             '01' => 'PÚBLICO',
             '02' => 'PRIVADO',
         ],
-        '20' => [
-            '19' => 'Traslado a zona primaria',
-        ],
     ];
 
-    private Catalogs $catalogs;
+    /**
+     * @var list<Catalogs>
+     */
+    private array $catalogs;
 
-    public function __construct(?Catalogs $catalogs = null)
+    /**
+     * @param Catalogs ...$catalogs Catálogos en orden de búsqueda (por defecto, los de Source::Cpe y Source::Gre)
+     */
+    public function __construct(Catalogs ...$catalogs)
     {
-        $this->catalogs = $catalogs ?? new Catalogs();
+        $this->catalogs = $catalogs !== [] ? array_values($catalogs) : [new Catalogs(Source::Cpe), new Catalogs(Source::Gre)];
     }
 
     /**
@@ -88,11 +92,13 @@ class DocumentFilter
             return self::LABELS[$code][$value];
         }
 
-        $description = $this->catalogs->getDescription($code, $value);
-        if ($description === null) {
-            return '';
+        foreach ($this->catalogs as $catalogs) {
+            $description = $catalogs->getDescription($code, $value);
+            if ($description !== null) {
+                return in_array($code, self::UPPERCASE, true) ? mb_strtoupper($description, 'UTF-8') : $description;
+            }
         }
 
-        return in_array($code, self::UPPERCASE, true) ? mb_strtoupper($description, 'UTF-8') : $description;
+        return '';
     }
 }

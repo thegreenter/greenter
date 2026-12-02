@@ -211,7 +211,9 @@ $see->setCodeProvider(new SunatErrorCodeProvider());
 ## Catálogos de `greenter/report`
 
 `greenter/report` requiere [`greenter/sunat-catalog`](https://github.com/thegreenter/sunat-catalog): el filtro Twig
-`catalog` (`DocumentFilter`) toma las descripciones de los catálogos de SUNAT en lugar de una copia parcial.
+`catalog` (`DocumentFilter`) toma las descripciones de los catálogos de SUNAT en lugar de una copia parcial. Busca
+primero en los de los comprobantes electrónicos (Reglas de validación 26.08.2026) y luego en los de la guía de
+remisión (Validaciones GRE 06.11.2026).
 
 - Se mantienen las etiquetas de la representación impresa: "FACTURA", "BOLETA DE VENTA", "DNI", "RUC", "PÚBLICO",
   "PRIVADO", los símbolos y nombres de moneda (`02` y `021`), etc.
@@ -220,7 +222,10 @@ $see->setCodeProvider(new SunatErrorCodeProvider());
   descripción va en mayúsculas.
 - Los catálogos 54 (detracciones) y 59 (medios de pago) usan el texto oficial de SUNAT. Cambian 4 descripciones del
   54 (`010`, `011`, `019` "Arrendamiento de bienes muebles" y `032`) y el guion del `101` del 59.
-- `DocumentFilter` recibe un `Greenter\SunatCatalog\Catalogs` opcional en el constructor.
+- **Corrección**: el motivo de traslado `19` (catálogo 20) sale como "Traslado de mercancía extranjera", su
+  descripción en SUNAT desde el 14-11-2024 (antes "Traslado a zona primaria").
+- `DocumentFilter` recibe en el constructor los `Greenter\SunatCatalog\Catalogs` en los que busca, en orden; por
+  defecto, `new Catalogs(Source::Cpe)` y `new Catalogs(Source::Gre)`.
 
 ## `greenter/htmltopdf`
 

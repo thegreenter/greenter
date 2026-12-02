@@ -28,7 +28,8 @@ Los cambios notables de cada lanzamiento serán documentados en este archivo.
 - **BC** XML inválido: `xml-parser` lanza `XmlParserException`, `ws` lanza `XmlReaderException` y `cpe-validator` lanza `InvalidXmlException` (antes se ignoraba el error). `XmlReaderException` extiende `Greenter\XmlUtils\InvalidXmlException`.
 - **BC** Se elimina `Greenter\Report\XmlUtils`: usar `Greenter\XmlUtils\SignatureDigestReader` (lanza `InvalidXmlException` si el XML no es válido).
 - **BC** Se elimina el paquete `greenter/xcodes` (`XmlErrorCodeProvider`, catálogo de errores de 2023). Los códigos de retorno vigentes están en `greenter/sunat-catalog`; `ErrorCodeProviderInterface` sigue disponible (ver UPGRADE-6.0.md).
-- `greenter/report` requiere `greenter/sunat-catalog` (Reglas de validación 26.08.2026): el filtro `catalog` muestra la descripción de SUNAT para los códigos que antes salían vacíos (ejm: tipo de documento de identidad `4` y `7`), con las mismas etiquetas de antes para los códigos que ya tenía.
+- `greenter/report` requiere `greenter/sunat-catalog` (Reglas de validación CPE 26.08.2026 y Validaciones GRE 06.11.2026): el filtro `catalog` muestra la descripción de SUNAT para los códigos que antes salían vacíos (ejm: tipo de documento de identidad `4` y `7`), con las mismas etiquetas de antes para los códigos que ya tenía.
+- `greenter/report`: el motivo de traslado `19` se muestra como "Traslado de mercancía extranjera" (antes "Traslado a zona primaria", que no corresponde al catálogo 20 de SUNAT).
 - **BC** Se elimina el paquete `greenter/htmltopdf` (`PdfReport`) y la dependencia `mikehaertl/phpwkhtmltopdf`: `wkhtmltopdf` está archivado y sin mantenimiento. Convertir a PDF el HTML de `HtmlReport` con la librería que prefiera la aplicación (ver UPGRADE-6.0.md).
 - **BC** Se elimina el paquete `greenter/data`: los documentos de ejemplo pasan a `tests/Fixtures` (`Tests\Fixtures\`), solo para los tests del monorepo.
 - CI: PHP 8.1, 8.3 y 8.4.
