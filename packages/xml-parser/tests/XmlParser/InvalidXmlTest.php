@@ -6,6 +6,7 @@ namespace Tests\Greenter\XmlParser;
 
 use Greenter\Exception\GreenterException;
 use Greenter\Parser\DocumentParserInterface;
+use Greenter\XmlParser\Despatch2022Parser;
 use Greenter\XmlParser\DespatchParser;
 use Greenter\XmlParser\InvoiceParser;
 use Greenter\XmlParser\NoteParser;
@@ -45,6 +46,7 @@ class InvalidXmlTest extends TestCase
             'invoice' => [new InvoiceParser()],
             'note' => [new NoteParser()],
             'despatch' => [new DespatchParser()],
+            'despatch 2022' => [new Despatch2022Parser()],
             'perception' => [new PerceptionParser()],
             'retention' => [new RetentionParser()],
             'receipt' => [new ReceiptParser()],
