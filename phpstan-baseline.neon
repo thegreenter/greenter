@@ -21,16 +21,6 @@ parameters:
 			path: packages/cpe-validator/src/Xml/XsltFunctions.php
 
 		-
-			message: "#^Method Greenter\\\\HtmlToPdf\\\\PdfReport\\:\\:render\\(\\) has parameter \\$parameters with no value type specified in iterable type array\\.$#"
-			count: 1
-			path: packages/htmltopdf/src/PdfReport.php
-
-		-
-			message: "#^Method Greenter\\\\HtmlToPdf\\\\PdfReport\\:\\:setOptions\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
-			count: 1
-			path: packages/htmltopdf/src/PdfReport.php
-
-		-
 			message: "#^Method Greenter\\\\Api\\:\\:__construct\\(\\) has parameter \\$endpoints with no value type specified in iterable type array\\.$#"
 			count: 1
 			path: packages/lite/src/Greenter/Api.php

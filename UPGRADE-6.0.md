@@ -27,8 +27,7 @@ los modelos (`Greenter\Model\*`), `Greenter\See`, `Greenter\Api` y los paquetes 
 | `greenter/core` | `Greenter\Report\ReportInterface` | `Greenter\Core\Report\ReportInterface` |
 | `greenter/cpe-validator` | `Greenter\Validator\Xml\*`, `Resolver\*`, `Entity\*`, `Parser\*` | `Greenter\CpeValidator\Xml\*`, `Resolver\*`, `Entity\*`, `Parser\*` |
 | `greenter/xcodes` | `Greenter\Validator\XmlErrorCodeProvider` | `Greenter\XCodes\XmlErrorCodeProvider` |
-| `greenter/htmltopdf` | `Greenter\Report\PdfReport` | `Greenter\HtmlToPdf\PdfReport` |
-| `greenter/xml-parser` | `Greenter\Xml\Parser\*Parser`, `Greenter\Xml\XmlReader` | `Greenter\XmlParser\*Parser`, `Greenter\XmlParser\XmlReader` |
+| `greenter/xml-parser` | `Greenter\Xml\Parser\*Parser`, `Greenter\Xml\XmlReader` | `Greenter\XmlParser\*Parser`, `Greenter\XmlUtils\XPathReader` |
 | `greenter/ws` | `Greenter\Zip\*` | `Greenter\Ws\Zip\*` |
 | `greenter/ws` | `Greenter\Api\ApiFactory`, `GreSender`, `InMemoryStore` | `Greenter\Ws\Api\ApiFactory`, `GreSender`, `InMemoryStore` |
 | `greenter/xml-utils` | `Greenter\Ws\Reader\XmlReader`, `Greenter\XmlParser\XmlReader` | `Greenter\XmlUtils\XPathReader` (ver [`greenter/xml-utils`](#greenterxml-utils)) |
@@ -37,14 +36,12 @@ los modelos (`Greenter\Model\*`), `Greenter\See`, `Greenter\Api` y los paquetes 
 
 _Antes_
 ```php
-use Greenter\Report\PdfReport;
 use Greenter\Validator\XmlErrorCodeProvider;
 use Greenter\Xml\Parser\InvoiceParser;
 ```
 
 _Ahora_
 ```php
-use Greenter\HtmlToPdf\PdfReport;
 use Greenter\XCodes\XmlErrorCodeProvider;
 use Greenter\XmlParser\InvoiceParser;
 ```
@@ -162,6 +159,51 @@ use Greenter\XmlUtils\SignatureDigestReader;
 $hash = (new SignatureDigestReader())->fromString($xml);
 $hash = (new SignatureDigestReader())->fromFile($filename);
 $hash = (new SignatureDigestReader())->fromDocument($doc);
+```
+
+## `greenter/htmltopdf`
+
+El paquete `greenter/htmltopdf` (`PdfReport`) se elimina, junto con la dependencia `mikehaertl/phpwkhtmltopdf` que
+`greenter/greenter` instalaba siempre. `PdfReport` solo convertía el HTML de `greenter/report` con `wkhtmltopdf`, un
+binario archivado y sin mantenimiento desde 2023.
+
+`HtmlReport` sigue generando la representación impresa en HTML; convertirla a PDF queda a cargo de la aplicación, con
+la librería que prefiera. Por ejemplo, con [Dompdf](https://github.com/dompdf/dompdf) (`composer require dompdf/dompdf`):
+
+_Antes_
+```php
+use Greenter\HtmlToPdf\PdfReport;
+use Greenter\Report\HtmlReport;
+
+$report = new PdfReport(new HtmlReport());
+$report->setBinPath('/usr/local/bin/wkhtmltopdf');
+$pdf = $report->render($invoice, $params);
+```
+
+_Ahora_
+```php
+use Dompdf\Dompdf;
+use Greenter\Report\HtmlReport;
+
+$html = (new HtmlReport())->render($invoice, $params);
+
+$dompdf = new Dompdf();
+$dompdf->loadHtml($html);
+$dompdf->render();
+$pdf = $dompdf->output();
+```
+
+Cada motor interpreta el CSS a su manera: revisar el PDF generado y, si hace falta, usar plantillas propias
+(directorio de plantillas en el constructor de `HtmlReport` y `HtmlReport::setTemplate()`).
+
+Para seguir usando `wkhtmltopdf`, requerir `mikehaertl/phpwkhtmltopdf` en el proyecto y hacer lo mismo que `PdfReport`:
+
+```php
+use mikehaertl\wkhtmlto\Pdf;
+
+$pdf = new Pdf(['no-outline', 'binary' => '/usr/local/bin/wkhtmltopdf']);
+$pdf->addPage((new HtmlReport())->render($invoice, $params));
+$content = $pdf->toString();
 ```
 
 ## `greenter/data`
