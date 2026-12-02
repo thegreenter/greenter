@@ -25,8 +25,8 @@ use Greenter\Parser\DocumentParserInterface;
 use Greenter\XmlUtils\XPathReader;
 
 /**
- * Class DespatchParser
- * @package Greenter\XmlParser
+ * Guía de remisión electrónica: la guía 2022 (cbc:CustomizationID 2.0) se lee con Despatch2022Parser y la guía
+ * anterior con este parser.
  */
 class DespatchParser implements DocumentParserInterface
 {
@@ -50,6 +50,10 @@ class DespatchParser implements DocumentParserInterface
     {
         $this->reader = $this->load($value);
         $xml = $this->reader;
+        if ($xml->getValue('cbc:CustomizationID') === Despatch2022Parser::CUSTOMIZATION_ID) {
+            return (new Despatch2022Parser())->parse($xml->getDocument());
+        }
+
         $root = $this->rootNode = $xml->getXpath()->document->documentElement;
 
         $guia = new Despatch();
