@@ -22,6 +22,7 @@
         "php": ">=8.1",
         "bacon/bacon-qr-code": "^2.0||^3.0",
         "greenter/gre-api": "^2.0",
+        "greenter/sunat-catalog": "^1.0",
         "greenter/xmldsig": "^6.0",
         "nelexa/zip": "^4.0",
         "symfony/validator": "^6.4 || ^7.4.23",
@@ -51,7 +52,6 @@
             "Greenter\\Report\\": "packages/report/src/Report/",
             "Greenter\\Validator\\": "packages/validator/src/Validator/",
             "Greenter\\Ws\\": "packages/ws/src/Ws/",
-            "Greenter\\XCodes\\": "packages/xcodes/src/",
             "Greenter\\Xml\\": "packages/xml/src/Xml/",
             "Greenter\\XmlParser\\": "packages/xml-parser/src/",
             "Greenter\\XmlUtils\\": "packages/xml-utils/src/"
@@ -69,7 +69,6 @@
                 "packages/report/tests/",
                 "packages/validator/tests/",
                 "packages/ws/tests/",
-                "packages/xcodes/tests/",
                 "packages/xml-parser/tests/",
                 "packages/xml/tests/",
                 "packages/xml-utils/tests/"
@@ -86,7 +85,6 @@
         "greenter/report": "self.version",
         "greenter/validator": "self.version",
         "greenter/ws": "self.version",
-        "greenter/xcodes": "self.version",
         "greenter/xml": "self.version",
         "greenter/xml-parser": "self.version",
         "greenter/xml-utils": "self.version"

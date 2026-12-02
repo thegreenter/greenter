@@ -26,7 +26,6 @@ los modelos (`Greenter\Model\*`), `Greenter\See`, `Greenter\Api` y los paquetes 
 | `greenter/core` | `Greenter\Validator\ErrorCodeProviderInterface` | `Greenter\Core\Validator\ErrorCodeProviderInterface` |
 | `greenter/core` | `Greenter\Report\ReportInterface` | `Greenter\Core\Report\ReportInterface` |
 | `greenter/cpe-validator` | `Greenter\Validator\Xml\*`, `Resolver\*`, `Entity\*`, `Parser\*` | `Greenter\CpeValidator\Xml\*`, `Resolver\*`, `Entity\*`, `Parser\*` |
-| `greenter/xcodes` | `Greenter\Validator\XmlErrorCodeProvider` | `Greenter\XCodes\XmlErrorCodeProvider` |
 | `greenter/xml-parser` | `Greenter\Xml\Parser\*Parser`, `Greenter\Xml\XmlReader` | `Greenter\XmlParser\*Parser`, `Greenter\XmlUtils\XPathReader` |
 | `greenter/ws` | `Greenter\Zip\*` | `Greenter\Ws\Zip\*` |
 | `greenter/ws` | `Greenter\Api\ApiFactory`, `GreSender`, `InMemoryStore` | `Greenter\Ws\Api\ApiFactory`, `GreSender`, `InMemoryStore` |
@@ -36,13 +35,13 @@ los modelos (`Greenter\Model\*`), `Greenter\See`, `Greenter\Api` y los paquetes 
 
 _Antes_
 ```php
-use Greenter\Validator\XmlErrorCodeProvider;
+use Greenter\Validator\Xml\CpeValidator;
 use Greenter\Xml\Parser\InvoiceParser;
 ```
 
 _Ahora_
 ```php
-use Greenter\XCodes\XmlErrorCodeProvider;
+use Greenter\CpeValidator\Xml\CpeValidator;
 use Greenter\XmlParser\InvoiceParser;
 ```
 
@@ -160,6 +159,68 @@ $hash = (new SignatureDigestReader())->fromString($xml);
 $hash = (new SignatureDigestReader())->fromFile($filename);
 $hash = (new SignatureDigestReader())->fromDocument($doc);
 ```
+
+## `greenter/xcodes`
+
+El paquete `greenter/xcodes` (`XmlErrorCodeProvider`) se elimina. Su catálogo de códigos de error no se actualizaba
+desde 2023 (1710 códigos); los códigos de retorno vigentes (2077, Reglas de validación 26.08.2026) están en el
+paquete independiente [`greenter/sunat-catalog`](https://github.com/thegreenter/sunat-catalog).
+
+`ErrorCodeProviderInterface` (`greenter/core`) no cambia y sigue siendo opcional:
+
+- Sin proveedor, `See`, `ws` y `SymfonyValidator` usan el mensaje que envía SUNAT (`faultstring` del SOAP Fault o la
+  descripción del CDR) o el de la regla de validación.
+- Para seguir completando los mensajes por código, implementar la interfaz con `greenter/sunat-catalog`
+  (`composer require greenter/sunat-catalog`):
+
+_Antes_ (5.x)
+```php
+use Greenter\Validator\XmlErrorCodeProvider;
+
+$see->setCodeProvider(new XmlErrorCodeProvider());
+```
+
+_Ahora_
+```php
+use Greenter\Core\Validator\ErrorCodeProviderInterface;
+use Greenter\SunatCatalog\ReturnCodes;
+
+final class SunatErrorCodeProvider implements ErrorCodeProviderInterface
+{
+    private ReturnCodes $codes;
+
+    public function __construct()
+    {
+        $this->codes = new ReturnCodes();
+    }
+
+    public function getAll(): ?array
+    {
+        return $this->codes->getMessages();
+    }
+
+    public function getValue(?string $code): ?string
+    {
+        return $this->codes->getMessage($code) ?? '';
+    }
+}
+
+$see->setCodeProvider(new SunatErrorCodeProvider());
+```
+
+## Catálogos de `greenter/report`
+
+`greenter/report` requiere [`greenter/sunat-catalog`](https://github.com/thegreenter/sunat-catalog): el filtro Twig
+`catalog` (`DocumentFilter`) toma las descripciones de los catálogos de SUNAT en lugar de una copia parcial.
+
+- Se mantienen las etiquetas de la representación impresa: "FACTURA", "BOLETA DE VENTA", "DNI", "RUC", "PÚBLICO",
+  "PRIVADO", los símbolos y nombres de moneda (`02` y `021`), etc.
+- Los códigos que antes salían vacíos ahora muestran la descripción de SUNAT. Por ejemplo, el tipo de documento de
+  identidad `4` sale como "CARNET DE EXTRANJERÍA" y el `7` como "PASAPORTE"; en los catálogos 01, 06, 18 y 19 la
+  descripción va en mayúsculas.
+- Los catálogos 54 (detracciones) y 59 (medios de pago) usan el texto oficial de SUNAT. Cambian 4 descripciones del
+  54 (`010`, `011`, `019` "Arrendamiento de bienes muebles" y `032`) y el guion del `101` del 59.
+- `DocumentFilter` recibe un `Greenter\SunatCatalog\Catalogs` opcional en el constructor.
 
 ## `greenter/htmltopdf`
 
