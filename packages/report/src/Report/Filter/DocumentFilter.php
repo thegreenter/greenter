@@ -10,15 +10,28 @@ declare(strict_types=1);
 
 namespace Greenter\Report\Filter;
 
+use Greenter\SunatCatalog\Catalogs;
+use Greenter\SunatCatalog\Source;
+
 /**
- * Class DocumentFilter.
+ * Filtro Twig `catalog`: descripción de un código de los catálogos de SUNAT (greenter/sunat-catalog), primero en los
+ * de los comprobantes electrónicos y luego en los de la guía de remisión.
  */
 class DocumentFilter
 {
     /**
-     * @var array
+     * Catálogos cuya descripción se muestra en mayúsculas en la representación impresa.
      */
-    private $store = [
+    private const UPPERCASE = ['01', '06', '18', '19'];
+
+    /**
+     * Etiquetas propias de la representación impresa, con prioridad sobre la descripción de SUNAT:
+     * nombres abreviados ("DNI", "RUC") y monedas, que SUNAT no publica (catálogo 02 = ISO 4217).
+     *
+     * - 02: símbolo de la moneda.
+     * - 021: nombre de la moneda.
+     */
+    private const LABELS = [
         '01' => [
             '01' => 'FACTURA',
             '03' => 'BOLETA DE VENTA',
@@ -46,91 +59,60 @@ class DocumentFilter
         ],
         '18' => [
             '01' => 'PÚBLICO',
-            '02' => 'PRIVADO'
+            '02' => 'PRIVADO',
         ],
-        '19' => [
-            '1' => 'ADICIONAR',
-            '2' => 'MODIFICAR',
-            '3' => 'ANULADO'
-        ],
-        '20' => [
-            '01' => 'Venta',
-            '02' => 'Compra',
-            '04' => 'Traslado entre establecimientos de la misma empresa',
-            '08' => 'Importación',
-            '09' => 'Exportación',
-            '13' => 'Otros',
-            '14' => 'Venta sujeta a confirmación del comprador',
-            '18' => 'Traslado emisor itinerante CP',
-            '19' => 'Traslado a zona primaria'
-        ],
-        '54' => [
-            '001' => 'Azúcar y melaza de caña',
-            '002' => 'Arroz',
-            '003' => 'Alcohol etílico',
-            '004' => 'Recursos hidrobiológicos',
-            '005' => 'Maíz amarillo duro',
-            '007' => 'Caña de azúcar',
-            '008' => 'Madera',
-            '009' => 'Arena y piedra.',
-            '010' => 'Residuos, subproductos, desechos, recortes, desperdicios y formas primarias derivadas de los mismos',
-            '011' => 'Bienes gravados con el IGV por renuncia a la exoneración',
-            '012' => 'Intermediación laboral y tercerización',
-            '013' => 'Animales vivos',
-            '014' => 'Carnes y despojos comestibles',
-            '015' => 'Abonos, cueros y pieles de origen animal',
-            '016' => 'Aceite de pescado',
-            '017' => 'Harina, polvo y “pellets” de pescado, crustáceos, moluscos y demás invertebrados acuáticos',
-            '019' => 'Arrendamiento de bienes',
-            '020' => 'Mantenimiento y reparación de bienes muebles',
-            '021' => 'Movimiento de carga',
-            '022' => 'Otros servicios empresariales',
-            '023' => 'Leche',
-            '024' => 'Comisión mercantil',
-            '025' => 'Fabricación de bienes por encargo',
-            '026' => 'Servicio de transporte de personas',
-            '027' => 'Servicio de transporte de carga',
-            '028' => 'Transporte de pasajeros',
-            '030' => 'Contratos de construcción',
-            '031' => 'Oro gravado con el IGV',
-            '032' => 'Páprika y otros frutos de los generos capsicum o pimienta',
-            '034' => 'Minerales metálicos no auríferos',
-            '035' => 'Bienes exonerados del IGV',
-            '036' => 'Oro y demás minerales metálicos exonerados del IGV',
-            '037' => 'Demás servicios gravados con el IGV',
-            '039' => 'Minerales no metálicos',
-            '040' => 'Bien inmueble gravado con IGV',
-            '041' => 'Plomo',
-            '099' => 'Ley 30737'
-        ],
-        '59' => [
-            '001' => 'Depósito en cuenta',
-            '002' => 'Giro',
-            '003' => 'Transferencia de fondos',
-            '004' => 'Orden de pago',
-            '005' => 'Tarjeta de débito',
-            '006' => 'Tarjeta de crédito emitida en el país por una empresa del sistema financiero',
-            '007' => 'Cheques con la cláusula de "NO NEGOCIABLE", "INTRANSFERIBLES", "NO A LA ORDEN" u otra equivalente, a que se refiere el inciso g) del artículo 5° de la ley',
-            '008' => 'Efectivo, por operaciones en las que no existe obligación de utilizar medio de pago',
-            '009' => 'Efectivo, en los demás casos',
-            '010' => 'Medios de pago usados en comercio exterior',
-            '011' => 'Documentos emitidos por las EDPYMES y las cooperativas de ahorro y crédito no autorizadas a captar depósitos del público',
-            '012' => 'Tarjeta de crédito emitida en el país o en el exterior por una empresa no perteneciente al sistema financiero, cuyo objeto principal sea la emisión y administración de tarjetas de crédito',
-            '013' => 'Tarjetas de crédito emitidas en el exterior por empresas bancarias o financieras no domiciliadas',
-            '101' => 'Transferencias - Comercio exterior',
-            '102' => 'Cheques bancarios - Comercio exterior',
-            '103' => 'Orden de pago simple - Comercio exterior',
-            '104' => 'Orden de pago documentario - Comercio exterior',
-            '105' => 'Remesa simple - Comercio exterior',
-            '106' => 'Remesa documentaria - Comercio exterior',
-            '107' => 'Carta de crédito simple - Comercio exterior',
-            '108' => 'Carta de crédito documentario - Comercio exterior',
-            '999' => 'Otros medios de pago'
-        ]
     ];
 
-    public function getValueCatalog($value, $code): ?string
+    /**
+     * Catálogos por defecto, compartidos entre instancias: cada HtmlReport crea su propio filtro y así los datos de
+     * cada catálogo se cargan una sola vez por proceso.
+     *
+     * @var list<Catalogs>|null
+     */
+    private static ?array $defaultCatalogs = null;
+
+    /**
+     * @var list<Catalogs>
+     */
+    private array $catalogs;
+
+    /**
+     * @param Catalogs ...$catalogs Catálogos en orden de búsqueda (por defecto, los de Source::Cpe y Source::Gre)
+     */
+    public function __construct(Catalogs ...$catalogs)
     {
-        return $this->store[$code][$value] ?? '';
+        $this->catalogs = $catalogs !== [] ? array_values($catalogs) : self::getDefaultCatalogs();
+    }
+
+    /**
+     * @param mixed $value Código, ejm: "6"
+     * @param mixed $code  Catálogo, ejm: "06"
+     *
+     * @return string Descripción, o cadena vacía si el catálogo o el código no existen
+     */
+    public function getValueCatalog(mixed $value, mixed $code): ?string
+    {
+        $value = (string)$value;
+        $code = (string)$code;
+        if (isset(self::LABELS[$code][$value])) {
+            return self::LABELS[$code][$value];
+        }
+
+        foreach ($this->catalogs as $catalogs) {
+            $description = $catalogs->getDescription($code, $value);
+            if ($description !== null) {
+                return in_array($code, self::UPPERCASE, true) ? mb_strtoupper($description, 'UTF-8') : $description;
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * @return list<Catalogs>
+     */
+    private static function getDefaultCatalogs(): array
+    {
+        return self::$defaultCatalogs ??= [new Catalogs(Source::Cpe), new Catalogs(Source::Gre)];
     }
 }

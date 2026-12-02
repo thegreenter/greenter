@@ -126,21 +126,6 @@ parameters:
 			path: packages/report/src/Report/Extension/RuntimeLoader.php
 
 		-
-			message: "#^Method Greenter\\\\Report\\\\Filter\\\\DocumentFilter\\:\\:getValueCatalog\\(\\) has parameter \\$code with no type specified\\.$#"
-			count: 1
-			path: packages/report/src/Report/Filter/DocumentFilter.php
-
-		-
-			message: "#^Method Greenter\\\\Report\\\\Filter\\\\DocumentFilter\\:\\:getValueCatalog\\(\\) has parameter \\$value with no type specified\\.$#"
-			count: 1
-			path: packages/report/src/Report/Filter/DocumentFilter.php
-
-		-
-			message: "#^Property Greenter\\\\Report\\\\Filter\\\\DocumentFilter\\:\\:\\$store type has no value type specified in iterable type array\\.$#"
-			count: 1
-			path: packages/report/src/Report/Filter/DocumentFilter.php
-
-		-
 			message: "#^Method Greenter\\\\Report\\\\Filter\\\\FormatFilter\\:\\:number\\(\\) has parameter \\$decimals with no type specified\\.$#"
 			count: 1
 			path: packages/report/src/Report/Filter/FormatFilter.php
@@ -624,16 +609,6 @@ parameters:
 			message: "#^Method Greenter\\\\Ws\\\\Zip\\\\ZipFly\\:\\:getFiles\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: packages/ws/src/Ws/Zip/ZipFly.php
-
-		-
-			message: "#^Method Greenter\\\\XCodes\\\\XmlErrorCodeProvider\\:\\:loadCodes\\(\\) return type has no value type specified in iterable type array\\.$#"
-			count: 1
-			path: packages/xcodes/src/XmlErrorCodeProvider.php
-
-		-
-			message: "#^Property Greenter\\\\XCodes\\\\XmlErrorCodeProvider\\:\\:\\$xmlErrorFile has no type specified\\.$#"
-			count: 1
-			path: packages/xcodes/src/XmlErrorCodeProvider.php
 
 		-
 			message: "#^Method Greenter\\\\XmlParser\\\\DespatchParser\\:\\:getClient\\(\\) has no return type specified\\.$#"

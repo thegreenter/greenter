@@ -10,7 +10,6 @@ parameters:
     - packages/report/src
     - packages/validator/src
     - packages/ws/src
-    - packages/xcodes/src
     - packages/xml/src
     - packages/xml-parser/src
     - packages/xml-utils/src
