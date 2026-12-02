@@ -13,7 +13,7 @@ Los cambios notables de cada lanzamiento serán documentados en este archivo.
 - **BC** `GreSender` ya no extiende `BaseSunat`: dependencias por constructor (`CpeApiInterface` o `Closure` que lo crea) y `status()` se renombra a `getStatus()`.
 - Nueva interfaz `Greenter\Services\StatusServiceInterface` (consulta de ticket), implementada por `ExtService` y `GreSender`.
 - Nuevo `Greenter\Ws\Reader\CdrZipReader` para leer el CDR desde el zip, compartido por los servicios SOAP y REST.
-- **BC** Un namespace por paquete (ver la tabla en UPGRADE-6.0.md): `greenter/cpe-validator` => `Greenter\CpeValidator\`, `greenter/xcodes` => `Greenter\XCodes\`, `greenter/htmltopdf` => `Greenter\HtmlToPdf\`, `greenter/xml-parser` => `Greenter\XmlParser\`, `greenter/ws` => `Greenter\Ws\` (incluye `Ws\Zip` y `Ws\Api`) y las interfaces de `greenter/core` `DocumentValidatorInterface`, `ErrorCodeProviderInterface` y `ReportInterface` => `Greenter\Core\`. Los modelos (`Greenter\Model\*`), `See` y `Api` no cambian.
+- **BC** Un namespace por paquete (ver la tabla en UPGRADE-6.0.md): `greenter/cpe-validator` => `Greenter\CpeValidator\`, `greenter/xcodes` => `Greenter\XCodes\`, `greenter/xml-parser` => `Greenter\XmlParser\`, `greenter/ws` => `Greenter\Ws\` (incluye `Ws\Zip` y `Ws\Api`) y las interfaces de `greenter/core` `DocumentValidatorInterface`, `ErrorCodeProviderInterface` y `ReportInterface` => `Greenter\Core\`. Los modelos (`Greenter\Model\*`), `See` y `Api` no cambian.
 - **BC** `greenter/cpe-validator`: los XSL deben llamar a `Greenter\CpeValidator\Xml\XsltFunctions::matches` (antes `Greenter\Validator\Xml\XsltFunctions::matches`), ver UPGRADE-6.0.md.
 - **BC** `greenter/core`: las propiedades de los modelos tienen tipo (el mismo de su setter, ejm: `?float`, `?string`); las subclases que redeclaren una propiedad `protected` deben usar el mismo tipo. Los montos siguen siendo `float` y los catálogos `string`.
 - **BC** `Shipment` (`fecTraslado`, `fecEntregaBienes`) y `DetailAttribute` (`fecInicio`, `horaInicio`, `fecFin`) usan `DateTimeInterface` como el resto de modelos: aceptan `DateTimeImmutable` y sus getters devuelven `?DateTimeInterface`.
@@ -27,6 +27,7 @@ Los cambios notables de cada lanzamiento serán documentados en este archivo.
 - **BC** Se eliminan `Greenter\Ws\Reader\XmlReader`, `Greenter\Ws\Reader\UblNs` y `Greenter\XmlParser\XmlReader` (usar `Greenter\XmlUtils\XPathReader` y `UblNs`). `XmlTypeResolver`, `XmlFilenameExtractor` y `DomCdrReader` ya no reciben un `XmlReader` en el constructor.
 - **BC** XML inválido: `xml-parser` lanza `XmlParserException`, `ws` lanza `XmlReaderException` y `cpe-validator` lanza `InvalidXmlException` (antes se ignoraba el error). `XmlReaderException` extiende `Greenter\XmlUtils\InvalidXmlException`.
 - **BC** Se elimina `Greenter\Report\XmlUtils`: usar `Greenter\XmlUtils\SignatureDigestReader` (lanza `InvalidXmlException` si el XML no es válido).
+- **BC** Se elimina el paquete `greenter/htmltopdf` (`PdfReport`) y la dependencia `mikehaertl/phpwkhtmltopdf`: `wkhtmltopdf` está archivado y sin mantenimiento. Convertir a PDF el HTML de `HtmlReport` con la librería que prefiera la aplicación (ver UPGRADE-6.0.md).
 - **BC** Se elimina el paquete `greenter/data`: los documentos de ejemplo pasan a `tests/Fixtures` (`Tests\Fixtures\`), solo para los tests del monorepo.
 - CI: PHP 8.1, 8.3 y 8.4.
 

@@ -23,7 +23,6 @@
         "bacon/bacon-qr-code": "^2.0||^3.0",
         "greenter/gre-api": "^2.0",
         "greenter/xmldsig": "^6.0",
-        "mikehaertl/phpwkhtmltopdf": "^2.4",
         "nelexa/zip": "^4.0",
         "symfony/validator": "^6.4 || ^7.4.23",
         "twig/twig": "^3.31.1"
@@ -49,7 +48,6 @@
             ],
             "Greenter\\Core\\": "packages/core/src/Contracts/",
             "Greenter\\CpeValidator\\": "packages/cpe-validator/src/",
-            "Greenter\\HtmlToPdf\\": "packages/htmltopdf/src/",
             "Greenter\\Report\\": "packages/report/src/Report/",
             "Greenter\\Validator\\": "packages/validator/src/Validator/",
             "Greenter\\Ws\\": "packages/ws/src/Ws/",
@@ -68,7 +66,6 @@
             "Tests\\Greenter\\": [
                 "packages/core/tests/",
                 "packages/cpe-validator/tests/",
-                "packages/htmltopdf/tests/",
                 "packages/report/tests/",
                 "packages/validator/tests/",
                 "packages/ws/tests/",
@@ -85,7 +82,6 @@
     "replace": {
         "greenter/core": "self.version",
         "greenter/cpe-validator": "self.version",
-        "greenter/htmltopdf": "self.version",
         "greenter/lite": "self.version",
         "greenter/report": "self.version",
         "greenter/validator": "self.version",
