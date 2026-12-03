@@ -43,6 +43,24 @@ abstract class AbstractSaleParser implements DocumentParserInterface
 
     private const CUOTA_PREFIX = 'Cuota';
 
+    /**
+     * Subtotales del comprobante por código de tributo (catálogo 05): setters de BaseSale para la base imponible
+     * (cbc:TaxableAmount) y el monto del tributo (cbc:TaxAmount).
+     *
+     * @var array<string, array{0: string|null, 1: string|null}>
+     */
+    private const TAX_TOTALS = [
+        '1000' => ['setMtoOperGravadas', 'setMtoIGV'],
+        '1016' => ['setMtoBaseIvap', 'setMtoIvap'],
+        '2000' => ['setMtoBaseIsc', 'setMtoISC'],
+        '7152' => [null, 'setIcbper'],
+        '9995' => ['setMtoOperExportacion', null],
+        '9996' => ['setMtoOperGratuitas', 'setMtoIGVGratuitas'],
+        '9997' => ['setMtoOperExoneradas', null],
+        '9998' => ['setMtoOperInafectas', null],
+        '9999' => ['setMtoBaseOth', 'setMtoOtrosTributos'],
+    ];
+
     protected XPathReader $reader;
 
     /**
@@ -410,36 +428,13 @@ abstract class AbstractSaleParser implements DocumentParserInterface
 
         $sale->setTotalImpuestos($this->getFloat('cbc:TaxAmount', $total));
         foreach ($xml->getNodes('cac:TaxSubtotal', $total) as $subtotal) {
-            $base = $this->getFloat('cbc:TaxableAmount', $subtotal);
-            $amount = $this->getFloat('cbc:TaxAmount', $subtotal);
-            switch (trim((string)$xml->getValue('cac:TaxCategory/cac:TaxScheme/cbc:ID', $subtotal))) {
-                case '1000':
-                    $sale->setMtoOperGravadas($base)->setMtoIGV($amount);
-                    break;
-                case '1016':
-                    $sale->setMtoBaseIvap($base)->setMtoIvap($amount);
-                    break;
-                case '2000':
-                    $sale->setMtoBaseIsc($base)->setMtoISC($amount);
-                    break;
-                case '7152':
-                    $sale->setIcbper($amount);
-                    break;
-                case '9995':
-                    $sale->setMtoOperExportacion($base);
-                    break;
-                case '9996':
-                    $sale->setMtoOperGratuitas($base)->setMtoIGVGratuitas($amount);
-                    break;
-                case '9997':
-                    $sale->setMtoOperExoneradas($base);
-                    break;
-                case '9998':
-                    $sale->setMtoOperInafectas($base);
-                    break;
-                case '9999':
-                    $sale->setMtoBaseOth($base)->setMtoOtrosTributos($amount);
-                    break;
+            $code = trim((string)$xml->getValue('cac:TaxCategory/cac:TaxScheme/cbc:ID', $subtotal));
+            [$baseSetter, $amountSetter] = self::TAX_TOTALS[$code] ?? [null, null];
+            if ($baseSetter !== null) {
+                $sale->$baseSetter($this->getFloat('cbc:TaxableAmount', $subtotal));
+            }
+            if ($amountSetter !== null) {
+                $sale->$amountSetter($this->getFloat('cbc:TaxAmount', $subtotal));
             }
         }
     }

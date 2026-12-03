@@ -26,6 +26,45 @@ class SummaryParser implements DocumentParserInterface
     use XmlLoaderTrait;
     use ValueConverterTrait;
 
+    private const DETAIL = 'detail';
+    private const GRATUITAS = 'gratuitas';
+
+    /**
+     * Totales por tipo de operación (catálogo 11): modelo y setter.
+     *
+     * @var array<string, array{0: string, 1: string}>
+     */
+    private const TOTALS = [
+        '01' => [self::DETAIL, 'setMtoOperGravadas'],
+        '02' => [self::DETAIL, 'setMtoOperExoneradas'],
+        '03' => [self::DETAIL, 'setMtoOperInafectas'],
+        '04' => [self::DETAIL, 'setMtoOperExportacion'],
+        '05' => [self::DETAIL, 'setMtoOperGratuitas'],
+        '06' => [self::GRATUITAS, 'setMtoGravadas'],
+        '07' => [self::GRATUITAS, 'setMtoExoneradas'],
+        '08' => [self::GRATUITAS, 'setMtoInafectas'],
+        '09' => [self::GRATUITAS, 'setMtoExportacion'],
+    ];
+
+    /**
+     * Tributos por código (catálogo 05): modelo y setter del monto.
+     *
+     * @var array<string, array{0: string, 1: string}>
+     */
+    private const TAXES = [
+        '1000' => [self::DETAIL, 'setMtoIGV'],
+        '1016' => [self::DETAIL, 'setMtoIvap'],
+        '2000' => [self::DETAIL, 'setMtoISC'],
+        '7152' => [self::DETAIL, 'setMtoIcbper'],
+        '9996' => [self::GRATUITAS, 'setMtoIgv'],
+        '9999' => [self::DETAIL, 'setMtoOtrosTributos'],
+    ];
+
+    /**
+     * Tributos con el porcentaje de IGV (cbc:Percent): IGV e IGV de operaciones gratuitas.
+     */
+    private const IGV_CODES = ['1000', '9996'];
+
     private XPathReader $reader;
 
     /**
@@ -135,39 +174,18 @@ class SummaryParser implements DocumentParserInterface
         $xml = $this->reader;
         $hasGratuitas = false;
         foreach ($xml->getNodes('sac:BillingPayment', $node) as $payment) {
+            $code = $this->trimmed($xml->getValue('cbc:InstructionID', $payment));
+            [$target, $setter] = self::TOTALS[$code] ?? [null, null];
+            if ($setter === null) {
+                continue;
+            }
+
             $value = $this->toFloat($xml->getValue('cbc:PaidAmount', $payment));
-            switch ($this->trimmed($xml->getValue('cbc:InstructionID', $payment))) {
-                case '01':
-                    $detail->setMtoOperGravadas($value);
-                    break;
-                case '02':
-                    $detail->setMtoOperExoneradas($value);
-                    break;
-                case '03':
-                    $detail->setMtoOperInafectas($value);
-                    break;
-                case '04':
-                    $detail->setMtoOperExportacion($value);
-                    break;
-                case '05':
-                    $detail->setMtoOperGratuitas($value);
-                    break;
-                case '06':
-                    $gratuitas->setMtoGravadas($value);
-                    $hasGratuitas = true;
-                    break;
-                case '07':
-                    $gratuitas->setMtoExoneradas($value);
-                    $hasGratuitas = true;
-                    break;
-                case '08':
-                    $gratuitas->setMtoInafectas($value);
-                    $hasGratuitas = true;
-                    break;
-                case '09':
-                    $gratuitas->setMtoExportacion($value);
-                    $hasGratuitas = true;
-                    break;
+            if ($target === self::GRATUITAS) {
+                $gratuitas->$setter($value);
+                $hasGratuitas = true;
+            } else {
+                $detail->$setter($value);
             }
         }
 
@@ -184,34 +202,25 @@ class SummaryParser implements DocumentParserInterface
         $xml = $this->reader;
         $hasGratuitas = false;
         foreach ($xml->getNodes('cac:TaxTotal', $node) as $tax) {
+            $code = $this->trimmed($xml->getValue('cac:TaxSubtotal/cac:TaxCategory/cac:TaxScheme/cbc:ID', $tax));
+            [$target, $setter] = self::TAXES[$code] ?? [null, null];
+            if ($setter === null) {
+                continue;
+            }
+
             $value = $this->toFloat($xml->getValue('cbc:TaxAmount', $tax));
-            $percent = $this->toFloat($xml->getValue('cac:TaxSubtotal/cac:TaxCategory/cbc:Percent', $tax));
-            switch ($this->trimmed($xml->getValue('cac:TaxSubtotal/cac:TaxCategory/cac:TaxScheme/cbc:ID', $tax))) {
-                case '1000':
-                    $detail->setMtoIGV($value);
-                    if ($percent !== null) {
-                        $detail->setPorcentajeIgv($percent);
-                    }
-                    break;
-                case '1016':
-                    $detail->setMtoIvap($value);
-                    break;
-                case '9996':
-                    $gratuitas->setMtoIgv($value);
-                    if ($percent !== null) {
-                        $detail->setPorcentajeIgv($percent);
-                    }
-                    $hasGratuitas = true;
-                    break;
-                case '2000':
-                    $detail->setMtoISC($value);
-                    break;
-                case '9999':
-                    $detail->setMtoOtrosTributos($value);
-                    break;
-                case '7152':
-                    $detail->setMtoIcbper($value);
-                    break;
+            if ($target === self::GRATUITAS) {
+                $gratuitas->$setter($value);
+                $hasGratuitas = true;
+            } else {
+                $detail->$setter($value);
+            }
+
+            $percent = in_array($code, self::IGV_CODES, true)
+                ? $this->toFloat($xml->getValue('cac:TaxSubtotal/cac:TaxCategory/cbc:Percent', $tax))
+                : null;
+            if ($percent !== null) {
+                $detail->setPorcentajeIgv($percent);
             }
         }
 

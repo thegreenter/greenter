@@ -10,19 +10,14 @@ declare(strict_types=1);
 
 namespace Greenter\XmlParser;
 
-use DOMElement;
 use DOMNode;
 use Greenter\Model\Client\Client;
-use Greenter\Model\Company\Address;
 use Greenter\Model\DocumentInterface;
 use Greenter\Model\Sale\Invoice;
 use Greenter\Model\Sale\MedioPago;
 use Greenter\Model\Sale\Prepayment;
 use Greenter\Model\Sale\SaleDetail;
 use Greenter\Model\Sale\SalePerception;
-use Greenter\Model\Sale\TramoTransporte;
-use Greenter\Model\Sale\TransporteCarga;
-use Greenter\Model\Sale\VehiculoTransporte;
 
 /**
  * Factura y boleta UBL 2.1 (cbc:UBLVersionID 2.1).
@@ -174,58 +169,13 @@ class InvoiceParser extends AbstractSaleParser
     private function loadTransporteCarga(Invoice $invoice): void
     {
         $xml = $this->reader;
+        $transporte = new TransporteCargaReader($xml);
         foreach ($xml->getNodes('cac:InvoiceLine') as $index => $line) {
             $delivery = $xml->getNode('cac:Delivery', $line);
             $detail = $invoice->getDetails()[$index] ?? null;
             if ($delivery !== null && $detail instanceof SaleDetail) {
-                $detail->setTransporteCarga($this->getTransporteCarga($delivery));
+                $detail->setTransporteCarga($transporte->read($delivery));
             }
         }
-    }
-
-    private function getTransporteCarga(DOMElement $delivery): TransporteCarga
-    {
-        $xml = $this->reader;
-        $tramos = [];
-        foreach ($xml->getNodes('cac:Shipment/cac:Consignment', $delivery) as $consignment) {
-            $vehiculos = [];
-            foreach ($xml->getNodes('cac:TransportHandlingUnit', $consignment) as $unit) {
-                $retorno = $xml->getValue('cac:TransportEquipment/cbc:ReturnabilityIndicator', $unit);
-                $vehiculos[] = (new VehiculoTransporte())
-                    ->setConfiguracion($xml->getValue('cac:TransportEquipment/cbc:SizeTypeCode', $unit))
-                    ->setCargaUtil($this->getFloat('cac:MeasurementDimension[cbc:AttributeID="01"]/cbc:Measure', $unit))
-                    ->setCargaEfectiva($this->getFloat('cac:MeasurementDimension[cbc:AttributeID="02"]/cbc:Measure', $unit))
-                    ->setValorReferencialTm($this->getFloat('cac:TransportEquipment/cac:Delivery/cac:DeliveryTerms/cbc:Amount', $unit))
-                    ->setRetornoVacio($retorno === null ? null : trim($retorno) === 'true');
-            }
-            $tramos[] = (new TramoTransporte())
-                ->setId($xml->getValue('cbc:ID', $consignment))
-                ->setUbigeoOrigen($xml->getValue('cac:PlannedPickupTransportEvent/cac:Location/cbc:ID', $consignment))
-                ->setUbigeoDestino($xml->getValue('cac:PlannedDeliveryTransportEvent/cac:Location/cbc:ID', $consignment))
-                ->setDescripcion($xml->getValue('cbc:CarrierServiceInstructions', $consignment))
-                ->setValorCargaEfectiva($this->getFloat('cac:DeliveryTerms/cbc:Amount', $consignment))
-                ->setValorCargaNominal($this->getFloat('cbc:DeclaredForCarriageValueAmount', $consignment))
-                ->setVehiculos($vehiculos);
-        }
-
-        return (new TransporteCarga())
-            ->setOrigen($this->getTransportAddress($xml->getNode('cac:Despatch/cac:DespatchAddress', $delivery)))
-            ->setDestino($this->getTransportAddress($xml->getNode('cac:DeliveryLocation/cac:Address', $delivery)))
-            ->setDetalleViaje($xml->getValue('cac:Despatch/cbc:Instructions', $delivery))
-            ->setValorReferencial($this->getFloat('cac:DeliveryTerms[cbc:ID="01"]/cbc:Amount', $delivery))
-            ->setValorCargaEfectiva($this->getFloat('cac:DeliveryTerms[cbc:ID="02"]/cbc:Amount', $delivery))
-            ->setValorCargaUtil($this->getFloat('cac:DeliveryTerms[cbc:ID="03"]/cbc:Amount', $delivery))
-            ->setTramos($tramos !== [] ? $tramos : null);
-    }
-
-    private function getTransportAddress(?DOMElement $node): ?Address
-    {
-        if ($node === null) {
-            return null;
-        }
-
-        return (new Address())
-            ->setUbigueo($this->reader->getValue('cbc:ID', $node))
-            ->setDireccion($this->reader->getValue('cac:AddressLine/cbc:Line', $node));
     }
 }
