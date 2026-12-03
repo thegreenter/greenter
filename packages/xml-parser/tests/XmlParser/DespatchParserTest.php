@@ -34,7 +34,6 @@ class DespatchParserTest extends TestCase
         /** @var Despatch $parsed */
         $parsed = (new DespatchParser())->parse($xml);
 
-        $this->assertSame('2022', $parsed->getVersion());
         $this->assertSame($xml, $this->build($parsed));
     }
 

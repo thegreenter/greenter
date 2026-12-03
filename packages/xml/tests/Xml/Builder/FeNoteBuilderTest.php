@@ -28,8 +28,7 @@ class FeNoteBuilderTest extends TestCase
     {
         /**@var $note Note*/
         $note = $this->createDocument(NoteStore::class);
-        $note->setUblVersion('2.1')
-            ->setMtoOperExoneradas(100)
+        $note->setMtoOperExoneradas(100)
             ->setMtoOperInafectas(50);
 
         $xml = $this->build($note);
@@ -45,8 +44,7 @@ class FeNoteBuilderTest extends TestCase
         /**@var $note Note*/
         $note = $this->createDocument(NoteStore::class);
         $note->setTipoDoc('08');
-        $note->setUblVersion('2.1')
-            ->setMtoOperExoneradas(100)
+        $note->setMtoOperExoneradas(100)
             ->setMtoOperInafectas(50);
 
         $xml = $this->build($note);
@@ -65,7 +63,6 @@ class FeNoteBuilderTest extends TestCase
         /**@var $note Note*/
         $note = $this->createDocument(NoteStore::class);
         $note->setTipoDoc($tipo);
-        $note->setUblVersion('2.1');
 
         $this->assertContrato($this->build($this->conContrato($note)));
     }
@@ -81,7 +78,6 @@ class FeNoteBuilderTest extends TestCase
         /**@var $note Note*/
         $note = $this->createDocument(NoteStore::class);
         $note->setTipoDoc($tipo);
-        $note->setUblVersion('2.1');
         $note->getDetails()[0]->setAtributos([
             (new DetailAttribute())->setCode('7022')->setName('Indicador de bien normalizado')->setValue('0'),
             (new DetailAttribute())->setCode('7020')->setName('Partida arancelaria'),

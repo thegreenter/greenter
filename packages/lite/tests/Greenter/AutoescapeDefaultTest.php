@@ -48,7 +48,6 @@ class AutoescapeDefaultTest extends TestCase
     {
         /** @var Invoice $invoice */
         $invoice = (new GeneratorFactory())->create(InvoiceFullStore::class)->create();
-        $invoice->setUblVersion('2.1');
         $invoice->getClient()->getAddress()->setUrbanizacion(self::TEXT);
 
         return (string)$builder->build($invoice);

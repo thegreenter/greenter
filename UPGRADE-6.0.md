@@ -76,16 +76,29 @@ por ese aviso después de actualizar.
 Se eliminan los formatos que SUNAT ya no acepta: factura, boleta y notas en UBL 2.0 y la guía de remisión
 anterior a 2022.
 
+**`greenter/core`**
+
+Se eliminan la versión del formato y los campos que solo usaban los formatos eliminados (sus getters y setters):
+
+| Modelo | Campo eliminado | Usar |
+|---|---|---|
+| `BaseSale` (factura, boleta y notas) | `ublVersion` | (siempre UBL 2.1, quitar `setUblVersion()`) |
+| `Invoice` | `sumDsctoGlobal`, `mtoDescuentos` | `sumOtrosDescuentos`, `descuentos` (`Charge`) |
+| `Invoice` | `mtoCargos` | `sumOtrosCargos`, `cargos` (`Charge`) |
+| `Invoice` | `guiaEmbebida` (y la clase `EmbededDespatch`) | `guias` (guía de remisión relacionada) |
+| `SaleDetail` | `descuento` | `descuentos` (`Charge`) |
+| `Detraction` | `valueRef` | - |
+| `Despatch` | `version` | (siempre formato 2022, quitar `setVersion()`) |
+| `Despatch` | `docBaja`, `relDoc` | `addDocs` (`AdditionalDoc`) |
+| `Shipment` | `numContenedor` | `contenedores` (`Contenedor`) |
+| `Shipment` | `codPuerto` | `puerto` (`Puerto`) |
+| `Shipment` | `indTransbordo` | `indicadores` |
+| `Transportist` | `placa` | `Shipment::vehiculo` (`Vehicle`) |
+| `Transportist` | `choferTipoDoc`, `choferDoc` | `Shipment::choferes` (`Driver`) |
+
 **`greenter/xml`**
 
-- Factura, boleta y notas se generan siempre en UBL 2.1: `BaseSale::getUblVersion()` ya no elige la plantilla
-  (con `setUblVersion('2.0')` también se genera UBL 2.1).
-- La guía de remisión se genera siempre en el formato 2022: `Despatch::getVersion()` ya no elige la plantilla
-  (sin `setVersion('2022')` también se genera el formato 2022). Los campos de la guía anterior
-  (`Despatch::docBaja` y `relDoc`, `Shipment::numContenedor`, `codPuerto` e `indTransbordo`,
-  `Transportist::placa`, `choferTipoDoc` y `choferDoc`) no se escriben en el XML: usar `addDocs`,
-  `contenedores`, `puerto`, `indicadores`, `vehiculo` y `choferes`. La guía embebida en la factura
-  (`Invoice::guiaEmbebida`) tampoco se escribe.
+- Factura, boleta y notas se generan siempre en UBL 2.1 y la guía de remisión en el formato 2022.
 - Las plantillas vigentes toman su nombre básico. Solo afecta a quien carga las plantillas de `Templates/` por su
   nombre (ejm: con un `TwigBuilder` propio):
 
@@ -133,8 +146,7 @@ modelo leído es igual al original.
 - Los campos se leen con su significado en UBL 2.1: por ejemplo, `cbc:AllowanceTotalAmount` es
   `sumOtrosDescuentos` y `cbc:ChargeTotalAmount` es `sumOtrosCargos` (en UBL 2.0 se leían como `sumDsctoGlobal` y
   `mtoOtrosTributos`); en la dirección, `cbc:CityName` es la provincia y `cbc:CountrySubentity` el departamento.
-  Los campos que no existen en 2.1 (`sumDsctoGlobal`, `mtoDescuentos`, `SaleDetail::descuento`, guía embebida, etc.)
-  quedan en `null`.
+  Los campos que no existen en 2.1 se eliminan del modelo (ver [Solo formatos vigentes](#solo-formatos-vigentes-ubl-21-y-guía-de-remisión-2022)).
 
 Para leer XML UBL 2.0 o guías anteriores a 2022, seguir usando `greenter/xml-parser` `^5.5`.
 

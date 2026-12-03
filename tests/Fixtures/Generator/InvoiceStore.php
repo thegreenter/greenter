@@ -61,8 +61,6 @@ class InvoiceStore implements DocumentGeneratorInterface
             ->setCompra('0000123232')
             ->setTotalAnticipos(120.24)
             ->setMtoOperGratuitas(12)
-            ->setSumDsctoGlobal(12)
-            ->setMtoDescuentos(23)
             ->setSumOtrosDescuentos(24)
             ->setPerception($perc)
             ->setCompany($this->shared->getCompany())
@@ -121,7 +119,6 @@ class InvoiceStore implements DocumentGeneratorInterface
             ->setUnidad('ZZ')
             ->setCantidad(2)
             ->setDescripcion('PRODUCTO ÁÍ 2')
-            ->setDescuento(1)
             ->setDescuentos([
                 (new Charge())
                     ->setCodTipo('00')

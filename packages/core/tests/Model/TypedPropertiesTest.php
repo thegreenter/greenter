@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Tests\Greenter\Model;
 
 use Greenter\Model\Company\Address;
-use Greenter\Model\Sale\Invoice;
-use Greenter\Model\Sale\Note;
 use Greenter\Model\Sale\SaleDetail;
 use Greenter\Model\Summary\Summary;
 use DateTimeImmutable;
@@ -57,8 +55,6 @@ class TypedPropertiesTest extends TestCase
     {
         $this->assertSame('PE', (new Address())->getCodigoPais());
         $this->assertSame('0000', (new Address())->getCodLocal());
-        $this->assertSame('2.1', (new Invoice())->getUblVersion());
-        $this->assertSame('2.1', (new Note())->getUblVersion());
         $this->assertSame(0.5, (new SaleDetail())->getFactorIcbper());
         $this->assertSame('PEN', (new Summary())->getMoneda());
     }

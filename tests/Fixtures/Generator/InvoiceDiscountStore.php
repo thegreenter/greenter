@@ -40,7 +40,6 @@ class InvoiceDiscountStore implements DocumentGeneratorInterface
     {
         $invoice = new Invoice();
         $invoice
-            ->setUblVersion('2.1')
             ->setCompany($this->shared->getCompany())
             ->setTipoDoc('01')
             ->setSerie('F001')

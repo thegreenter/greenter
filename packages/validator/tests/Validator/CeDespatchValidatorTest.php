@@ -29,15 +29,16 @@ class CeDespatchValidatorTest extends TestCase
         $this->assertEquals(0, $errors->count());
     }
 
-    public function testTransportistaSinPlacaNiConductor()
+    public function testTransportista()
     {
         $despatch = $this->getDespatch();
-        $transportista = $despatch->getEnvio()->getTransportista();
+        $this->assertNotNull($despatch->getEnvio()->getTransportista());
 
-        $this->assertNotNull($transportista);
-        $this->assertNull($transportista->getPlaca());
-        $this->assertNull($transportista->getChoferDoc());
-        $this->assertEquals(0, $this->getValidator()->validate($despatch)->count());
+        $despatch->getEnvio()->getTransportista()->setNumDoc('');
+        $errors = $this->getValidator()->validate($despatch);
+
+        $this->assertEquals(1, $errors->count());
+        $this->assertEquals('envio.transportista.numDoc', $errors->get(0)->getPropertyPath());
     }
 
     public function testNotValidDespatch()

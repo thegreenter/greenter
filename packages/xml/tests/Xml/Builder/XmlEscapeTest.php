@@ -34,7 +34,6 @@ class XmlEscapeTest extends TestCase
     {
         /** @var Invoice $invoice */
         $invoice = $this->createDocument(InvoiceFullStore::class);
-        $invoice->setUblVersion('2.1');
         $invoice->getCompany()->setRazonSocial(self::CDATA_TEXT);
         $invoice->getDetails()[0]->setDescripcion(self::CDATA_TEXT);
 
@@ -60,7 +59,6 @@ class XmlEscapeTest extends TestCase
     {
         /** @var Invoice $invoice */
         $invoice = $this->createDocument(InvoiceFullStore::class);
-        $invoice->setUblVersion('2.1');
         $invoice->setDireccionDestino((new Address())
             ->setUbigueo('230101')
             ->setUrbanizacion(self::PLAIN_TEXT)

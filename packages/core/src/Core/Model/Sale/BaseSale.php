@@ -23,11 +23,6 @@ class BaseSale implements DocumentInterface
     /**
      * @var string
      */
-    protected ?string $ublVersion = '2.1';
-
-    /**
-     * @var string
-     */
     protected ?string $tipoDoc = null;
 
     /**
@@ -206,26 +201,6 @@ class BaseSale implements DocumentInterface
      * @var Client[]|null
      */
     protected ?array $participantes = null;
-
-    /**
-     * @return string
-     */
-    public function getUblVersion(): ?string
-    {
-        return $this->ublVersion;
-    }
-
-    /**
-     * @param string $ublVersion
-     *
-     * @return $this
-     */
-    public function setUblVersion(?string $ublVersion): self
-    {
-        $this->ublVersion = $ublVersion;
-
-        return $this;
-    }
 
     /**
      * @return string

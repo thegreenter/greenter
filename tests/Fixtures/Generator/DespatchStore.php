@@ -104,8 +104,7 @@ class DespatchStore implements DocumentGeneratorInterface
         }
 
         $despatch = new Despatch();
-        $despatch->setVersion('2022')
-            ->setTipoDoc('09')
+        $despatch->setTipoDoc('09')
             ->setSerie('T001')
             ->setCorrelativo('123')
             ->setFechaEmision(new \DateTime())

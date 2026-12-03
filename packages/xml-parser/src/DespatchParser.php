@@ -75,8 +75,7 @@ class DespatchParser implements DocumentParserInterface
         [$serie, $correlativo] = $this->splitId($xml->getValue('cbc:ID'), 2);
 
         $despatch = new Despatch();
-        $despatch->setVersion('2022')
-            ->setTipoDoc($xml->getValue('cbc:DespatchAdviceTypeCode'))
+        $despatch->setTipoDoc($xml->getValue('cbc:DespatchAdviceTypeCode'))
             ->setSerie($serie)
             ->setCorrelativo($correlativo)
             ->setFechaEmision($this->getDate('cbc:IssueDate', null, 'cbc:IssueTime'))

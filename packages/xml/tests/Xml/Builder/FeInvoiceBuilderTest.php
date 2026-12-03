@@ -35,7 +35,6 @@ class FeInvoiceBuilderTest extends TestCase
     {
         /**@var $invoice Invoice*/
         $invoice = $this->createDocument(InvoiceFullStore::class);
-        $invoice->setUblVersion('2.1');
 
         $xml = $this->build($invoice);
 
@@ -46,9 +45,9 @@ class FeInvoiceBuilderTest extends TestCase
     }
 
     /**
-     * Sin setUblVersion() se genera UBL 2.1.
+     * Factura y boleta siempre en UBL 2.1.
      */
-    public function testDefaultUblVersion()
+    public function testUblVersion()
     {
         /**@var $invoice Invoice*/
         $invoice = $this->createDocument(InvoiceFullStore::class);
@@ -69,7 +68,6 @@ class FeInvoiceBuilderTest extends TestCase
     {
         /**@var $invoice Invoice*/
         $invoice = $this->createDocument(InvoiceFullStore::class);
-        $invoice->setUblVersion('2.1');
         $invoice->setDireccionEntrega((new Address())->setCodigoPais('US'));
 
         $xml = $this->build($invoice);
@@ -91,7 +89,6 @@ class FeInvoiceBuilderTest extends TestCase
     {
         /**@var $invoice Invoice*/
         $invoice = $this->createDocument(InvoiceFullStore::class);
-        $invoice->setUblVersion('2.1');
         $invoice->setDireccionEntrega((new Address())
             ->setUbigueo('150101')->setDistrito('LIMA')->setProvincia('LIMA')->setDepartamento('LIMA')
             ->setDireccion('ALGARROBOS 1650')->setCodigoPais('PE'));
@@ -111,7 +108,6 @@ class FeInvoiceBuilderTest extends TestCase
     {
         /**@var $invoice Invoice*/
         $invoice = $this->createDocument(InvoiceFullStore::class);
-        $invoice->setUblVersion('2.1');
         $invoice->setTipoDoc('03');
         $invoice->setDireccionDestino((new Address())
             ->setUbigueo('230101')->setUrbanizacion('ZOFRATACNA')->setProvincia('TACNA')
@@ -153,7 +149,6 @@ class FeInvoiceBuilderTest extends TestCase
     {
         /**@var $invoice Invoice*/
         $invoice = $this->createDocument(InvoiceFullStore::class);
-        $invoice->setUblVersion('2.1');
 
         $this->assertStringNotContainsString('<cac:PhysicalLocation>', $this->build($invoice));
     }
@@ -166,7 +161,6 @@ class FeInvoiceBuilderTest extends TestCase
     {
         /**@var $invoice Invoice*/
         $invoice = $this->createDocument(InvoiceFullStore::class);
-        $invoice->setUblVersion('2.1');
         $invoice->setDireccionEntrega((new Address())->setCodigoPais('US'));
         $invoice->setIncoterm('FOB');
 
@@ -187,7 +181,6 @@ class FeInvoiceBuilderTest extends TestCase
     {
         /**@var $invoice Invoice*/
         $invoice = $this->createDocument(InvoiceFullStore::class);
-        $invoice->setUblVersion('2.1');
 
         $this->assertStringNotContainsString('<cac:DeliveryTerms>', $this->build($invoice));
     }
@@ -196,7 +189,6 @@ class FeInvoiceBuilderTest extends TestCase
     {
         /**@var $invoice Invoice*/
         $invoice = $this->createDocument(InvoiceFullStore::class);
-        $invoice->setUblVersion('2.1');
         $invoice->setTipoOperacion('1004');
         $invoice->getDetails()[0]->setTransporteCarga((new TransporteCarga())
             ->setOrigen((new Address())->setUbigueo('150101')->setDireccion('AV. ARGENTINA 2450, LIMA'))
@@ -266,7 +258,6 @@ class FeInvoiceBuilderTest extends TestCase
     {
         /**@var $invoice Invoice*/
         $invoice = $this->createDocument(InvoiceFullStore::class);
-        $invoice->setUblVersion('2.1');
 
         $doc = new \DOMDocument();
         $doc->loadXML($this->build($invoice));
@@ -282,8 +273,7 @@ class FeInvoiceBuilderTest extends TestCase
     {
         /**@var $invoice Invoice*/
         $invoice = $this->createDocument(InvoiceFullStore::class);
-        $invoice->setUblVersion('2.1')
-            ->setTipoDoc($tipoDoc)
+        $invoice->setTipoDoc($tipoDoc)
             ->setTipoOperacion('0302')
             ->setAgenteVentas((new Client())->setTipoDoc('6')->setNumDoc('20100123456'))
             ->setMedioPago((new MedioPago())->setCodigo('006')->setAutorizacion('VISA-482913'));
@@ -315,7 +305,6 @@ class FeInvoiceBuilderTest extends TestCase
     {
         /**@var $invoice Invoice*/
         $invoice = $this->createDocument(InvoiceFullStore::class);
-        $invoice->setUblVersion('2.1');
         $xml = $this->build($invoice);
 
         $this->assertStringNotContainsString('<cac:AgentParty>', $xml);
@@ -326,7 +315,6 @@ class FeInvoiceBuilderTest extends TestCase
     {
         /**@var $invoice Invoice*/
         $invoice = $this->createDocument(InvoiceFullStore::class);
-        $invoice->setUblVersion('2.1');
 
         $this->assertContrato($this->build($this->conContrato($invoice)));
     }
@@ -335,7 +323,6 @@ class FeInvoiceBuilderTest extends TestCase
     {
         /**@var $invoice Invoice*/
         $invoice = $this->createDocument(InvoiceFullStore::class);
-        $invoice->setUblVersion('2.1');
         $xml = $this->build($invoice);
 
         $this->assertStringNotContainsString('<cac:ContractDocumentReference>', $xml);

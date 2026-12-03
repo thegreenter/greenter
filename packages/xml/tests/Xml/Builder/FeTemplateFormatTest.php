@@ -219,7 +219,6 @@ class FeTemplateFormatTest extends TestCase
     {
         /** @var Invoice $invoice */
         $invoice = $this->createDocument(InvoiceFullStore::class);
-        $invoice->setUblVersion('2.1');
 
         return $invoice;
     }
@@ -228,7 +227,6 @@ class FeTemplateFormatTest extends TestCase
     {
         /** @var Note $note */
         $note = $this->createDocument(NoteStore::class);
-        $note->setUblVersion('2.1');
 
         return $note;
     }

@@ -98,8 +98,7 @@ abstract class AbstractSaleParser implements DocumentParserInterface
         $xml = $this->reader;
         [$serie, $correlativo] = $this->splitId($xml->getValue('cbc:ID'), 2);
 
-        $sale->setUblVersion(self::UBL_VERSION)
-            ->setSerie($serie)
+        $sale->setSerie($serie)
             ->setCorrelativo($correlativo)
             ->setFechaEmision($this->getDate('cbc:IssueDate', null, 'cbc:IssueTime'))
             ->setTipoMoneda($xml->getValue('cbc:DocumentCurrencyCode'))

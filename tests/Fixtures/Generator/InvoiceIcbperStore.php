@@ -29,7 +29,6 @@ class InvoiceIcbperStore implements DocumentGeneratorInterface
     {
         $invoice = new Invoice();
         $invoice
-            ->setUblVersion('2.1')
             ->setTipoOperacion('0101')
             ->setTipoDoc('01')
             ->setSerie('F001')

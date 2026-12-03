@@ -39,7 +39,6 @@ class ImmutableDateTest extends TestCase
     {
         /** @var Invoice $invoice */
         $invoice = $this->createDocument(InvoiceFullStore::class);
-        $invoice->setUblVersion('2.1');
         $invoice->getDetails()[0]->setAtributos([
             (new DetailAttribute())
                 ->setCode('3050')
