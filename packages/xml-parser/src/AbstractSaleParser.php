@@ -46,8 +46,9 @@ abstract class AbstractSaleParser implements DocumentParserInterface
     /**
      * Subtotales del comprobante por código de tributo (catálogo 05): setters de BaseSale para la base imponible
      * (cbc:TaxableAmount) y el monto del tributo (cbc:TaxAmount).
+     * PHP guarda las claves numéricas como int; la búsqueda con el código leído del XML (string) las encuentra igual.
      *
-     * @var array<string, array{0: string|null, 1: string|null}>
+     * @var array<int, array{0: string|null, 1: string|null}>
      */
     private const TAX_TOTALS = [
         '1000' => ['setMtoOperGravadas', 'setMtoIGV'],

@@ -48,8 +48,9 @@ class SummaryParser implements DocumentParserInterface
 
     /**
      * Tributos por código (catálogo 05): modelo y setter del monto.
+     * PHP guarda las claves numéricas como int; la búsqueda con el código leído del XML (string) las encuentra igual.
      *
-     * @var array<string, array{0: string, 1: string}>
+     * @var array<int, array{0: string, 1: string}>
      */
     private const TAXES = [
         '1000' => [self::DETAIL, 'setMtoIGV'],
