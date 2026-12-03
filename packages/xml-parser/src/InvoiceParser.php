@@ -10,20 +10,12 @@ declare(strict_types=1);
 
 namespace Greenter\XmlParser;
 
-use DateTime;
 use DOMElement;
 use DOMNode;
-use DOMNodeList;
-use DOMXPath;
 use Greenter\Model\Client\Client;
 use Greenter\Model\Company\Address;
-use Greenter\Model\Company\Company;
 use Greenter\Model\DocumentInterface;
-use Greenter\Model\Sale\Contrato;
-use Greenter\Model\Sale\Detraction;
-use Greenter\Model\Sale\Document;
 use Greenter\Model\Sale\Invoice;
-use Greenter\Model\Sale\Legend;
 use Greenter\Model\Sale\MedioPago;
 use Greenter\Model\Sale\Prepayment;
 use Greenter\Model\Sale\SaleDetail;
@@ -31,444 +23,209 @@ use Greenter\Model\Sale\SalePerception;
 use Greenter\Model\Sale\TramoTransporte;
 use Greenter\Model\Sale\TransporteCarga;
 use Greenter\Model\Sale\VehiculoTransporte;
-use Greenter\Parser\DocumentParserInterface;
 
 /**
- * Class InvoiceParser.
- * @package Greenter\XmlParser
+ * Factura y boleta UBL 2.1 (cbc:UBLVersionID 2.1).
+ *
+ * Lee los campos que genera la plantilla invoice2.1 de greenter/xml: el XML generado desde el resultado es igual al
+ * original. Los XML UBL 2.0 no se soportan.
  */
-class InvoiceParser implements DocumentParserInterface
+class InvoiceParser extends AbstractSaleParser
 {
-    use XmlLoaderTrait;
-
     /**
-     * @param mixed $value
-     * @return DocumentInterface
+     * Códigos de percepción del catálogo 53.
      */
-    public function parse($value): ?DocumentInterface
-    {
-        $xpt = $this->getXpath($value);
-        $inv = new Invoice();
-        $docFac = explode('-', $this->defValue($xpt->query('/xt:Invoice/cbc:ID')));
-        $inv->setSerie($docFac[0])
-            ->setCorrelativo($docFac[1])
-            ->setTipoDoc($this->defValue($xpt->query('/xt:Invoice/cbc:InvoiceTypeCode')))
-            ->setTipoMoneda($this->defValue($xpt->query('/xt:Invoice/cbc:DocumentCurrencyCode')))
-            ->setFechaEmision(new DateTime($this->defValue($xpt->query('/xt:Invoice/cbc:IssueDate'))))
-            ->setCompany($this->getCompany($xpt))
-            ->setClient($this->getClient($xpt));
-
-        $ublVersion = $this->defValue($xpt->query('/xt:Invoice/cbc:UBLVersionID'));
-        if ($ublVersion !== '') {
-            $inv->setUblVersion($ublVersion);
-        }
-
-        $extensions = $xpt->query('/xt:Invoice/ext:UBLExtensions')->item(0);
-        $additional = $xpt->query('//sac:AdditionalInformation', $extensions)->item(0);
-        $this->loadTotals($inv, $xpt, $additional);
-        $this->loadTributos($inv, $xpt);
-        $monetaryTotal = $xpt->query('/xt:Invoice/cac:LegalMonetaryTotal')->item(0);
-        $inv->setTipoOperacion($this->defValue($xpt->query('sac:SUNATTransaction/cbc:ID', $additional)))
-            ->setSumDsctoGlobal((float)$this->defValue($xpt->query('cbc:AllowanceTotalAmount', $monetaryTotal), '0'))
-            ->setTotalAnticipos((float)$this->defValue($xpt->query('cbc:PrepaidAmount', $monetaryTotal), '0'))
-            ->setAnticipos(iterator_to_array($this->getPrepayments($xpt)))
-            ->setMtoOtrosTributos((float)$this->defValue($xpt->query('cbc:ChargeTotalAmount', $monetaryTotal), '0'))
-            ->setMtoImpVenta((float)$this->defValue($xpt->query('cbc:PayableAmount', $monetaryTotal), '0'))
-            ->setDetails(iterator_to_array($this->getDetails($xpt)))
-            ->setLegends(iterator_to_array($this->getLegends($xpt, $additional)));
-        $this->loadExtras($xpt, $inv);
-        $this->loadContrato($xpt, $inv);
-
-        return $inv;
-    }
+    private const PERCEPTION_CODES = ['51', '52', '53'];
 
     /**
      * @param mixed $value
      *
-     * @throws XmlParserException Si el contenido no es un XML válido
+     * @throws XmlParserException Si el contenido no es un XML válido o no es una factura UBL 2.1
      */
-    private function getXpath($value): DOMXPath
+    public function parse($value): ?DocumentInterface
     {
-        $xpt = $this->load($value)->getXpath();
-        $xpt->registerNamespace('xt', (string)$xpt->document->documentElement->namespaceURI);
+        $xml = $this->loadReader($value, ['Invoice']);
 
-        return $xpt;
+        $invoice = new Invoice();
+        $this->loadSale($invoice, 'InvoiceLine', 'InvoicedQuantity');
+
+        $type = $xml->getNode('cbc:InvoiceTypeCode');
+        $invoice->setTipoDoc($type !== null ? $type->nodeValue : null)
+            ->setTipoOperacion($type !== null && $type->hasAttribute('listID') ? $type->getAttribute('listID') : null)
+            ->setFecVencimiento($this->getDate('cbc:DueDate'))
+            ->setObservacion($xml->getValue('cbc:Note[not(@languageLocaleID)]'))
+            ->setAnticipos($this->getAnticipos())
+            ->setAgenteVentas($this->getAgenteVentas())
+            ->setSeller($this->getParty($xml->getNode('cac:SellerSupplierParty/cac:Party')))
+            ->setDireccionEntrega($this->getAddress($xml->getNode('cac:Delivery/cac:DeliveryLocation/cac:Address')))
+            ->setDireccionDestino($this->getAddress($xml->getNode('cac:AccountingCustomerParty/cac:Party/cac:PhysicalLocation/cac:Address')))
+            ->setIncoterm($xml->getValue('cac:DeliveryTerms/cbc:ID'))
+            ->setMedioPago($this->getMedioPago())
+            ->setDetraccion($this->getDetraccion());
+
+        $this->loadAllowanceCharges($invoice);
+        $this->loadTransporteCarga($invoice);
+
+        $total = $xml->getNode('cac:LegalMonetaryTotal');
+        $this->loadMonetaryTotal($invoice, $total);
+        $invoice->setValorVenta($this->getFloat('cbc:LineExtensionAmount', $total))
+            ->setSubTotal($this->getFloat('cbc:TaxInclusiveAmount', $total))
+            ->setSumOtrosDescuentos($this->getFloat('cbc:AllowanceTotalAmount', $total))
+            ->setTotalAnticipos($this->getFloat('cbc:PrepaidAmount', $total));
+
+        return $invoice;
     }
 
-    private function defValue(DOMNodeList $nodeList, string $default = '')
+    /**
+     * Anticipos: cac:AdditionalDocumentReference con cbc:DocumentStatusCode y su cac:PrepaidPayment.
+     *
+     * @return Prepayment[]|null
+     */
+    private function getAnticipos(): ?array
     {
-        if ($nodeList->length == 0) {
-            return $default;
+        $xml = $this->reader;
+        $payments = $xml->getNodes('cac:PrepaidPayment');
+        $anticipos = [];
+        foreach ($xml->getNodes('cac:AdditionalDocumentReference[cbc:DocumentStatusCode]') as $index => $node) {
+            $status = trim((string)$xml->getValue('cbc:DocumentStatusCode', $node));
+            $payment = $xml->getNode('cac:PrepaidPayment[normalize-space(cbc:ID)="'.$status.'"]') ?? $payments->item($index);
+            $anticipos[] = (new Prepayment())
+                ->setNroDocRel($xml->getValue('cbc:ID', $node))
+                ->setTipoDocRel($xml->getValue('cbc:DocumentTypeCode', $node))
+                ->setTotal($this->getFloat('cbc:PaidAmount', $payment));
         }
 
-        return $nodeList->item(0)->nodeValue;
+        return $anticipos !== [] ? $anticipos : null;
     }
 
-    private function defNodeAttribute(DOMNodeList $nodeList, string $attribute, string $default = '')
+    /**
+     * Agente de ventas (cac:AgentParty del emisor, tipo de operación 0302).
+     */
+    private function getAgenteVentas(): ?Client
     {
-        if ($nodeList->length == 0) {
-            return $default;
+        $id = $this->reader->getNode('cac:AccountingSupplierParty/cac:Party/cac:AgentParty/cac:PartyIdentification/cbc:ID');
+        if ($id === null) {
+            return null;
         }
 
-        $node = $nodeList->item(0);
-        if (!$node instanceof DOMElement) {
-            return $default;
-        }
-
-        return $node->getAttribute($attribute);
+        return (new Client())
+            ->setTipoDoc($id->getAttribute('schemeID'))
+            ->setNumDoc($id->nodeValue);
     }
 
-    private function loadTotals(Invoice $inv, DOMXPath $xpt, ?DOMNode $node = null)
+    /**
+     * Medio de pago (cac:PaymentMeans que no es de la detracción).
+     */
+    private function getMedioPago(): ?MedioPago
     {
-        if (empty($node)) {
-            return;
+        $xml = $this->reader;
+        $node = $xml->getNode('cac:PaymentMeans[not(cbc:ID="Detraccion")]');
+        if ($node === null) {
+            return null;
         }
 
-        $totals = $xpt->query('sac:AdditionalMonetaryTotal', $node);
-        foreach ($totals as $total) {
-            /**@var $total DOMElement*/
-            $id = trim($this->defValue($xpt->query('cbc:ID', $total)));
-            $val = (float)$this->defValue($xpt->query('cbc:PayableAmount', $total), '0');
-            switch ($id) {
-                case '1001':
-                    $inv->setMtoOperGravadas($val);
+        return (new MedioPago())
+            ->setCodigo($xml->getValue('cbc:PaymentMeansCode', $node))
+            ->setAutorizacion($xml->getValue('cbc:PaymentID', $node));
+    }
+
+    /**
+     * Cargos, descuentos y percepción globales (cac:AllowanceCharge del comprobante).
+     *
+     * La percepción se informa con cac:PaymentTerms (cbc:ID Percepcion) y un cargo con código del catálogo 53
+     * (51, 52 o 53); si ningún cargo tiene esos códigos, se toma el último, como lo escribe greenter/xml.
+     */
+    private function loadAllowanceCharges(Invoice $invoice): void
+    {
+        $xml = $this->reader;
+        $nodes = iterator_to_array($xml->getNodes('cac:AllowanceCharge'));
+        $perceptionTotal = $xml->getNode('cac:PaymentTerms[cbc:ID="Percepcion"]');
+        if ($perceptionTotal !== null) {
+            $charges = array_filter($nodes, fn (DOMNode $node) => trim((string)$xml->getValue('cbc:ChargeIndicator', $node)) === 'true');
+            $perception = null;
+            foreach ($charges as $key => $node) {
+                if (in_array(trim((string)$xml->getValue('cbc:AllowanceChargeReasonCode', $node)), self::PERCEPTION_CODES, true)) {
+                    $perception = $key;
                     break;
-                case '1002':
-                    $inv->setMtoOperInafectas($val);
-                    break;
-                case '1003':
-                    $inv->setMtoOperExoneradas($val);
-                    break;
-                case '1004':
-                    $inv->setMtoOperGratuitas($val);
-                    break;
-                case '2001':
-                    $inv->setPerception((new SalePerception())
-                        ->setCodReg($this->defNodeAttribute($xpt->query('cbc:ID', $total), 'schemeID'))
-                        ->setMto($val)
-                        ->setMtoBase((float)$this->defValue($xpt->query('sac:ReferenceAmount', $total), '0'))
-                        ->setMtoTotal((float)$this->defValue($xpt->query('sac:TotalAmount', $total), '0')));
-                    break;
-                case '2003':
-                    $inv->setDetraccion((new Detraction())
-                        ->setMount($val)
-                        ->setPercent((float)$this->defValue($xpt->query('cbc:Percent', $total), '0'))
-                        ->setValueRef((float)$this->defValue($xpt->query('sac:ReferenceAmount', $total), '0')));
-                    break;
-                case '2005':
-                    $inv->setMtoDescuentos($val);
-                    break;
+                }
+            }
+            $perception ??= array_key_last($charges);
+
+            $node = null;
+            if ($perception !== null) {
+                $node = $nodes[$perception];
+                unset($nodes[$perception]);
+            }
+            $invoice->setPerception((new SalePerception())
+                ->setCodReg($node !== null ? $xml->getValue('cbc:AllowanceChargeReasonCode', $node) : null)
+                ->setPorcentaje($this->getFloat('cbc:MultiplierFactorNumeric', $node))
+                ->setMto($this->getFloat('cbc:Amount', $node))
+                ->setMtoBase($this->getFloat('cbc:BaseAmount', $node))
+                ->setMtoTotal($this->getFloat('cbc:Amount', $perceptionTotal)));
+        }
+
+        $invoice->setCargos($this->getCharges($nodes, true))
+            ->setDescuentos($this->getCharges($nodes, false));
+    }
+
+    /**
+     * Detracción del servicio de transporte de carga (tipo de operación 1004) en cac:InvoiceLine/cac:Delivery.
+     */
+    private function loadTransporteCarga(Invoice $invoice): void
+    {
+        $xml = $this->reader;
+        foreach ($xml->getNodes('cac:InvoiceLine') as $index => $line) {
+            $delivery = $xml->getNode('cac:Delivery', $line);
+            $detail = $invoice->getDetails()[$index] ?? null;
+            if ($delivery !== null && $detail instanceof SaleDetail) {
+                $detail->setTransporteCarga($this->getTransporteCarga($delivery));
             }
         }
     }
 
-    private function loadTributos(Invoice $inv, DOMXPath $xpt)
+    private function getTransporteCarga(DOMElement $delivery): TransporteCarga
     {
-        $taxs = $xpt->query('/xt:Invoice/cac:TaxTotal');
-        foreach ($taxs as $tax) {
-            $name = $this->defValue($xpt->query('cac:TaxSubtotal/cac:TaxCategory/cac:TaxScheme/cbc:Name', $tax));
-            $val = (float)$this->defValue($xpt->query('cbc:TaxAmount', $tax), '0');
-            switch ($name) {
-                case 'IGV':
-                    $inv->setMtoIGV($val);
-                    break;
-                case 'ISC':
-                    $inv->setMtoISC($val);
-                    break;
-                case 'OTROS':
-                    $inv->setSumOtrosCargos($val);
-                    break;
-            }
-        }
-    }
-
-    private function getPrepayments(DOMXPath $xpt)
-    {
-        $nodes = $xpt->query('/xt:Invoice/cac:PrepaidPayment');
-        if ($nodes->length == 0) {
-            return;
-        }
-        foreach ($nodes as $node) {
-            yield (new Prepayment())
-                ->setTotal((float)$this->defValue($xpt->query('cbc:PaidAmount', $node), '0'))
-                ->setTipoDocRel($this->defNodeAttribute($xpt->query('cbc:ID', $node), 'schemeID'))
-                ->setNroDocRel($this->defValue($xpt->query('cbc:ID', $node)));
-        }
-    }
-
-    private function getLegends(DOMXPath $xpt, ?DOMNode $node = null)
-    {
-        if (empty($node)) {
-            return;
-        }
-
-        $legends = $xpt->query('sac:AdditionalProperty', $node);
-        foreach ($legends as $legend) {
-            /**@var $legend DOMElement*/
-            yield (new Legend())
-                ->setCode($this->defValue($xpt->query('cbc:ID', $legend)))
-                ->setValue($this->defValue($xpt->query('cbc:Value', $legend)));
-        }
-    }
-
-    private function getClient(DOMXPath $xp)
-    {
-        $node = $xp->query('/xt:Invoice/cac:AccountingCustomerParty')->item(0);
-
-        $cl = new Client();
-        $cl->setNumDoc($this->defValue($xp->query('cbc:CustomerAssignedAccountID', $node)))
-            ->setTipoDoc($this->defValue($xp->query('cbc:AdditionalAccountID', $node)))
-            ->setRznSocial($this->defValue($xp->query('cac:Party/cac:PartyLegalEntity/cbc:RegistrationName', $node)))
-            ->setAddress($this->getAddress($xp, $node));
-
-        return $cl;
-    }
-
-    private function getCompany(DOMXPath $xp)
-    {
-        $node = $xp->query('/xt:Invoice/cac:AccountingSupplierParty')->item(0);
-
-        $cl = new Company();
-        $cl->setRuc($this->defValue($xp->query('cbc:CustomerAssignedAccountID', $node)))
-            ->setNombreComercial($this->defValue($xp->query('cac:Party/cac:PartyName/cbc:Name', $node)))
-            ->setRazonSocial($this->defValue($xp->query('cac:Party/cac:PartyLegalEntity/cbc:RegistrationName', $node)))
-            ->setAddress($this->getAddress($xp, $node));
-
-        return $cl;
-    }
-
-    /**
-     * El contrato de colaboración empresarial (cac:ContractDocumentReference) y
-     * los otros participantes asociados a la transacción (cac:ShareholderParty
-     * del adquirente).
-     */
-    private function loadContrato(DOMXPath $xpt, Invoice $inv)
-    {
-        $node = $xpt->query('/xt:Invoice/cac:ContractDocumentReference')->item(0);
-        if ($node !== null) {
-            $descripcion = $this->defValue($xpt->query('cbc:DocumentDescription', $node));
-            $porcentaje = $this->defValue($xpt->query('cac:IssuerParty/cac:PartyLegalEntity/cac:ShareholderParty/cbc:PartecipationPercent', $node));
-            $inv->setContrato((new Contrato())
-                ->setNumero($this->defValue($xpt->query('cbc:ID', $node)))
-                ->setTipo($this->defValue($xpt->query('cbc:DocumentTypeCode', $node)))
-                ->setDescripcion($descripcion === '' ? null : $descripcion)
-                ->setPorcentaje($porcentaje === '' ? null : (float) $porcentaje));
-        }
-
-        $participantes = [];
-        foreach ($xpt->query('/xt:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cac:ShareholderParty/cac:Party') as $party) {
-            $participantes[] = (new Client())
-                ->setTipoDoc($this->defNodeAttribute($xpt->query('cac:PartyIdentification/cbc:ID', $party), 'schemeID'))
-                ->setNumDoc($this->defValue($xpt->query('cac:PartyIdentification/cbc:ID', $party)))
-                ->setRznSocial($this->defValue($xpt->query('cac:PartyLegalEntity/cbc:RegistrationName', $party)));
-        }
-        if ($participantes !== []) {
-            $inv->setParticipantes($participantes);
-        }
-    }
-
-    private function loadExtras(DOMXPath $xpt, Invoice $inv)
-    {
-        $inv->setCompra($this->defValue($xpt->query('/xt:Invoice/cac:OrderReference/cbc:ID')));
-        $fecVen = $this->defValue($xpt->query('/xt:Invoice/cac:PaymentMeans/cbc:PaymentDueDate'));
-        if (!empty($fecVen)) {
-            $inv->setFecVencimiento(new DateTime($fecVen));
-        }
-
-        $inv->setGuias(iterator_to_array($this->getGuias($xpt)));
-
-        $incoterm = $this->defValue($xpt->query('/xt:Invoice/cac:DeliveryTerms/cbc:ID'));
-        if ($incoterm !== '') {
-            $inv->setIncoterm($incoterm);
-        }
-
-        // El agente de ventas y el medio de pago con su número de autorización (tipo de operación 0302).
-        $agente = $xpt->query('/xt:Invoice/cac:AccountingSupplierParty/cac:Party/cac:AgentParty/cac:PartyIdentification/cbc:ID');
-        if ($agente->length > 0) {
-            $inv->setAgenteVentas((new Client())
-                ->setTipoDoc($this->defNodeAttribute($agente, 'schemeID'))
-                ->setNumDoc($this->defValue($agente)));
-        }
-        $medio = $xpt->query('/xt:Invoice/cac:PaymentMeans[cbc:PaymentID]')->item(0);
-        if ($medio !== null) {
-            $inv->setMedioPago((new MedioPago())
-                ->setCodigo($this->defValue($xpt->query('cbc:PaymentMeansCode', $medio)))
-                ->setAutorizacion($this->defValue($xpt->query('cbc:PaymentID', $medio))));
-        }
-    }
-
-    private function getGuias(DOMXPath $xpt)
-    {
-        $guias = $xpt->query('/xt:Invoice/cac:DespatchDocumentReference');
-        if ($guias->length == 0) {
-            return;
-        }
-
-        foreach ($guias as $guia) {
-            $item = new Document();
-            $item->setTipoDoc($this->defValue($xpt->query('cbc:DocumentTypeCode', $guia)));
-            $item->setNroDoc($this->defValue($xpt->query('cbc:ID', $guia)));
-
-            yield $item;
-        }
-    }
-
-    /**
-     * @param DOMXPath $xp
-     * @param DOMNode $node
-     * @return Address|null
-     */
-    private function getAddress(DOMXPath $xp, $node)
-    {
-        $nAd = $xp->query('cac:Party/cac:PostalAddress', $node);
-        if ($nAd->length > 0) {
-            $address = $nAd->item(0);
-
-            return (new Address())
-                ->setDireccion($this->defValue($xp->query('cbc:StreetName', $address)))
-                ->setDepartamento($this->defValue($xp->query('cbc:CityName', $address)))
-                ->setProvincia($this->defValue($xp->query('cbc:CountrySubentity', $address)))
-                ->setDistrito($this->defValue($xp->query('cbc:District', $address)))
-                ->setUbigueo($this->defValue($xp->query('cbc:ID', $address)));
-        }
-
-        return null;
-    }
-
-    private function getDetails(DOMXPath $xpt)
-    {
-        $nodes = $xpt->query('/xt:Invoice/cac:InvoiceLine');
-
-        foreach ($nodes as $node) {
-            $det = new SaleDetail();
-            $det->setCantidad((float)$this->defValue($xpt->query('cbc:InvoicedQuantity', $node), '0'))
-                ->setUnidad($this->defNodeAttribute($xpt->query('cbc:InvoicedQuantity', $node), 'unitCode'))
-                ->setMtoValorVenta((float)$this->defValue($xpt->query('cbc:LineExtensionAmount', $node)))
-                ->setMtoValorUnitario((float)$this->defValue($xpt->query('cac:Price/cbc:PriceAmount', $node)))
-                ->setDescripcion($this->defValue($xpt->query('cac:Item/cbc:Description', $node)))
-                ->setCodProducto($this->defValue($xpt->query('cac:Item/cac:SellersItemIdentification/cbc:ID', $node)))
-                ->setCodProdSunat($this->defValue($xpt->query('cac:Item/cac:CommodityClassification/cbc:ItemClassificationCode', $node)));
-
-            $this->loadTaxDetail($det, $xpt, $node);
-            $this->loadDescuentosDetail($det, $xpt, $node);
-            $this->loadPricesDetail($det, $xpt, $node);
-            $this->loadTransporteCarga($det, $xpt, $node);
-
-            yield $det;
-        }
-    }
-
-    /**
-     * Detracción del servicio de transporte de carga (tipo de operación 1004):
-     * campos 113 a 128 de «Factura2_0», en /Invoice/cac:InvoiceLine/cac:Delivery.
-     */
-    private function loadTransporteCarga(SaleDetail $detail, DOMXPath $xpt, DOMNode $detailNode)
-    {
-        $delivery = $xpt->query('cac:Delivery', $detailNode)->item(0);
-        if ($delivery === null) {
-            return;
-        }
-        $direccion = function (string $path) use ($xpt, $delivery) {
-            $node = $xpt->query($path, $delivery)->item(0);
-
-            return $node === null ? null : (new Address())
-                ->setUbigueo($this->defValue($xpt->query('cbc:ID', $node)))
-                ->setDireccion($this->defValue($xpt->query('cac:AddressLine/cbc:Line', $node)));
-        };
+        $xml = $this->reader;
         $tramos = [];
-        foreach ($xpt->query('cac:Shipment/cac:Consignment', $delivery) as $consignment) {
+        foreach ($xml->getNodes('cac:Shipment/cac:Consignment', $delivery) as $consignment) {
             $vehiculos = [];
-            foreach ($xpt->query('cac:TransportHandlingUnit', $consignment) as $unit) {
-                $retorno = $this->defValue($xpt->query('cac:TransportEquipment/cbc:ReturnabilityIndicator', $unit));
+            foreach ($xml->getNodes('cac:TransportHandlingUnit', $consignment) as $unit) {
+                $retorno = $xml->getValue('cac:TransportEquipment/cbc:ReturnabilityIndicator', $unit);
                 $vehiculos[] = (new VehiculoTransporte())
-                    ->setConfiguracion($this->nullableValue($xpt->query('cac:TransportEquipment/cbc:SizeTypeCode', $unit)))
-                    ->setCargaUtil($this->nullableFloat($xpt->query('cac:MeasurementDimension[cbc:AttributeID="01"]/cbc:Measure', $unit)))
-                    ->setCargaEfectiva($this->nullableFloat($xpt->query('cac:MeasurementDimension[cbc:AttributeID="02"]/cbc:Measure', $unit)))
-                    ->setValorReferencialTm($this->nullableFloat($xpt->query('cac:TransportEquipment/cac:Delivery/cac:DeliveryTerms/cbc:Amount', $unit)))
-                    ->setRetornoVacio($retorno === '' ? null : trim($retorno) === 'true');
+                    ->setConfiguracion($xml->getValue('cac:TransportEquipment/cbc:SizeTypeCode', $unit))
+                    ->setCargaUtil($this->getFloat('cac:MeasurementDimension[cbc:AttributeID="01"]/cbc:Measure', $unit))
+                    ->setCargaEfectiva($this->getFloat('cac:MeasurementDimension[cbc:AttributeID="02"]/cbc:Measure', $unit))
+                    ->setValorReferencialTm($this->getFloat('cac:TransportEquipment/cac:Delivery/cac:DeliveryTerms/cbc:Amount', $unit))
+                    ->setRetornoVacio($retorno === null ? null : trim($retorno) === 'true');
             }
             $tramos[] = (new TramoTransporte())
-                ->setId($this->nullableValue($xpt->query('cbc:ID', $consignment)))
-                ->setUbigeoOrigen($this->nullableValue($xpt->query('cac:PlannedPickupTransportEvent/cac:Location/cbc:ID', $consignment)))
-                ->setUbigeoDestino($this->nullableValue($xpt->query('cac:PlannedDeliveryTransportEvent/cac:Location/cbc:ID', $consignment)))
-                ->setDescripcion($this->nullableValue($xpt->query('cbc:CarrierServiceInstructions', $consignment)))
-                ->setValorCargaEfectiva($this->nullableFloat($xpt->query('cac:DeliveryTerms/cbc:Amount', $consignment)))
-                ->setValorCargaNominal($this->nullableFloat($xpt->query('cbc:DeclaredForCarriageValueAmount', $consignment)))
+                ->setId($xml->getValue('cbc:ID', $consignment))
+                ->setUbigeoOrigen($xml->getValue('cac:PlannedPickupTransportEvent/cac:Location/cbc:ID', $consignment))
+                ->setUbigeoDestino($xml->getValue('cac:PlannedDeliveryTransportEvent/cac:Location/cbc:ID', $consignment))
+                ->setDescripcion($xml->getValue('cbc:CarrierServiceInstructions', $consignment))
+                ->setValorCargaEfectiva($this->getFloat('cac:DeliveryTerms/cbc:Amount', $consignment))
+                ->setValorCargaNominal($this->getFloat('cbc:DeclaredForCarriageValueAmount', $consignment))
                 ->setVehiculos($vehiculos);
         }
 
-        $detail->setTransporteCarga((new TransporteCarga())
-            ->setOrigen($direccion('cac:Despatch/cac:DespatchAddress'))
-            ->setDestino($direccion('cac:DeliveryLocation/cac:Address'))
-            ->setDetalleViaje($this->nullableValue($xpt->query('cac:Despatch/cbc:Instructions', $delivery)))
-            ->setValorReferencial($this->nullableFloat($xpt->query('cac:DeliveryTerms[cbc:ID="01"]/cbc:Amount', $delivery)))
-            ->setValorCargaEfectiva($this->nullableFloat($xpt->query('cac:DeliveryTerms[cbc:ID="02"]/cbc:Amount', $delivery)))
-            ->setValorCargaUtil($this->nullableFloat($xpt->query('cac:DeliveryTerms[cbc:ID="03"]/cbc:Amount', $delivery)))
-            ->setTramos($tramos));
+        return (new TransporteCarga())
+            ->setOrigen($this->getTransportAddress($xml->getNode('cac:Despatch/cac:DespatchAddress', $delivery)))
+            ->setDestino($this->getTransportAddress($xml->getNode('cac:DeliveryLocation/cac:Address', $delivery)))
+            ->setDetalleViaje($xml->getValue('cac:Despatch/cbc:Instructions', $delivery))
+            ->setValorReferencial($this->getFloat('cac:DeliveryTerms[cbc:ID="01"]/cbc:Amount', $delivery))
+            ->setValorCargaEfectiva($this->getFloat('cac:DeliveryTerms[cbc:ID="02"]/cbc:Amount', $delivery))
+            ->setValorCargaUtil($this->getFloat('cac:DeliveryTerms[cbc:ID="03"]/cbc:Amount', $delivery))
+            ->setTramos($tramos !== [] ? $tramos : null);
     }
 
-    private function nullableValue(DOMNodeList $nodeList): ?string
+    private function getTransportAddress(?DOMElement $node): ?Address
     {
-        $value = $this->defValue($nodeList);
-
-        return $value === '' ? null : $value;
-    }
-
-    private function nullableFloat(DOMNodeList $nodeList): ?float
-    {
-        $value = $this->defValue($nodeList);
-
-        return $value === '' ? null : (float) $value;
-    }
-
-    private function loadTaxDetail(SaleDetail $detail, DOMXPath $xpt, DOMNode $detailNode)
-    {
-        $taxs = $xpt->query('cac:TaxTotal', $detailNode);
-        foreach ($taxs as $tax) {
-            $name = $this->defValue($xpt->query('cac:TaxSubtotal/cac:TaxCategory/cac:TaxScheme/cbc:Name', $tax));
-            $val = (float)$this->defValue($xpt->query('cbc:TaxAmount', $tax), '0');
-            switch ($name) {
-                case 'IGV':
-                    $detail->setIgv($val)
-                           ->setTipAfeIgv($this->defValue($xpt->query('cac:TaxSubtotal/cac:TaxCategory/cbc:TaxExemptionReasonCode', $tax)));
-                    break;
-                case 'ISC':
-                    $detail->setIsc($val)
-                           ->setTipSisIsc($this->defValue($xpt->query('cac:TaxSubtotal/cac:TaxCategory/cbc:TierRange', $tax)));
-                    break;
-            }
+        if ($node === null) {
+            return null;
         }
-    }
 
-    private function loadDescuentosDetail(SaleDetail $detail, DOMXPath $xpt, DOMNode $detailNode)
-    {
-        $descs = $xpt->query('cac:AllowanceCharge', $detailNode);
-        foreach ($descs as $desc) {
-            $charge = $this->defValue($xpt->query('cbc:ChargeIndicator', $desc));
-            $charge = trim($charge);
-            if ($charge == 'false') {
-                $val = (float)$this->defValue($xpt->query('cbc:Amount', $desc), '0');
-                $detail->setDescuento($val);
-            }
-        }
-    }
-
-    private function loadPricesDetail(SaleDetail $detail, DOMXPath $xpt, DOMNode $detailNode)
-    {
-        $prices = $xpt->query('cac:PricingReference', $detailNode);
-        foreach ($prices as $price) {
-            $code = $this->defValue($xpt->query('cac:AlternativeConditionPrice/cbc:PriceTypeCode', $price));
-            $value = (float)$this->defValue($xpt->query('cac:AlternativeConditionPrice/cbc:PriceAmount', $price), '0');
-            $code = trim($code);
-
-            switch ($code) {
-                case '01':
-                    $detail->setMtoPrecioUnitario($value);
-                    break;
-                case '02':
-                    $detail->setMtoValorGratuito($value);
-                    break;
-            }
-        }
+        return (new Address())
+            ->setUbigueo($this->reader->getValue('cbc:ID', $node))
+            ->setDireccion($this->reader->getValue('cac:AddressLine/cbc:Line', $node));
     }
 }
