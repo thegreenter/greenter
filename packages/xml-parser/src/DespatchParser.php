@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Greenter\XmlParser;
 
 use DateTime;
-use DateTimeZone;
 use DOMElement;
 use DOMNode;
 use Greenter\Model\Client\Client;
@@ -23,7 +22,6 @@ use Greenter\Model\Despatch\Transportist;
 use Greenter\Model\Despatch\Vehicle;
 use Greenter\Model\DocumentInterface;
 use Greenter\Model\Sale\DetailAttribute;
-use Greenter\Model\TimeZonePe;
 use Greenter\Parser\DocumentParserInterface;
 use Greenter\XmlUtils\XPathReader;
 
@@ -39,6 +37,7 @@ use Greenter\XmlUtils\XPathReader;
 class DespatchParser implements DocumentParserInterface
 {
     use XmlLoaderTrait;
+    use ValueConverterTrait;
 
     /**
      * cbc:CustomizationID de la guía 2022.
@@ -73,7 +72,7 @@ class DespatchParser implements DocumentParserInterface
             ));
         }
 
-        [$serie, $correlativo] = array_pad(explode('-', (string)$xml->getValue('cbc:ID'), 2), 2, null);
+        [$serie, $correlativo] = $this->splitId($xml->getValue('cbc:ID'), 2);
 
         $despatch = new Despatch();
         $despatch->setVersion('2022')
@@ -381,28 +380,19 @@ class DespatchParser implements DocumentParserInterface
 
     private function getDate(string $query, ?DOMNode $context = null, ?string $timeQuery = null): ?DateTime
     {
-        $date = $this->reader->getValue($query, $context);
-        if ($date === null || $date === '') {
-            return null;
-        }
-
         $time = $timeQuery !== null ? $this->reader->getValue($timeQuery, $context) : null;
 
-        return new DateTime($time ? "$date $time" : $date, new DateTimeZone(TimeZonePe::DEFAULT));
+        return $this->toDate($this->reader->getValue($query, $context), $time);
     }
 
     private function getFloat(string $query, ?DOMNode $context): ?float
     {
-        $value = $this->reader->getValue($query, $context);
-
-        return $value !== null && $value !== '' ? (float)$value : null;
+        return $this->toFloat($this->reader->getValue($query, $context));
     }
 
     private function getInt(string $query, ?DOMNode $context): ?int
     {
-        $value = $this->reader->getValue($query, $context);
-
-        return $value !== null && $value !== '' ? (int)$value : null;
+        return $this->toInt($this->reader->getValue($query, $context));
     }
 
     /**

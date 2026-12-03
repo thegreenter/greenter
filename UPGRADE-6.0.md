@@ -112,6 +112,20 @@ modelo leído es igual al original.
 
 Para leer XML UBL 2.0 o guías anteriores a 2022, seguir usando `greenter/xml-parser` `^5.5`.
 
+### Resumen, baja, retención y percepción
+
+`SummaryParser`, `VoidedParser`, `RetentionParser` y `PerceptionParser` (formatos UBL 2.0 vigentes) también leen
+todos los campos que genera `greenter/xml`. Cambios de comportamiento:
+
+- Las fechas se leen en la hora de Perú, también en `ReceiptParser`. Antes, con el servidor en una zona horaria
+  distinta (ejm: UTC), la fecha del resumen o de la baja podía cambiar de día, y con ella `getXmlId()` y `getName()`.
+- Un XML de otro tipo de comprobante lanza `XmlParserException`.
+- Retención y percepción: `cbc:CityName` es la provincia y `cbc:CountrySubentity` el departamento (estaban
+  invertidos). Si un documento relacionado no tiene `sac:SUNATRetentionInformation` / `sac:SUNATPerceptionInformation`
+  (ejm: una nota de crédito), `impRetenido`/`impPercibido`, `impPagar`/`impCobrar`, la fecha y el tipo de cambio
+  quedan en `null` (antes 0 y la fecha actual). Sin pagos/cobros, `getPagos()`/`getCobros()` devuelven `null` (antes `[]`).
+- Los textos ausentes en el XML (ejm: nombre comercial, observación) quedan en `null` (antes cadena vacía).
+
 ## `greenter/xml-utils`
 
 Nuevo paquete (solo requiere `ext-dom`) con las utilidades XML que antes estaban repetidas en `ws`, `xml-parser`,

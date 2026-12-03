@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Greenter\XmlParser;
 
 use DateTime;
-use DateTimeZone;
 use DOMElement;
 use DOMNode;
 use Greenter\Model\Client\Client;
@@ -21,7 +20,6 @@ use Greenter\Model\Sale\Document;
 use Greenter\Model\Sale\Legend;
 use Greenter\Model\Sale\PaymentTerms;
 use Greenter\Model\Sale\SaleDetail;
-use Greenter\Model\TimeZonePe;
 use Greenter\Parser\DocumentParserInterface;
 use Greenter\XmlUtils\XPathReader;
 
@@ -36,6 +34,7 @@ use Greenter\XmlUtils\XPathReader;
 abstract class AbstractSaleParser implements DocumentParserInterface
 {
     use XmlLoaderTrait;
+    use ValueConverterTrait;
 
     /**
      * Única versión UBL soportada (cbc:UBLVersionID).
@@ -78,7 +77,7 @@ abstract class AbstractSaleParser implements DocumentParserInterface
     protected function loadSale(BaseSale $sale, string $lineName, string $quantityName): void
     {
         $xml = $this->reader;
-        [$serie, $correlativo] = array_pad(explode('-', (string)$xml->getValue('cbc:ID'), 2), 2, null);
+        [$serie, $correlativo] = $this->splitId($xml->getValue('cbc:ID'), 2);
 
         $sale->setUblVersion(self::UBL_VERSION)
             ->setSerie($serie)
@@ -254,14 +253,9 @@ abstract class AbstractSaleParser implements DocumentParserInterface
 
     protected function getDate(string $query, ?DOMNode $context = null, ?string $timeQuery = null): ?DateTime
     {
-        $date = $this->reader->getValue($query, $context);
-        if ($date === null || trim($date) === '') {
-            return null;
-        }
-
         $time = $timeQuery !== null ? $this->reader->getValue($timeQuery, $context) : null;
 
-        return new DateTime($time ? trim($date).' '.trim($time) : trim($date), new DateTimeZone(TimeZonePe::DEFAULT));
+        return $this->toDate($this->reader->getValue($query, $context), $time);
     }
 
     protected function getFloat(string $query, ?DOMNode $context): ?float
@@ -270,9 +264,7 @@ abstract class AbstractSaleParser implements DocumentParserInterface
             return null;
         }
 
-        $value = $this->reader->getValue($query, $context);
-
-        return $value !== null && trim($value) !== '' ? (float)$value : null;
+        return $this->toFloat($this->reader->getValue($query, $context));
     }
 
     /**

@@ -611,31 +611,6 @@ parameters:
 			path: packages/ws/src/Ws/Zip/ZipFly.php
 
 		-
-			message: "#^Method Greenter\\\\XmlParser\\\\PerceptionParser\\:\\:getAddress\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/xml-parser/src/PerceptionParser.php
-
-		-
-			message: "#^Method Greenter\\\\XmlParser\\\\PerceptionParser\\:\\:getClient\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/xml-parser/src/PerceptionParser.php
-
-		-
-			message: "#^Method Greenter\\\\XmlParser\\\\PerceptionParser\\:\\:getCompany\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/xml-parser/src/PerceptionParser.php
-
-		-
-			message: "#^Method Greenter\\\\XmlParser\\\\PerceptionParser\\:\\:getDetails\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/xml-parser/src/PerceptionParser.php
-
-		-
-			message: "#^Method Greenter\\\\XmlParser\\\\PerceptionParser\\:\\:getPayments\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/xml-parser/src/PerceptionParser.php
-
-		-
 			message: "#^Method Greenter\\\\XmlParser\\\\ReceiptParser\\:\\:getAddress\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: packages/xml-parser/src/ReceiptParser.php
@@ -654,51 +629,6 @@ parameters:
 			message: "#^Method Greenter\\\\XmlParser\\\\ReceiptParser\\:\\:loadFromDetail\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: packages/xml-parser/src/ReceiptParser.php
-
-		-
-			message: "#^Method Greenter\\\\XmlParser\\\\RetentionParser\\:\\:getAddress\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/xml-parser/src/RetentionParser.php
-
-		-
-			message: "#^Method Greenter\\\\XmlParser\\\\RetentionParser\\:\\:getClient\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/xml-parser/src/RetentionParser.php
-
-		-
-			message: "#^Method Greenter\\\\XmlParser\\\\RetentionParser\\:\\:getCompany\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/xml-parser/src/RetentionParser.php
-
-		-
-			message: "#^Method Greenter\\\\XmlParser\\\\RetentionParser\\:\\:getDetails\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/xml-parser/src/RetentionParser.php
-
-		-
-			message: "#^Method Greenter\\\\XmlParser\\\\RetentionParser\\:\\:getPayments\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/xml-parser/src/RetentionParser.php
-
-		-
-			message: "#^Method Greenter\\\\XmlParser\\\\SummaryParser\\:\\:getCompany\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/xml-parser/src/SummaryParser.php
-
-		-
-			message: "#^Method Greenter\\\\XmlParser\\\\SummaryParser\\:\\:getDetails\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/xml-parser/src/SummaryParser.php
-
-		-
-			message: "#^Method Greenter\\\\XmlParser\\\\VoidedParser\\:\\:getCompany\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/xml-parser/src/VoidedParser.php
-
-		-
-			message: "#^Method Greenter\\\\XmlParser\\\\VoidedParser\\:\\:getDetails\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/xml-parser/src/VoidedParser.php
 
 		-
 			message: "#^Method Greenter\\\\XmlUtils\\\\XPathReader\\:\\:getNodes\\(\\) return type with generic class DOMNodeList does not specify its types\\: TNode$#"

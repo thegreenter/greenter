@@ -1,180 +1,76 @@
 <?php
-/**
- * Created by PhpStorm.
- * User: Administrador
- * Date: 29/01/2018
- * Time: 01:25 PM
- */
 
 declare(strict_types=1);
 
 namespace Greenter\XmlParser;
 
-use DateTime;
 use DOMElement;
-use DOMNode;
-use Greenter\Model\Client\Client;
-use Greenter\Model\Company\Address;
-use Greenter\Model\Company\Company;
 use Greenter\Model\DocumentInterface;
-use Greenter\Model\Retention\Exchange;
-use Greenter\Model\Retention\Payment;
 use Greenter\Model\Retention\Retention;
 use Greenter\Model\Retention\RetentionDetail;
-use Greenter\Parser\DocumentParserInterface;
-use Greenter\XmlUtils\XPathReader;
 
-class RetentionParser implements DocumentParserInterface
+/**
+ * Comprobante de retención (UBL 2.0, cbc:CustomizationID 1.0).
+ *
+ * Lee los campos que genera la plantilla retention de greenter/xml: el XML generado desde el resultado es igual al
+ * original.
+ */
+class RetentionParser extends AbstractRetentionParser
 {
-    use XmlLoaderTrait;
-
-    /**
-     * @var XPathReader
-     */
-    private $reader;
-
-    /**
-     * @var DOMElement
-     */
-    private $rootNode;
-
     /**
      * @param mixed $value
-     * @return DocumentInterface
+     *
+     * @throws XmlParserException Si el contenido no es un XML válido o no es un comprobante de retención
      */
     public function parse($value): ?DocumentInterface
     {
-        $this->reader = $this->load($value);
-        $xml = $this->reader;
-        $root = $this->rootNode = $xml->getXpath()->document->documentElement;
+        $xml = $this->loadReader($value, 'Retention');
+        [$serie, $correlativo] = $this->getSerieCorrelativo();
 
-        $idNum = explode('-', $xml->getValue('cbc:ID', null, ''));
-        $retention = new Retention();
-        $retention->setSerie($idNum[0])
-            ->setCorrelativo($idNum[1])
-            ->setFechaEmision(new DateTime($xml->getValue('cbc:IssueDate', null, '')))
+        $details = [];
+        foreach ($xml->getNodes('sac:SUNATRetentionDocumentReference') as $node) {
+            /** @var DOMElement $node */
+            $details[] = $this->getDetail($node);
+        }
+
+        return (new Retention())
+            ->setSerie($serie)
+            ->setCorrelativo($correlativo)
+            ->setFechaEmision($this->getFechaEmision())
             ->setCompany($this->getCompany())
-            ->setProveedor($this->getClient())
-            ->setRegimen($xml->getValue('sac:SUNATRetentionSystemCode', null, ''))
-            ->setTasa((float)$xml->getValue('sac:SUNATRetentionPercent', $root, '0'))
-            ->setObservacion($xml->getValue('cbc:Note', null, ''))
-            ->setImpRetenido((float)$xml->getValue('cbc:TotalInvoiceAmount', $root, '0'))
-            ->setImpPagado((float)$xml->getValue('sac:SUNATTotalPaid', $root, '0'))
-            ->setDetails(iterator_to_array($this->getDetails()));
-
-        return $retention;
-    }
-
-    private function getCompany()
-    {
-        $xml = $this->reader;
-        $node = $xml->getNode('cac:AgentParty', $this->rootNode);
-
-        $cl = new Company();
-        $cl->setRuc($xml->getValue('cac:PartyIdentification/cbc:ID', $node, ''))
-            ->setNombreComercial($xml->getValue('cac:PartyName/cbc:Name', $node, ''))
-            ->setRazonSocial($xml->getValue('cac:PartyLegalEntity/cbc:RegistrationName', $node, ''))
-            ->setAddress($this->getAddress($node));
-
-        return $cl;
-    }
-
-    private function getClient()
-    {
-        $xml = $this->reader;
-        $node = $xml->getNode('cac:ReceiverParty', $this->rootNode);
-
-        $ident = $xml->getNode('cac:PartyIdentification/cbc:ID', $node);
-        $client = new Client();
-        $client->setNumDoc($ident->nodeValue)
-            ->setTipoDoc($ident->getAttribute('schemeID'))
-            ->setRznSocial($xml->getValue('cac:PartyLegalEntity/cbc:RegistrationName', $node, ''))
-            ->setAddress($this->getAddress($node));
-
-        return $client;
+            ->setProveedor($this->getProveedor())
+            ->setRegimen($xml->getValue('sac:SUNATRetentionSystemCode'))
+            ->setTasa($this->getAmount('sac:SUNATRetentionPercent'))
+            ->setObservacion($xml->getValue('cbc:Note'))
+            ->setImpRetenido($this->getAmount('cbc:TotalInvoiceAmount'))
+            ->setImpPagado($this->getAmount('sac:SUNATTotalPaid'))
+            ->setRedondeo($this->getAmount('cbc:PayableRoundingAmount'))
+            ->setDetails($details);
     }
 
     /**
-     * @param DOMElement|null $node
+     * Documento relacionado. Sin sac:SUNATRetentionInformation (ejm: nota de crédito), los datos de la retención
+     * quedan en null.
      */
-    private function getAddress(?DOMElement $node)
+    private function getDetail(DOMElement $node): RetentionDetail
     {
-        $xml = $this->reader;
+        $ref = $this->getReference($node);
+        $detail = (new RetentionDetail())
+            ->setTipoDoc($ref['tipoDoc'])
+            ->setNumDoc($ref['numDoc'])
+            ->setFechaEmision($ref['fechaEmision'])
+            ->setImpTotal($ref['impTotal'])
+            ->setMoneda($ref['moneda'])
+            ->setPagos($this->getPayments($node));
 
-        $address = $xml->getNode('cac:PostalAddress', $node);
-        if ($address) {
-            return (new Address())
-                ->setDireccion($xml->getValue('cbc:StreetName', $address, ''))
-                ->setDepartamento($xml->getValue('cbc:CityName', $address, ''))
-                ->setProvincia($xml->getValue('cbc:CountrySubentity', $address, ''))
-                ->setDistrito($xml->getValue('cbc:District', $address, ''))
-                ->setUbigueo($xml->getValue('cbc:ID', $address, ''));
+        $info = $this->reader->getNode('sac:SUNATRetentionInformation', $node);
+        if ($info !== null) {
+            $detail->setImpRetenido($this->getAmount('sac:SUNATRetentionAmount', $info))
+                ->setFechaRetencion($this->getDateValue('sac:SUNATRetentionDate', $info))
+                ->setImpPagar($this->getAmount('sac:SUNATNetTotalPaid', $info))
+                ->setTipoCambio($this->getTipoCambio($info));
         }
 
-        return null;
-    }
-
-    private function getDetails()
-    {
-        $xml = $this->reader;
-        $nodes = $xml->getNodes('sac:SUNATRetentionDocumentReference', $this->rootNode);
-
-        foreach ($nodes as $node) {
-            $temp = $xml->getNode('cbc:ID', $node);
-            $mount = $xml->getNode('cbc:TotalInvoiceAmount', $node);
-
-            $det = new RetentionDetail();
-            $det->setTipoDoc($temp->getAttribute('schemeID'))
-                ->setNumDoc($temp->nodeValue)
-                ->setFechaEmision(new DateTime($xml->getValue('cbc:IssueDate', $node, '')))
-                ->setImpTotal((float)$mount->nodeValue)
-                ->setMoneda($mount->getAttribute('currencyID'))
-                ->setPagos(iterator_to_array($this->getPayments($node)));
-
-            $temp = $xml->getNode('sac:SUNATRetentionInformation', $node);
-            if (empty($temp)) {
-                $det->setImpRetenido(0.00)
-                    ->setImpPagar(0.00)
-                    ->setFechaRetencion(new DateTime());
-
-                yield $det;
-                continue;
-            }
-
-            $det
-                ->setImpRetenido((float)$xml->getValue('sac:SUNATRetentionAmount', $temp, ''))
-                ->setFechaRetencion(new DateTime($xml->getValue('sac:SUNATRetentionDate', $temp, '')))
-                ->setImpPagar((float)$xml->getValue('sac:SUNATNetTotalPaid', $temp, ''));
-
-            $cambio = $xml->getNode('cac:ExchangeRate', $temp);
-            if ($cambio) {
-                $exc = new Exchange();
-                $exc->setMonedaRef($xml->getValue('cbc:SourceCurrencyCode', $cambio, ''))
-                    ->setMonedaObj($xml->getValue('cbc:TargetCurrencyCode', $cambio, ''))
-                    ->setFactor((float)$xml->getValue('cbc:CalculationRate', $cambio, '0'))
-                    ->setFecha(new DateTime($xml->getValue('cbc:Date', $cambio, '')));
-                $det->setTipoCambio($exc);
-            }
-
-            yield $det;
-        }
-    }
-
-    private function getPayments(DOMNode $node)
-    {
-        $xml = $this->reader;
-
-        $pays = $xml->getNodes('cac:Payment', $node);
-        foreach ($pays as $pay) {
-            $temp = $xml->getNode('cbc:PaidAmount', $pay);
-            $numero = $xml->getValue('cbc:ID', $pay, '');
-            $payment = new Payment();
-            $payment->setNumero($numero === null || $numero === '' ? null : (int)$numero)
-                ->setMoneda($temp->getAttribute('currencyID'))
-                ->setImporte((float)$temp->nodeValue)
-                ->setFecha(new DateTime($xml->getValue('cbc:PaidDate', $pay, '')));
-
-            yield $payment;
-        }
+        return $detail;
     }
 }
