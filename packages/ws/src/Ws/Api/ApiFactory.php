@@ -19,6 +19,11 @@ use GuzzleHttp\ClientInterface;
 
 class ApiFactory
 {
+    /**
+     * Vigencia (segundos) asumida cuando SUNAT no informa `expires_in`.
+     */
+    private const DEFAULT_TOKEN_TTL = 3600;
+
     private AuthApiInterface $api;
     private ClientInterface $client;
     private TokenStoreInterface $store;
@@ -89,10 +94,18 @@ class ApiFactory
             throw new InvalidServiceResponseException('Cliente No autorizado');
         }
 
-        $expire = $this->addSeconds(new DateTime(), (int)$result->getExpiresIn());
+        $expire = $this->addSeconds(new DateTime(), $this->getTokenTtl($result->getExpiresIn()));
         $this->store->set($clientId, new BasicToken($token, $expire));
 
         return $token;
+    }
+
+    /**
+     * SUNAT puede omitir `expires_in` (issue #250): se usa la vigencia por defecto.
+     */
+    private function getTokenTtl(?int $expiresIn): int
+    {
+        return $expiresIn !== null && $expiresIn > 0 ? $expiresIn : self::DEFAULT_TOKEN_TTL;
     }
 
     /**

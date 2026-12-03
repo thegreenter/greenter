@@ -45,16 +45,51 @@ class ApiFactoryTest extends TestCase
         $factory->create('x', 'x', '20123456780MODDATOS', 'moddatos');
     }
 
-    private function deps(int $times, ?string $token): array
+    /**
+     * Issue #250: SUNAT puede omitir `expires_in`, se usa la vigencia por defecto (3600s)
+     * y el token se reutiliza en el siguiente envío.
+     *
+     * @dataProvider invalidExpiresInProvider
+     */
+    public function testCreateWithoutValidExpiresIn(mixed $expiresIn)
     {
+        list ($auth, $client, $store) = $this->deps(1, null, $expiresIn);
+        $factory = new ApiFactory($auth, $client, $store, null);
+        $factory->create('x', 'x', '20123456780MODDATOS', 'moddatos');
+        $token = $store->get('x');
+
+        $this->assertNotNull($token);
+        $this->assertGreaterThan(new DateTime('+59 minutes'), $token->getExpire());
+        $this->assertLessThanOrEqual(new DateTime('+60 minutes'), $token->getExpire());
+
+        $factory->create('x', 'x', '20123456780MODDATOS', 'moddatos');
+        $this->assertSame($token, $store->get('x'));
+    }
+
+    public static function invalidExpiresInProvider(): array
+    {
+        return [
+            'omitido' => [null],
+            'cero' => [0],
+            'negativo' => [-10],
+            'no numérico' => ['abc'],
+        ];
+    }
+
+    private function deps(int $times, ?string $token, mixed $expiresIn = 3600): array
+    {
+        $data = [
+            'access_token' => $token ?? 'xxxx.xxxx.xxxx',
+            'token_type' => 'JWT',
+        ];
+        if ($expiresIn !== null) {
+            $data['expires_in'] = $expiresIn;
+        }
+
         $auth = Mockery::mock(AuthApiInterface::class);
         $auth->shouldReceive('getToken')
                 ->times($times)
-                ->andReturn(ApiToken::fromArray([
-                    'access_token' => $token ?? 'xxxx.xxxx.xxxx',
-                    'token_type' => 'JWT',
-                    'expires_in' => 3600,
-                ]));
+                ->andReturn(ApiToken::fromArray($data));
 
         $client = Mockery::mock(ClientInterface::class);
         return [$auth, $client, new InMemoryStore()];
