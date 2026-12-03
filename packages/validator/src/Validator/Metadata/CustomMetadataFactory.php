@@ -18,24 +18,14 @@ use Symfony\Component\Validator\Mapping\MetadataInterface;
  */
 class CustomMetadataFactory implements MetadataFactoryInterface
 {
-    /**
-     * Versión UBL de las reglas (2.1 por defecto). Con null o '2.0' se usan solo los loaders base (UBL 2.0).
-     */
-    private ?string $version = '2.1';
-
     private $listener;
 
     /**
-     * Metadata por clase y versión, solo se usa cuando no hay listener.
+     * Metadata por clase, solo se usa cuando no hay listener.
      *
      * @var array<string, ClassMetadata>
      */
     private $loaded = [];
-
-    public function setVersion(?string $version)
-    {
-        $this->version = $version;
-    }
 
     public function setListener(LoaderListenerInterface $listener)
     {
@@ -46,10 +36,9 @@ class CustomMetadataFactory implements MetadataFactoryInterface
     public function getMetadataFor($value): MetadataInterface
     {
         $class = $this->getClass($value);
-        $key = $class.'@'.$this->getFormatVersion();
 
-        if ($this->listener === null && isset($this->loaded[$key])) {
-            return $this->loaded[$key];
+        if ($this->listener === null && isset($this->loaded[$class])) {
+            return $this->loaded[$class];
         }
 
         $metaData = new ClassMetadata($class);
@@ -76,7 +65,7 @@ class CustomMetadataFactory implements MetadataFactoryInterface
             return $metaData;
         }
 
-        return $this->loaded[$key] = $metaData;
+        return $this->loaded[$class] = $metaData;
     }
 
     public function hasMetadataFor($value): bool
@@ -108,14 +97,6 @@ class CustomMetadataFactory implements MetadataFactoryInterface
     private function getLoaderClass(string $classModel): ?string
     {
         $className = substr((string)strrchr('\\'.$classModel, '\\'), 1);
-        $version = $this->getFormatVersion();
-        if (!empty($version)) {
-            $fullClass = 'Greenter\\Validator\\Loader\\'.$version.'\\'.$className.'Loader';
-
-            if (class_exists($fullClass)) {
-                return $fullClass;
-            }
-        }
         $fullClass = 'Greenter\\Validator\\Loader\\'.$className.'Loader';
 
         return class_exists($fullClass) ? $fullClass : null;
@@ -127,14 +108,5 @@ class CustomMetadataFactory implements MetadataFactoryInterface
     private function getClass($value): string
     {
         return is_object($value) ? get_class($value) : ltrim((string)$value, '\\');
-    }
-
-    private function getFormatVersion()
-    {
-        if (empty($this->version)) {
-            return '';
-        }
-
-        return 'v'.str_replace('.', '', $this->version);
     }
 }

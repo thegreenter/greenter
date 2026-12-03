@@ -16,7 +16,7 @@ use Greenter\Model\Sale\Note;
 /**
  * Nota de crédito y nota de débito UBL 2.1 (cbc:UBLVersionID 2.1).
  *
- * Lee los campos que generan las plantillas notacr2.1 y notadb2.1 de greenter/xml: el XML generado desde el
+ * Lee los campos que generan las plantillas notacr y notadb de greenter/xml: el XML generado desde el
  * resultado es igual al original. Los XML UBL 2.0 no se soportan.
  */
 class NoteParser extends AbstractSaleParser

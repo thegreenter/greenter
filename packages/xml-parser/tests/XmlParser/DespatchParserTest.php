@@ -14,7 +14,7 @@ use Greenter\Xml\Builder\DespatchBuilder;
 use Greenter\XmlParser\DespatchParser;
 use Greenter\XmlParser\XmlParserException;
 use PHPUnit\Framework\TestCase;
-use Tests\Fixtures\Generator\Despatch2022Store;
+use Tests\Fixtures\Generator\DespatchStore;
 use Tests\Fixtures\GeneratorFactory;
 
 /**
@@ -228,7 +228,7 @@ class DespatchParserTest extends TestCase
     private function createDespatch(): Despatch
     {
         /** @var Despatch $despatch */
-        $despatch = (new GeneratorFactory())->create(Despatch2022Store::class)->create();
+        $despatch = (new GeneratorFactory())->create(DespatchStore::class)->create();
 
         return $despatch;
     }

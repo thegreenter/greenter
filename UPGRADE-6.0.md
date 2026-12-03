@@ -71,20 +71,46 @@ grep -rl 'Greenter\\Validator\\Xml\\XsltFunctions' /ruta/xsl | xargs sed -i 's/G
 las reglas que usan esa función no se evalúan y la validación puede terminar **sin errores**. Revisar los logs
 por ese aviso después de actualizar.
 
-## UBL 2.1 por defecto
+## Solo formatos vigentes: UBL 2.1 y guía de remisión 2022
 
-Factura, boleta y notas (`BaseSale`) usan UBL `2.1` si no se indica la versión (antes `2.0`, que SUNAT ya no
-acepta), y `SymfonyValidator` aplica las reglas de 2.1 si no se llama a `setVersion()` (antes las de 2.0).
-Quien ya llamaba a `setUblVersion('2.1')` y `setVersion('2.1')` no tiene que cambiar nada.
+Se eliminan los formatos que SUNAT ya no acepta: factura, boleta y notas en UBL 2.0 y la guía de remisión
+anterior a 2022.
 
-Para seguir generando y validando UBL 2.0, indicar la versión:
+**`greenter/xml`**
 
-```php
-$invoice->setUblVersion('2.0');
+- Factura, boleta y notas se generan siempre en UBL 2.1: `BaseSale::getUblVersion()` ya no elige la plantilla
+  (con `setUblVersion('2.0')` también se genera UBL 2.1).
+- La guía de remisión se genera siempre en el formato 2022: `Despatch::getVersion()` ya no elige la plantilla
+  (sin `setVersion('2022')` también se genera el formato 2022). Los campos de la guía anterior
+  (`Despatch::docBaja` y `relDoc`, `Shipment::numContenedor`, `codPuerto` e `indTransbordo`,
+  `Transportist::placa`, `choferTipoDoc` y `choferDoc`) no se escriben en el XML: usar `addDocs`,
+  `contenedores`, `puerto`, `indicadores`, `vehiculo` y `choferes`. La guía embebida en la factura
+  (`Invoice::guiaEmbebida`) tampoco se escribe.
+- Las plantillas vigentes toman su nombre básico. Solo afecta a quien carga las plantillas de `Templates/` por su
+  nombre (ejm: con un `TwigBuilder` propio):
 
-$validator = new SymfonyValidator();
-$validator->setVersion('2.0'); // o null
-```
+| Antes | Ahora |
+|---|---|
+| `invoice2.1.xml.twig` | `invoice.xml.twig` |
+| `notacr2.1.xml.twig` | `notacr.xml.twig` |
+| `notadb2.1.xml.twig` | `notadb.xml.twig` |
+| `despatch2022.xml.twig` | `despatch.xml.twig` |
+| `partials/customer2.1.xml.twig` | `partials/customer.xml.twig` |
+| `invoice2.0.xml.twig`, `notacr2.0.xml.twig`, `notadb2.0.xml.twig`, `despatch.xml.twig` (guía anterior a 2022), `partials/embededDespatch.xml.twig` | (eliminadas) |
+
+**`greenter/validator`**
+
+- Solo aplica las reglas de UBL 2.1: se eliminan `SymfonyValidator::setVersion()` y
+  `CustomMetadataFactory::setVersion()`. Quitar las llamadas a `setVersion()`.
+- Los loaders de `Greenter\Validator\Loader\v21` pasan a `Greenter\Validator\Loader` (reemplazan a los de UBL 2.0)
+  y se elimina `EmbededDespatchLoader`.
+- La guía de remisión ya no valida los campos de la guía anterior a 2022 (placa y conductor en el transportista,
+  número de contenedor, puerto, transbordo, documento de baja y documento relacionado).
+
+**`greenter/report`**
+
+- Se elimina la plantilla `invoice2.html.twig`; usar `invoice.html.twig` (la plantilla por defecto de factura,
+  boleta y notas).
 
 `InvoiceParser` y `NoteParser` (`greenter/xml-parser`) solo leen UBL 2.1, ver [`greenter/xml-parser`](#greenterxml-parser).
 

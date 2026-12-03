@@ -12,12 +12,11 @@ namespace Greenter\Xml\Builder;
 
 use Greenter\Builder\BuilderInterface;
 use Greenter\Model\DocumentInterface;
-use Greenter\Model\Sale\Invoice;
 use Greenter\Xml\Filter\TributoFunction;
 use Twig\TwigFunction;
 
 /**
- * Class InvoiceBuilder.
+ * Factura y boleta UBL 2.1.
  */
 class InvoiceBuilder extends TwigBuilder implements BuilderInterface
 {
@@ -42,10 +41,6 @@ class InvoiceBuilder extends TwigBuilder implements BuilderInterface
      */
     public function build(DocumentInterface $document): ?string
     {
-        /** @var Invoice $invoice */
-        $invoice = /*.(Invoice).*/ $document;
-        $template = 'invoice'.$invoice->getUblVersion().'.xml.twig';
-
-        return $this->render($template, $document);
+        return $this->render('invoice.xml.twig', $document);
     }
 }

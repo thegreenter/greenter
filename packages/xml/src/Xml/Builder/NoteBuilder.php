@@ -17,7 +17,7 @@ use Greenter\Xml\Filter\TributoFunction;
 use Twig\TwigFunction;
 
 /**
- * Class NoteBuilder.
+ * Nota de crédito y débito UBL 2.1.
  */
 class NoteBuilder extends TwigBuilder implements BuilderInterface
 {
@@ -42,8 +42,7 @@ class NoteBuilder extends TwigBuilder implements BuilderInterface
     {
         /** @var Note $note */
         $note = /*.(Note).*/$document;
-        $prefix = $note->getTipoDoc() === '07' ? 'notacr' : 'notadb';
-        $template = $prefix.$note->getUblVersion().'.xml.twig';
+        $template = $note->getTipoDoc() === '07' ? 'notacr.xml.twig' : 'notadb.xml.twig';
 
         return $this->render($template, $document);
     }

@@ -10,9 +10,12 @@ declare(strict_types=1);
 
 namespace Tests\Greenter\Validator;
 
+use DateTime;
 use Greenter\Model\Client\Client;
+use Greenter\Model\Sale\Cuota;
 use Greenter\Model\Sale\Legend;
 use Greenter\Model\Sale\Note;
+use Greenter\Model\Sale\PaymentTerms;
 use Greenter\Model\Sale\SaleDetail;
 use Greenter\Model\Sale\SalePerception;
 use PHPUnit\Framework\TestCase;
@@ -21,27 +24,32 @@ class FeNoteValidatorTest extends TestCase
 {
     use ValidatorTrait;
 
-    public function testValidateNote()
+    /**
+     * @dataProvider dataDocs
+     * @param Note $note
+     */
+    public function testValidateNote(Note $note)
+    {
+        $validator = $this->getValidator();
+
+        $errors = $validator->validate($note);
+
+        $this->assertEquals(0, $errors->count());
+    }
+
+    public function testValidateNotValidNote()
     {
         $note = $this->getCreditNote();
+        $note->setCodMotivo('');
+        $note->setDesMotivo('');
+
         $validator = $this->getValidator();
         $errors = $validator->validate($note);
 
-        $this->assertEquals(0,$errors->count());
+        $this->assertEquals(2, $errors->count());
     }
 
-    public function testNotValidateNote()
-    {
-        $note = $this->getCreditNote();
-        $note->setCodMotivo('C00')
-            ->setTipoDoc('212');
-        $validator = $this->getValidator();
-        $errors = $validator->validate($note);
-
-        $this->assertEquals(2,$errors->count());
-    }
-
-    private function getCreditNote()
+    private function getCreditNote(): Note
     {
         $client = new Client();
         $client->setTipoDoc('6')
@@ -52,6 +60,7 @@ class FeNoteValidatorTest extends TestCase
         $perc->setCodReg('01')
             ->setMto(2)
             ->setMtoBase(3)
+            ->setPorcentaje(2)
             ->setMtoTotal(4);
 
         $note = new Note();
@@ -65,12 +74,11 @@ class FeNoteValidatorTest extends TestCase
             ->setTipoDoc('07')
             ->setSerie('FF01')
             ->setCorrelativo('123')
-            ->setFechaEmision(new \DateTime())
+            ->setFechaEmision(new DateTime())
             ->setTipoMoneda('PEN')
             ->setClient($client)
             ->setMtoOperGravadas(200)
-            ->setMtoOperExoneradas(0)
-            ->setMtoOperInafectas(0)
+            ->setTotalImpuestos(18)
             ->setMtoIGV(36)
             ->setMtoImpVenta(236)
             ->setCompany($this->getCompany());
@@ -80,18 +88,10 @@ class FeNoteValidatorTest extends TestCase
             ->setUnidad('NIU')
             ->setCantidad(2)
             ->setDescripcion('PROD 2')
+            ->setMtoBaseIgv(100)
+            ->setPorcentajeIgv(18)
             ->setIgv(18)
-            ->setTipAfeIgv('10')
-            ->setMtoValorVenta(100)
-            ->setMtoValorUnitario(50)
-            ->setMtoPrecioUnitario(56);
-
-        $detail2 = new SaleDetail();
-        $detail2->setCodProducto('C02')
-            ->setUnidad('NIU')
-            ->setCantidad(2)
-            ->setDescripcion('PROD 2')
-            ->setIgv(18)
+            ->setTotalImpuestos(18)
             ->setTipAfeIgv('10')
             ->setMtoValorVenta(100)
             ->setMtoValorUnitario(50)
@@ -101,9 +101,34 @@ class FeNoteValidatorTest extends TestCase
         $legend->setCode('1000')
             ->setValue('SON N SOLES');
 
-        $note->setDetails([$detail1, $detail2])
+        $note->setDetails([$detail1])
             ->setLegends([$legend]);
 
         return $note;
+    }
+
+    private function getCreditNotePagoCredito(): Note
+    {
+        $noteBase = $this->getCreditNote();
+
+        return $noteBase
+            ->setFormaPago(
+                (new PaymentTerms())
+                ->setTipo('Credito')
+                ->setMonto(100)
+            )
+            ->setCuotas([
+                (new Cuota())
+                ->setMonto(100)
+                ->setFechaPago(new DateTime('2021-02-17 00:00:00-05:00'))
+            ]);
+    }
+
+    public function dataDocs()
+    {
+        return [
+            [$this->getCreditNote()],
+            [$this->getCreditNotePagoCredito()],
+        ];
     }
 }

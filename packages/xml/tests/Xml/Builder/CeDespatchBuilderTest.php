@@ -10,7 +10,6 @@ declare(strict_types=1);
 
 namespace Tests\Greenter\Xml\Builder;
 
-use Tests\Fixtures\Generator\Despatch2022Store;
 use Tests\Fixtures\Generator\DespatchStore;
 use Greenter\Model\Despatch\Autorizacion;
 use Greenter\Model\Despatch\Contenedor;
@@ -36,19 +35,10 @@ class CeDespatchBuilderTest extends TestCase
         $this->assertSchema($xml);
     }
 
-    public function testCreateXmlDespatch2022()
-    {
-        $despatch = $this->createDocument(Despatch2022Store::class);
-
-        $xml = $this->build($despatch);
-
-        $this->assertSchema($xml);
-    }
-
     public function testAutorizacionesEspecialesYContenedoresConPrecinto()
     {
         /** @var Despatch $despatch */
-        $despatch = $this->createDocument(Despatch2022Store::class);
+        $despatch = $this->createDocument(DespatchStore::class);
         $envio = $despatch->getEnvio();
         $envio->setAutorizacion((new Autorizacion())->setNumero('AUT-REM-2026-01')->setCodEmisor('06'))
             ->setContenedores([
@@ -91,7 +81,7 @@ class CeDespatchBuilderTest extends TestCase
     public function testGeorreferenciaGtinYMtcVacio()
     {
         /** @var Despatch $despatch */
-        $despatch = $this->createDocument(Despatch2022Store::class);
+        $despatch = $this->createDocument(DespatchStore::class);
         $envio = $despatch->getEnvio();
         $envio->getPartida()->setLatitud(-12.04637)->setLongitud(-77.04279412);
         $envio->getLlegada()->setLatitud(-16.409047)->setLongitud(-71.537451);
@@ -143,7 +133,7 @@ class CeDespatchBuilderTest extends TestCase
     public function testAtributoDeLineaConValorCero()
     {
         /** @var Despatch $despatch */
-        $despatch = $this->createDocument(Despatch2022Store::class);
+        $despatch = $this->createDocument(DespatchStore::class);
         $despatch->getDetails()[0]->setAtributos([
             (new DetailAttribute())->setCode('7028')->setName('Indicador de contenedor vacio')->setValue('0'),
             (new DetailAttribute())->setCode('7022')->setName('Indicador de bien normalizado')->setValue('1'),
@@ -167,7 +157,7 @@ class CeDespatchBuilderTest extends TestCase
     public function testSinGeorreferenciaNiGtinNoSeEscriben()
     {
         /** @var Despatch $despatch */
-        $despatch = $this->createDocument(Despatch2022Store::class);
+        $despatch = $this->createDocument(DespatchStore::class);
 
         $xml = $this->build($despatch);
         $this->assertStringNotContainsString('<cac:LocationCoordinate>', $xml);
@@ -178,7 +168,7 @@ class CeDespatchBuilderTest extends TestCase
     public function testContenedoresComoTextoSiguenComoAntes()
     {
         /** @var Despatch $despatch */
-        $despatch = $this->createDocument(Despatch2022Store::class);
+        $despatch = $this->createDocument(DespatchStore::class);
 
         $xml = $this->build($despatch);
         $this->assertStringContainsString('<cbc:ID>1</cbc:ID>', $xml);

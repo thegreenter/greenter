@@ -20,10 +20,6 @@ class NoteLoader implements LoaderMetadataInterface
     {
         $metadata->addPropertyConstraints('tipoDoc', [
             new Assert\NotBlank(),
-            new Assert\Length(
-                min: 2,
-                max: 2,
-            ),
         ]);
         $metadata->addPropertyConstraints('serie', [
             new Assert\NotBlank(),
@@ -39,13 +35,14 @@ class NoteLoader implements LoaderMetadataInterface
         $metadata->addPropertyConstraints('tipoMoneda', [
             new Assert\NotBlank(),
         ]);
-        $metadata->addPropertyConstraints('mtoOperGravadas', [
-            new Assert\NotNull(),
+        $metadata->addPropertyConstraint('codMotivo', new Assert\NotBlank());
+        $metadata->addPropertyConstraint('tipDocAfectado', new Assert\NotBlank());
+        $metadata->addPropertyConstraint('numDocfectado', new Assert\NotBlank());
+        $metadata->addPropertyConstraints('desMotivo', [
+            new Assert\NotBlank(),
+            new Assert\Length(max: 500),
         ]);
-        $metadata->addPropertyConstraints('mtoOperInafectas', [
-            new Assert\NotNull(),
-        ]);
-        $metadata->addPropertyConstraints('mtoOperExoneradas', [
+        $metadata->addPropertyConstraints('totalImpuestos', [
             new Assert\NotNull(),
         ]);
         $metadata->addPropertyConstraints('mtoImpVenta', [
@@ -59,32 +56,12 @@ class NoteLoader implements LoaderMetadataInterface
             new Assert\NotNull(),
             new Assert\Valid(),
         ]);
+        $metadata->addPropertyConstraint('formaPago', new Assert\Valid());
+        $metadata->addPropertyConstraint('cuotas', new Assert\Valid());
         $metadata->addPropertyConstraint('details', new Assert\Valid());
         $metadata->addPropertyConstraint('legends', new Assert\Valid());
         $metadata->addPropertyConstraint('guias', new Assert\Valid());
         $metadata->addPropertyConstraint('relDocs', new Assert\Valid());
         $metadata->addPropertyConstraint('perception', new Assert\Valid());
-        $metadata->addPropertyConstraints('codMotivo', [
-            new Assert\NotBlank(),
-            new Assert\Length(
-                min: 2,
-                max: 2,
-            ),
-        ]);
-        $metadata->addPropertyConstraints('desMotivo', [
-            new Assert\NotBlank(),
-            new Assert\Length(max: 250),
-        ]);
-        $metadata->addPropertyConstraints('tipDocAfectado', [
-            new Assert\NotBlank(),
-            new Assert\Length(
-                min: 2,
-                max: 2,
-            ),
-        ]);
-        $metadata->addPropertyConstraints('numDocfectado', [
-            new Assert\NotBlank(),
-            new Assert\Length(max: 13),
-        ]);
     }
 }

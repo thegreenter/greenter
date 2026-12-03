@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<DebitNote xmlns="urn:oasis:names:specification:ubl:schema:xsd:DebitNote-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2" xmlns:ds="http://www.w3.org/2000/09/xmldsig#" xmlns:ext="urn:oasis:names:specification:ubl:schema:xsd:CommonExtensionComponents-2">
+<CreditNote xmlns="urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2" xmlns:ds="http://www.w3.org/2000/09/xmldsig#" xmlns:ext="urn:oasis:names:specification:ubl:schema:xsd:CommonExtensionComponents-2">
     <ext:UBLExtensions>
         <ext:UBLExtension>
             <ext:ExtensionContent/>
@@ -11,7 +11,7 @@
     <cbc:IssueDate>{{ doc.fechaEmision|date('Y-m-d') }}</cbc:IssueDate>
     <cbc:IssueTime>{{ doc.fechaEmision|date('H:i:s') }}</cbc:IssueTime>
     {% for leg in doc.legends %}
-        <cbc:Note languageLocaleID="{{ leg.code }}"><![CDATA[{{ leg.value|raw }}]]></cbc:Note>
+    <cbc:Note languageLocaleID="{{ leg.code }}"><![CDATA[{{ leg.value|raw }}]]></cbc:Note>
     {% endfor %}
     <cbc:DocumentCurrencyCode>{{ doc.tipoMoneda }}</cbc:DocumentCurrencyCode>
     <cac:DiscrepancyResponse>
@@ -102,22 +102,27 @@
         </cac:Party>
     </cac:AccountingSupplierParty>
     {% set client = doc.client %}
-    {% include 'partials/customer2.1.xml.twig' %}
-    {% if doc.detraccion %}
-    {% set detr = doc.detraccion %}
-    <cac:PaymentMeans>
-        <cbc:ID>Detraccion</cbc:ID>
-        <cbc:PaymentMeansCode>{{ detr.codMedioPago }}</cbc:PaymentMeansCode>
-        <cac:PayeeFinancialAccount>
-            <cbc:ID>{{ detr.ctaBanco }}</cbc:ID>
-        </cac:PayeeFinancialAccount>
-    </cac:PaymentMeans>
+    {% include 'partials/customer.xml.twig' %}
+    {% if doc.formaPago %}
     <cac:PaymentTerms>
-        <cbc:ID>Detraccion</cbc:ID>
-        <cbc:PaymentMeansID>{{ detr.codBienDetraccion }}</cbc:PaymentMeansID>
-        <cbc:PaymentPercent>{{ detr.percent }}</cbc:PaymentPercent>
-        <cbc:Amount currencyID="PEN">{{ detr.mount|n_format }}</cbc:Amount>
+        <cbc:ID>FormaPago</cbc:ID>
+        <cbc:PaymentMeansID>{{ doc.formaPago.tipo }}</cbc:PaymentMeansID>
+        {% if doc.formaPago.monto %}
+        <cbc:Amount currencyID="{{ doc.formaPago.moneda|default(doc.tipoMoneda) }}">{{ doc.formaPago.monto|n_format }}</cbc:Amount>
+        {% endif %}
     </cac:PaymentTerms>
+    {% endif %}
+    {% if doc.cuotas %}
+    {% for cuota in doc.cuotas %}
+    <cac:PaymentTerms>
+        <cbc:ID>FormaPago</cbc:ID>
+        <cbc:PaymentMeansID>Cuota{{ "%03d"|format(loop.index) }}</cbc:PaymentMeansID>
+        <cbc:Amount currencyID="{{ cuota.moneda|default(doc.tipoMoneda) }}">{{ cuota.monto|n_format }}</cbc:Amount>
+        {% if cuota.fechaPago %}
+        <cbc:PaymentDueDate>{{ cuota.fechaPago|date('Y-m-d') }}</cbc:PaymentDueDate>
+        {% endif %}
+    </cac:PaymentTerms>
+    {% endfor %}
     {% endif %}
     <cac:TaxTotal>
         <cbc:TaxAmount currencyID="{{ doc.tipoMoneda }}">{{ doc.totalImpuestos|n_format }}</cbc:TaxAmount>
@@ -238,13 +243,7 @@
             </cac:TaxSubtotal>
         {% endif %}
     </cac:TaxTotal>
-    <cac:RequestedMonetaryTotal>
-        {% if doc.valorVenta is not null %}
-            <cbc:LineExtensionAmount currencyID="{{ doc.tipoMoneda }}">{{ doc.valorVenta|n_format }}</cbc:LineExtensionAmount>
-        {% endif %}
-        {% if doc.subTotal is not null %}
-            <cbc:TaxInclusiveAmount currencyID="{{ doc.tipoMoneda }}">{{ doc.subTotal|n_format }}</cbc:TaxInclusiveAmount>
-        {% endif %}
+    <cac:LegalMonetaryTotal>
         {% if doc.sumOtrosCargos is not null %}
         <cbc:ChargeTotalAmount currencyID="{{ doc.tipoMoneda }}">{{ doc.sumOtrosCargos|n_format }}</cbc:ChargeTotalAmount>
         {% endif %}
@@ -252,11 +251,11 @@
         <cbc:PayableRoundingAmount currencyID="{{ doc.tipoMoneda }}">{{ doc.redondeo|n_format }}</cbc:PayableRoundingAmount>
         {% endif %}
         <cbc:PayableAmount currencyID="{{ doc.tipoMoneda }}">{{ doc.mtoImpVenta|n_format }}</cbc:PayableAmount>
-    </cac:RequestedMonetaryTotal>
+    </cac:LegalMonetaryTotal>
     {% for detail in doc.details %}
-    <cac:DebitNoteLine>
+    <cac:CreditNoteLine>
         <cbc:ID>{{ loop.index }}</cbc:ID>
-        <cbc:DebitedQuantity unitCode="{{ detail.unidad }}">{{ detail.cantidad }}</cbc:DebitedQuantity>
+        <cbc:CreditedQuantity unitCode="{{ detail.unidad }}">{{ detail.cantidad }}</cbc:CreditedQuantity>
         <cbc:LineExtensionAmount currencyID="{{ doc.tipoMoneda }}">{{ detail.mtoValorVenta|n_format }}</cbc:LineExtensionAmount>
         <cac:PricingReference>
             {% if detail.mtoValorGratuito %}
@@ -377,6 +376,6 @@
         <cac:Price>
             <cbc:PriceAmount currencyID="{{ doc.tipoMoneda }}">{{ detail.mtoValorUnitario|n_format_limit(10) }}</cbc:PriceAmount>
         </cac:Price>
-    </cac:DebitNoteLine>
-   {% endfor %}
-</DebitNote>
+    </cac:CreditNoteLine>
+    {% endfor %}
+</CreditNote>

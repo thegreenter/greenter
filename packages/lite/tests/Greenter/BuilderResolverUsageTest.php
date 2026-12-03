@@ -6,7 +6,7 @@ namespace Tests\Greenter;
 
 use Greenter\Api;
 use Greenter\Ws\Api\ApiFactory;
-use Tests\Fixtures\Generator\Despatch2022Store;
+use Tests\Fixtures\Generator\DespatchStore;
 use Tests\Fixtures\Generator\InvoiceFullStore;
 use Tests\Fixtures\GeneratorFactory;
 use Greenter\Model\Response\BillResult;
@@ -79,7 +79,7 @@ class BuilderResolverUsageTest extends TestCase
             ->setBuilderOptions(['cache' => false])
             ->setApiCredentials('client', 'secret')
             ->setClaveSOL('20123456789', 'USER', 'PASS');
-        $despatch = (new GeneratorFactory())->create(Despatch2022Store::class)->create();
+        $despatch = (new GeneratorFactory())->create(DespatchStore::class)->create();
 
         /** @var SummaryResult $result */
         $result = $api->send($despatch);

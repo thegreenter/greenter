@@ -30,17 +30,5 @@ class TransportistLoader implements LoaderMetadataInterface
             new Assert\NotBlank(),
             new Assert\Length(max: 100),
         ]);
-        $metadata->addPropertyConstraints('placa', [
-            new Assert\NotBlank(),
-            new Assert\Length(max: 8),
-        ]);
-        $metadata->addPropertyConstraints('choferTipoDoc', [
-            new Assert\NotBlank(),
-            new Assert\Length(min: 1, max: 1),
-        ]);
-        $metadata->addPropertyConstraints('choferDoc', [
-            new Assert\NotBlank(),
-            new Assert\Length(max: 11),
-        ]);
     }
 }

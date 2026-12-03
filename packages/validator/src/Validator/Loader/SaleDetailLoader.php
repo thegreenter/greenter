@@ -18,18 +18,38 @@ class SaleDetailLoader implements LoaderMetadataInterface
 {
     public function load(ClassMetadata $metadata)
     {
-        $metadata->addPropertyConstraint('unidad', new Assert\NotBlank());
+        $metadata->addPropertyConstraints('unidad', [
+            new Assert\NotBlank(),
+        ]);
         $metadata->addPropertyConstraints('descripcion', [
             new Assert\NotBlank(),
-            new Assert\Length(max: 250),
+            new Assert\Length(max: 500),
         ]);
-        $metadata->addPropertyConstraint('cantidad', new Assert\NotNull());
+        $metadata->addPropertyConstraint('cantidad', new Assert\NotBlank());
         $metadata->addPropertyConstraint('codProducto', new Assert\Length(max: 30));
-        $metadata->addPropertyConstraint('codProdSunat', new Assert\Length(max: 20));
-        $metadata->addPropertyConstraint('mtoValorUnitario', new Assert\NotNull());
-        $metadata->addPropertyConstraint('igv', new Assert\NotNull());
-        $metadata->addPropertyConstraint('tipAfeIgv', new Assert\NotNull());
-        $metadata->addPropertyConstraint('mtoPrecioUnitario', new Assert\NotNull());
-        $metadata->addPropertyConstraint('mtoValorVenta', new Assert\NotNull());
+        $metadata->addPropertyConstraint('codProdSunat', new Assert\Length(max: 8));
+        $metadata->addPropertyConstraint('codProdGS1', new Assert\Length(max: 14));
+        $metadata->addPropertyConstraints('mtoValorUnitario', [
+            new Assert\NotNull(),
+        ]);
+        $metadata->addPropertyConstraints('mtoValorVenta', [
+            new Assert\NotNull(),
+        ]);
+        $metadata->addPropertyConstraints('totalImpuestos', [
+            new Assert\NotNull(),
+        ]);
+        $metadata->addPropertyConstraint('tipAfeIgv', new Assert\NotBlank());
+        $metadata->addPropertyConstraints('igv', [
+            new Assert\NotNull(),
+        ]);
+        $metadata->addPropertyConstraints('mtoBaseIgv', [
+            new Assert\NotNull(),
+        ]);
+        $metadata->addPropertyConstraints('porcentajeIgv', [
+            new Assert\NotNull(),
+        ]);
+        $metadata->addPropertyConstraint('cargos', new Assert\Valid());
+        $metadata->addPropertyConstraint('descuentos', new Assert\Valid());
+        $metadata->addPropertyConstraint('atributos', new Assert\Valid());
     }
 }

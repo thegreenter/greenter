@@ -50,8 +50,6 @@ class DespatchLoader implements LoaderMetadataInterface
             new Assert\NotNull(),
             new Assert\Valid(),
         ]);
-        $metadata->addPropertyConstraint('docBaja', new Assert\Valid());
-        $metadata->addPropertyConstraint('relDoc', new Assert\Valid());
         $metadata->addPropertyConstraints('details', [
             new Assert\NotBlank(),
             new Assert\Valid(),

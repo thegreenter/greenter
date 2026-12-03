@@ -30,7 +30,7 @@ use Greenter\XmlUtils\XPathReader;
  *
  * Las guías anteriores a 2022 (cbc:CustomizationID 1.0) no se soportan.
  *
- * Lee los campos que genera la plantilla despatch2022 de greenter/xml: el XML generado desde el resultado es igual
+ * Lee los campos que genera la plantilla despatch de greenter/xml: el XML generado desde el resultado es igual
  * al original. Las fechas se interpretan en la hora de Perú (America/Lima), como las escribe greenter/xml, y los
  * contenedores se leen siempre como Contenedor (número y precinto).
  */

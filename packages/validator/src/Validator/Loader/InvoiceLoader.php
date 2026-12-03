@@ -1,10 +1,4 @@
 <?php
-/**
- * Created by PhpStorm.
- * User: Administrador
- * Date: 17/07/2017
- * Time: 10:27 AM.
- */
 
 declare(strict_types=1);
 
@@ -18,18 +12,19 @@ class InvoiceLoader implements LoaderMetadataInterface
 {
     public function load(ClassMetadata $metadata)
     {
+        $metadata->addPropertyConstraints('tipoOperacion', [
+            new Assert\NotBlank(),
+        ]);
         $metadata->addPropertyConstraints('tipoDoc', [
             new Assert\NotBlank(),
-            new Assert\Choice(
-                choices: ['01', '03'], message: '1003'
-            ),
         ]);
         $metadata->addPropertyConstraints('serie', [
             new Assert\NotBlank(),
+            new Assert\Length(max: 4),
         ]);
         $metadata->addPropertyConstraints('correlativo', [
             new Assert\NotBlank(),
-            new Assert\Regex(pattern: '/^[0-9]{1,8}$/', message: 'G001'),
+            new Assert\Length(max: 8),
         ]);
         $metadata->addPropertyConstraints('fechaEmision', [
             new Assert\NotNull(),
@@ -37,13 +32,10 @@ class InvoiceLoader implements LoaderMetadataInterface
         $metadata->addPropertyConstraints('tipoMoneda', [
             new Assert\NotBlank(),
         ]);
-        $metadata->addPropertyConstraints('mtoOperGravadas', [
+        $metadata->addPropertyConstraints('totalImpuestos', [
             new Assert\NotNull(),
         ]);
-        $metadata->addPropertyConstraints('mtoOperInafectas', [
-            new Assert\NotNull(),
-        ]);
-        $metadata->addPropertyConstraints('mtoOperExoneradas', [
+        $metadata->addPropertyConstraints('valorVenta', [
             new Assert\NotNull(),
         ]);
         $metadata->addPropertyConstraints('mtoImpVenta', [
@@ -57,6 +49,12 @@ class InvoiceLoader implements LoaderMetadataInterface
             new Assert\NotNull(),
             new Assert\Valid(),
         ]);
+        $metadata->addPropertyConstraints('formaPago', [
+            new Assert\NotNull(),
+            new Assert\Valid(),
+        ]);
+        $metadata->addPropertyConstraint('cuotas', new Assert\Valid());
+        $metadata->addPropertyConstraint('seller', new Assert\Valid());
         $metadata->addPropertyConstraint('details', new Assert\Valid());
         $metadata->addPropertyConstraint('legends', new Assert\Valid());
         $metadata->addPropertyConstraint('guias', new Assert\Valid());
@@ -64,6 +62,7 @@ class InvoiceLoader implements LoaderMetadataInterface
         $metadata->addPropertyConstraint('detraccion', new Assert\Valid());
         $metadata->addPropertyConstraint('relDocs', new Assert\Valid());
         $metadata->addPropertyConstraint('perception', new Assert\Valid());
-        $metadata->addPropertyConstraint('guiaEmbebida', new Assert\Valid());
+        $metadata->addPropertyConstraint('cargos', new Assert\Valid());
+        $metadata->addPropertyConstraint('descuentos', new Assert\Valid());
     }
 }

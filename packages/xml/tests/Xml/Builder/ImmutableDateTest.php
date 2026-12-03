@@ -6,7 +6,7 @@ namespace Tests\Greenter\Xml\Builder;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use Tests\Fixtures\Generator\Despatch2022Store;
+use Tests\Fixtures\Generator\DespatchStore;
 use Tests\Fixtures\Generator\InvoiceFullStore;
 use Greenter\Model\Despatch\Despatch;
 use Greenter\Model\Sale\DetailAttribute;
@@ -25,7 +25,7 @@ class ImmutableDateTest extends TestCase
     public function testDespatchShipmentDates(): void
     {
         /** @var Despatch $despatch */
-        $despatch = $this->createDocument(Despatch2022Store::class);
+        $despatch = $this->createDocument(DespatchStore::class);
         $despatch->getEnvio()
             ->setFecTraslado($this->date('2026-11-30'))
             ->setFecEntregaBienes($this->date('2026-12-01'));

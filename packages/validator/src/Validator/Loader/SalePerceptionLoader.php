@@ -18,20 +18,18 @@ class SalePerceptionLoader implements LoaderMetadataInterface
 {
     public function load(ClassMetadata $metadata)
     {
-        $metadata->addPropertyConstraints('codReg', [
-            new Assert\NotBlank(),
-        ]);
+        $metadata->addPropertyConstraint('codReg', new Assert\NotBlank());
         $metadata->addPropertyConstraints('mtoBase', [
             new Assert\NotNull(),
-            new Assert\Type(type: 'float'),
         ]);
         $metadata->addPropertyConstraints('mto', [
             new Assert\NotNull(),
-            new Assert\Type(type: 'float'),
         ]);
         $metadata->addPropertyConstraints('mtoTotal', [
             new Assert\NotNull(),
-            new Assert\Type(type: 'float'),
+        ]);
+        $metadata->addPropertyConstraints('porcentaje', [
+            new Assert\NotNull(),
         ]);
     }
 }

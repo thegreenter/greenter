@@ -6,7 +6,7 @@ namespace Tests\Greenter\Xml\Builder;
 
 use DOMDocument;
 use DOMXPath;
-use Tests\Fixtures\Generator\Despatch2022Store;
+use Tests\Fixtures\Generator\DespatchStore;
 use Tests\Fixtures\Generator\InvoiceFullStore;
 use Greenter\Model\Company\Address;
 use Greenter\Model\Despatch\Despatch;
@@ -81,7 +81,7 @@ class XmlEscapeTest extends TestCase
     public function testDespatchPlainValues(array $options): void
     {
         /** @var Despatch $despatch */
-        $despatch = $this->createDocument(Despatch2022Store::class);
+        $despatch = $this->createDocument(DespatchStore::class);
         $despatch->getEnvio()->getLlegada()->setDireccion(self::PLAIN_TEXT);
         $despatch->getEnvio()->setDesTraslado(self::PLAIN_TEXT);
 
