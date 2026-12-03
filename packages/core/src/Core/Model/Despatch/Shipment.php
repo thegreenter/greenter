@@ -36,12 +36,6 @@ class Shipment
      */
     private ?string $sustentoPeso = null;
     /**
-     * Indicador de Transbordo Programado.
-     *
-     * @var bool
-     */
-    private ?bool $indTransbordo = null;
-    /**
      * Indicador de traslado, Retorno, Transbordo, etc.
      * opciones:
      *
@@ -92,12 +86,6 @@ class Shipment
      */
     private ?DateTimeInterface $fecEntregaBienes = null;
     /**
-     * Numero de Contenedor (Motivo Importación).
-     *
-     * @var string
-     */
-    private ?string $numContenedor = null;
-    /**
      * Contenedores: cada uno con su número y su precinto (Contenedor), o, como
      * antes, solo el texto que se escribe como precinto.
      *
@@ -110,12 +98,6 @@ class Shipment
      * @var Autorizacion|null
      */
     private ?Autorizacion $autorizacion = null;
-    /**
-     * Codigo del Puerto. (Puerto o Aeropuerto de embarque/desembarque).
-     *
-     * @var string
-     */
-    private ?string $codPuerto = null;
     /**
      * @var Puerto
      */
@@ -204,28 +186,6 @@ class Shipment
     public function setSustentoPeso(?string $sustentoPeso): Shipment
     {
         $this->sustentoPeso = $sustentoPeso;
-        return $this;
-    }
-
-    /**
-     * @return bool
-     */
-    public function isIndTransbordo(): ?bool
-    {
-        return $this->indTransbordo;
-    }
-
-    /**
-     * @deprecated use setIndicadores
-     *
-     * @param bool $indTransbordo
-     *
-     * @return Shipment
-     */
-    public function setIndTransbordo(?bool $indTransbordo): Shipment
-    {
-        $this->indTransbordo = $indTransbordo;
-
         return $this;
     }
 
@@ -386,28 +346,6 @@ class Shipment
     }
 
     /**
-     * @return string
-     */
-    public function getNumContenedor(): ?string
-    {
-        return $this->numContenedor;
-    }
-
-    /**
-     * @deprecated use setContenedores
-     *
-     * @param string $numContenedor
-     *
-     * @return Shipment
-     */
-    public function setNumContenedor(?string $numContenedor): Shipment
-    {
-        $this->numContenedor = $numContenedor;
-
-        return $this;
-    }
-
-    /**
      * @return Contenedor[]|string[]
      */
     public function getContenedores(): ?array
@@ -422,28 +360,6 @@ class Shipment
     public function setContenedores(?array $contenedores): Shipment
     {
         $this->contenedores = $contenedores;
-        return $this;
-    }
-
-    /**
-     * @return string
-     */
-    public function getCodPuerto(): ?string
-    {
-        return $this->codPuerto;
-    }
-
-    /**
-     * @deprecated use setPuerto
-     *
-     * @param string $codPuerto
-     *
-     * @return Shipment
-     */
-    public function setCodPuerto(?string $codPuerto): Shipment
-    {
-        $this->codPuerto = $codPuerto;
-
         return $this;
     }
 

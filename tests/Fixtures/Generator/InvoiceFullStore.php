@@ -13,15 +13,12 @@ namespace Tests\Fixtures\Generator;
 use DateTime;
 use Tests\Fixtures\DocumentGeneratorInterface;
 use Tests\Fixtures\SharedStore;
-use Greenter\Model\Client\Client;
-use Greenter\Model\Despatch\Direction;
 use Greenter\Model\DocumentInterface;
 use Greenter\Model\Sale\Charge;
 use Greenter\Model\Sale\Cuota;
 use Greenter\Model\Sale\DetailAttribute;
 use Greenter\Model\Sale\Detraction;
 use Greenter\Model\Sale\Document;
-use Greenter\Model\Sale\EmbededDespatch;
 use Greenter\Model\Sale\Invoice;
 use Greenter\Model\Sale\Legend;
 use Greenter\Model\Sale\PaymentTerms;
@@ -47,8 +44,6 @@ class InvoiceFullStore implements DocumentGeneratorInterface
         $invoice
             ->setFecVencimiento(new DateTime())
             ->setMtoOperGratuitas(12)
-            ->setSumDsctoGlobal(12)
-            ->setMtoDescuentos(23)
             ->setSumOtrosDescuentos(24)
             ->setTipoOperacion('2')
             ->setPerception(
@@ -63,23 +58,6 @@ class InvoiceFullStore implements DocumentGeneratorInterface
                 (new Detraction())
                 ->setMount(2228.3)
                 ->setPercent(9)
-                ->setValueRef(2000)
-            )->setGuiaEmbebida(
-                (new EmbededDespatch())
-                ->setLlegada(new Direction('070101', 'AV. REPUBLICA DE ARGENTINA N? 2976 URB.'))
-                ->setPartida(new Direction('070101', 'AV OSCAR R BENAVIDES No 5915  PE'))
-                ->setTransportista(
-                    (new Client())
-                    ->setTipoDoc('6')
-                    ->setNumDoc('20100006376')
-                    ->setRznSocial('TRANS SAC')
-                )->setNroLicencia('1111111111')
-                ->setTranspPlaca('B9Y-778')
-                ->setTranspCodeAuth('112121')
-                ->setTranspMarca('Scania')
-                ->setModTraslado('01')
-                ->setUndPesoBruto('KGM')
-                ->setPesoBruto(2020.23)
             )->setAnticipos([(new Prepayment())
                 ->setTotal(100)
                 ->setTipoDocRel('02')
@@ -172,7 +150,6 @@ class InvoiceFullStore implements DocumentGeneratorInterface
                     ->setUnidad('NIU')
                     ->setCantidad(2)
                     ->setDescripcion('PROD 2')
-                    ->setDescuento(1)
                     ->setCargos([
                         (new Charge())
                             ->setCodTipo('01')

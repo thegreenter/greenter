@@ -97,7 +97,6 @@ class FeProcessorBase extends TestCase
 
         $invoice = new Invoice();
         $invoice
-            ->setUblVersion('2.1')
             ->setFecVencimiento(new DateTime())
             ->setTipoDoc('01')
             ->setSerie('F001')
@@ -162,7 +161,6 @@ class FeProcessorBase extends TestCase
 
         $note = new Note();
         $note
-            ->setUblVersion('2.1')
             ->setTipDocAfectado('01')
             ->setNumDocfectado('F001-111')
             ->setCodMotivo('07')

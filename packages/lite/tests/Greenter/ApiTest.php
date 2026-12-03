@@ -72,8 +72,7 @@ class ApiTest extends TestCase
             ->setPartida(new Direction('150203', 'AV ITALIA'));
 
         $despatch = new Despatch();
-        $despatch->setVersion('2022')
-            ->setTipoDoc('09')
+        $despatch->setTipoDoc('09')
             ->setSerie('T001')
             ->setCorrelativo('1')
             ->setFechaEmision(new DateTime())

@@ -22,7 +22,7 @@ use Greenter\Model\Sale\SalePerception;
 /**
  * Factura y boleta UBL 2.1 (cbc:UBLVersionID 2.1).
  *
- * Lee los campos que genera la plantilla invoice2.1 de greenter/xml: el XML generado desde el resultado es igual al
+ * Lee los campos que genera la plantilla invoice de greenter/xml: el XML generado desde el resultado es igual al
  * original. Los XML UBL 2.0 no se soportan.
  */
 class InvoiceParser extends AbstractSaleParser

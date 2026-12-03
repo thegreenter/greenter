@@ -36,16 +36,6 @@ class Invoice extends BaseSale
     /**
      * @var float
      */
-    private ?float $sumDsctoGlobal = null;
-
-    /**
-     * @var float
-     */
-    private ?float $mtoDescuentos = null;
-
-    /**
-     * @var float
-     */
     private ?float $sumOtrosDescuentos = null;
 
     /**
@@ -61,24 +51,12 @@ class Invoice extends BaseSale
     /**
      * @var float
      */
-    private ?float $mtoCargos = null;
-
-    /**
-     * @var float
-     */
     private ?float $totalAnticipos = null;
 
     /**
      * @var SalePerception
      */
     private ?SalePerception $perception = null;
-
-    /**
-     * Utilizado cuando se trata de una Factura Guia.
-     *
-     * @var EmbededDespatch
-     */
-    private ?EmbededDespatch $guiaEmbebida = null;
 
     /**
      * @var Prepayment[]
@@ -188,46 +166,6 @@ class Invoice extends BaseSale
     /**
      * @return float
      */
-    public function getSumDsctoGlobal(): ?float
-    {
-        return $this->sumDsctoGlobal;
-    }
-
-    /**
-     * @param float $sumDsctoGlobal
-     *
-     * @return Invoice
-     */
-    public function setSumDsctoGlobal(?float $sumDsctoGlobal): Invoice
-    {
-        $this->sumDsctoGlobal = $sumDsctoGlobal;
-
-        return $this;
-    }
-
-    /**
-     * @return float
-     */
-    public function getMtoDescuentos(): ?float
-    {
-        return $this->mtoDescuentos;
-    }
-
-    /**
-     * @param float $mtoDescuentos
-     *
-     * @return Invoice
-     */
-    public function setMtoDescuentos(?float $mtoDescuentos): Invoice
-    {
-        $this->mtoDescuentos = $mtoDescuentos;
-
-        return $this;
-    }
-
-    /**
-     * @return float
-     */
     public function getSumOtrosDescuentos(): ?float
     {
         return $this->sumOtrosDescuentos;
@@ -288,26 +226,6 @@ class Invoice extends BaseSale
     /**
      * @return float
      */
-    public function getMtoCargos(): ?float
-    {
-        return $this->mtoCargos;
-    }
-
-    /**
-     * @param float $mtoCargos
-     *
-     * @return Invoice
-     */
-    public function setMtoCargos(?float $mtoCargos): Invoice
-    {
-        $this->mtoCargos = $mtoCargos;
-
-        return $this;
-    }
-
-    /**
-     * @return float
-     */
     public function getTotalAnticipos(): ?float
     {
         return $this->totalAnticipos;
@@ -341,26 +259,6 @@ class Invoice extends BaseSale
     public function setPerception(?SalePerception $perception): Invoice
     {
         $this->perception = $perception;
-
-        return $this;
-    }
-
-    /**
-     * @return EmbededDespatch
-     */
-    public function getGuiaEmbebida(): ?EmbededDespatch
-    {
-        return $this->guiaEmbebida;
-    }
-
-    /**
-     * @param EmbededDespatch $guiaEmbebida
-     *
-     * @return Invoice
-     */
-    public function setGuiaEmbebida(?EmbededDespatch $guiaEmbebida): Invoice
-    {
-        $this->guiaEmbebida = $guiaEmbebida;
 
         return $this;
     }

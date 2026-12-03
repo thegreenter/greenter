@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Greenter\Xml\Builder\v21;
+namespace Tests\Greenter\Xml\Builder;
 
 use Greenter\Model\Client\Client;
 use Greenter\Model\Sale\Contrato;

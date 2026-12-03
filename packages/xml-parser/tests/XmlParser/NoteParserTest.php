@@ -76,7 +76,6 @@ class NoteParserTest extends TestCase
         /** @var Note $parsed */
         $parsed = (new NoteParser())->parse($this->build($this->createNote()));
 
-        $this->assertSame('2.1', $parsed->getUblVersion());
         $this->assertSame(['07', 'FF01', '123', 'PEN'], [$parsed->getTipoDoc(), $parsed->getSerie(), $parsed->getCorrelativo(),
             $parsed->getTipoMoneda()]);
         $this->assertSame(['01', 'F001-111', '07', 'DEVOLUCION POR ITEM'], [$parsed->getTipDocAfectado(),

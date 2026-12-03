@@ -6,7 +6,7 @@ namespace Tests\Greenter\Xml\Builder;
 
 use DOMDocument;
 use DOMXPath;
-use Tests\Fixtures\Generator\Despatch2022Store;
+use Tests\Fixtures\Generator\DespatchStore;
 use Tests\Fixtures\Generator\InvoiceFullStore;
 use Greenter\Model\Company\Address;
 use Greenter\Model\Despatch\Despatch;
@@ -34,7 +34,6 @@ class XmlEscapeTest extends TestCase
     {
         /** @var Invoice $invoice */
         $invoice = $this->createDocument(InvoiceFullStore::class);
-        $invoice->setUblVersion('2.1');
         $invoice->getCompany()->setRazonSocial(self::CDATA_TEXT);
         $invoice->getDetails()[0]->setDescripcion(self::CDATA_TEXT);
 
@@ -60,7 +59,6 @@ class XmlEscapeTest extends TestCase
     {
         /** @var Invoice $invoice */
         $invoice = $this->createDocument(InvoiceFullStore::class);
-        $invoice->setUblVersion('2.1');
         $invoice->setDireccionDestino((new Address())
             ->setUbigueo('230101')
             ->setUrbanizacion(self::PLAIN_TEXT)
@@ -81,7 +79,7 @@ class XmlEscapeTest extends TestCase
     public function testDespatchPlainValues(array $options): void
     {
         /** @var Despatch $despatch */
-        $despatch = $this->createDocument(Despatch2022Store::class);
+        $despatch = $this->createDocument(DespatchStore::class);
         $despatch->getEnvio()->getLlegada()->setDireccion(self::PLAIN_TEXT);
         $despatch->getEnvio()->setDesTraslado(self::PLAIN_TEXT);
 

@@ -11,13 +11,9 @@ use PHPUnit\Framework\TestCase;
 
 class SubclassValidatorTest extends TestCase
 {
-    /**
-     * @dataProvider versionProvider
-     */
-    public function testSubclassUsesParentConstraints(?string $version): void
+    public function testSubclassUsesParentConstraints(): void
     {
         $validator = new SymfonyValidator();
-        $validator->setVersion($version);
 
         $invoice = new CustomInvoice();
         $errors = $validator->validate($invoice);
@@ -27,23 +23,14 @@ class SubclassValidatorTest extends TestCase
         $this->assertCount(count($expected), $errors);
     }
 
-    public function versionProvider(): array
-    {
-        return [['2.0'], ['2.1']];
-    }
-
     public function testMetadataIsReused(): void
     {
         $factory = new CustomMetadataFactory();
-        $factory->setVersion('2.1');
 
         $metadata = $factory->getMetadataFor(new Invoice());
         $this->assertSame($metadata, $factory->getMetadataFor(Invoice::class));
         $this->assertTrue($factory->hasMetadataFor(CustomInvoice::class));
         $this->assertSame(CustomInvoice::class, $factory->getMetadataFor(new CustomInvoice())->getClassName());
-
-        $factory->setVersion('2.0');
-        $this->assertNotSame($metadata, $factory->getMetadataFor(new Invoice()));
     }
 
     public function testClassWithoutLoader(): void

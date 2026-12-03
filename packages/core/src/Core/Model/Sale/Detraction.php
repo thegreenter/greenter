@@ -39,14 +39,6 @@ class Detraction
     private ?string $codBienDetraccion = null;
 
     /**
-     * Valor referencial, en el caso de detracciones
-     * al transporte de bienes por vía terrestre.
-     *
-     * @var float
-     */
-    private ?float $valueRef = null;
-
-    /**
      * @return float
      */
     public function getPercent(): ?float
@@ -142,26 +134,6 @@ class Detraction
     public function setCodBienDetraccion(?string $codBienDetraccion): Detraction
     {
         $this->codBienDetraccion = $codBienDetraccion;
-
-        return $this;
-    }
-
-    /**
-     * @return float
-     */
-    public function getValueRef(): ?float
-    {
-        return $this->valueRef;
-    }
-
-    /**
-     * @param float $valueRef
-     *
-     * @return Detraction
-     */
-    public function setValueRef(?float $valueRef): Detraction
-    {
-        $this->valueRef = $valueRef;
 
         return $this;
     }

@@ -11,12 +11,10 @@ declare(strict_types=1);
 namespace Greenter\Xml\Builder;
 
 use Greenter\Builder\BuilderInterface;
-use Greenter\Model\Despatch\Despatch;
 use Greenter\Model\DocumentInterface;
 
 /**
- * Class DespatchBuilder
- * @package Greenter\Xml\Builder
+ * Guía de remisión (remitente y transportista) 2022.
  */
 class DespatchBuilder extends TwigBuilder implements BuilderInterface
 {
@@ -28,10 +26,6 @@ class DespatchBuilder extends TwigBuilder implements BuilderInterface
      */
     public function build(DocumentInterface $document): ?string
     {
-        /** @var Despatch $despatch */
-        $despatch = $document;
-        $template = $despatch->getVersion() === '2022' ? 'despatch2022.xml.twig': 'despatch.xml.twig';
-
-        return $this->render($template, $document);
+        return $this->render('despatch.xml.twig', $document);
     }
 }

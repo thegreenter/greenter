@@ -137,7 +137,6 @@ class InvoiceParserTest extends TestCase
         /** @var Invoice $parsed */
         $parsed = (new InvoiceParser())->parse($this->build($invoice));
 
-        $this->assertSame('2.1', $parsed->getUblVersion());
         $this->assertSame(['01', 'F001', '123', '0101', 'PEN'], [$parsed->getTipoDoc(), $parsed->getSerie(),
             $parsed->getCorrelativo(), $parsed->getTipoOperacion(), $parsed->getTipoMoneda()]);
         // greenter/xml escribe la fecha en la hora de Perú; el parser la lee en esa misma zona.

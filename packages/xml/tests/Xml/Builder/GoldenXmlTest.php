@@ -6,7 +6,6 @@ namespace Tests\Greenter\Xml\Builder;
 
 use Greenter\Builder\BuilderInterface;
 use Tests\Fixtures\Generator\BoletaStore;
-use Tests\Fixtures\Generator\Despatch2022Store;
 use Tests\Fixtures\Generator\DespatchStore;
 use Tests\Fixtures\Generator\InvoiceDiscountStore;
 use Tests\Fixtures\Generator\InvoiceFullStore;
@@ -96,19 +95,8 @@ class GoldenXmlTest extends TestCase
 
     public function documentProvider(): array
     {
-        $ubl20 = function (BaseSale $doc) {
-            $doc->setUblVersion('2.0');
-        };
-        $ubl21 = function (BaseSale $doc) {
-            $doc->setUblVersion('2.1');
-        };
-        $debitNote20 = function (Note $note) use ($ubl20) {
+        $debitNote = function (Note $note) {
             $note->setTipoDoc('08')->setCodMotivo('01');
-            $ubl20($note);
-        };
-        $debitNote21 = function (Note $note) use ($ubl21) {
-            $note->setTipoDoc('08')->setCodMotivo('01');
-            $ubl21($note);
         };
 
         $contrato = function (BaseSale $doc) {
@@ -119,8 +107,7 @@ class GoldenXmlTest extends TestCase
                     ->setPorcentaje(35.5))
                 ->setParticipantes([(new Client())->setTipoDoc('6')->setNumDoc('20601234567')->setRznSocial('CONSTRUCTORA ANDINA S.A.C.')]);
         };
-        $invoiceFeatures = function (Invoice $inv) use ($ubl21, $contrato) {
-            $ubl21($inv);
+        $invoiceFeatures = function (Invoice $inv) use ($contrato) {
             $contrato($inv);
             $inv->setIncoterm('FOB')
                 ->setDireccionDestino((new Address())
@@ -150,8 +137,8 @@ class GoldenXmlTest extends TestCase
                         ->setValorReferencialTm(40.0)
                         ->setRetornoVacio(false)])]));
         };
-        $debitNoteFeatures = function (Note $note) use ($debitNote21, $contrato) {
-            $debitNote21($note);
+        $debitNoteFeatures = function (Note $note) use ($debitNote, $contrato) {
+            $debitNote($note);
             $contrato($note);
             $note->setDetraccion((new Detraction())
                 ->setCodBienDetraccion('014')
@@ -174,32 +161,24 @@ class GoldenXmlTest extends TestCase
         };
 
         return [
-            'invoice20' => [InvoiceStore::class, $ubl20],
-            'invoice21' => [InvoiceStore::class, $ubl21],
-            'invoice20-full' => [InvoiceFullStore::class, $ubl20],
-            'invoice21-full' => [InvoiceFullStore::class, $ubl21],
-            'invoice21-discount' => [InvoiceDiscountStore::class, null],
-            'invoice21-icbper' => [InvoiceIcbperStore::class, null],
-            'invoice21-ivap' => [InvoiceIvapStore::class, null],
-            'invoice21-credito' => [InvoicePagoCreditoStore::class, null],
-            'boleta21' => [BoletaStore::class, null],
-            'notacr20' => [NoteStore::class, $ubl20],
-            'notacr21' => [NoteStore::class, $ubl21],
-            'notadb20' => [NoteStore::class, $debitNote20],
-            'notadb21' => [NoteStore::class, $debitNote21],
-            'invoice21-features' => [InvoiceFullStore::class, $invoiceFeatures],
-            'notacr21-contrato' => [NoteStore::class, function (Note $note) use ($ubl21, $contrato) {
-                $ubl21($note);
-                $contrato($note);
-            }],
-            'notadb21-features' => [NoteStore::class, $debitNoteFeatures],
-            'despatch2022-features' => [Despatch2022Store::class, $despatchFeatures],
+            'invoice' => [InvoiceStore::class, null],
+            'invoice-full' => [InvoiceFullStore::class, null],
+            'invoice-discount' => [InvoiceDiscountStore::class, null],
+            'invoice-icbper' => [InvoiceIcbperStore::class, null],
+            'invoice-ivap' => [InvoiceIvapStore::class, null],
+            'invoice-credito' => [InvoicePagoCreditoStore::class, null],
+            'invoice-features' => [InvoiceFullStore::class, $invoiceFeatures],
+            'boleta' => [BoletaStore::class, null],
+            'notacr' => [NoteStore::class, null],
+            'notacr-contrato' => [NoteStore::class, $contrato],
+            'notadb' => [NoteStore::class, $debitNote],
+            'notadb-features' => [NoteStore::class, $debitNoteFeatures],
             'summary' => [SummaryStore::class, null],
             'summary-icbper' => [SummaryIcbperStore::class, null],
             'voided' => [VoidedStore::class, null],
             'reversion' => [ReversionStore::class, null],
             'despatch' => [DespatchStore::class, null],
-            'despatch2022' => [Despatch2022Store::class, null],
+            'despatch-features' => [DespatchStore::class, $despatchFeatures],
             'perception' => [PerceptionStore::class, null],
             'retention' => [RetentionStore::class, null],
         ];

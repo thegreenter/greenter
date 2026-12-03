@@ -40,25 +40,6 @@ class Transportist
      */
     private ?string $nroMtc = null;
     /**
-     * (Transporte Privado).
-     *
-     * @var string
-     */
-    private ?string $placa = null;
-    /**
-     * (Transporte Privado).
-     *
-     * @var string
-     */
-    private ?string $choferTipoDoc = null;
-    /**
-     * (Transporte Privado).
-     *
-     * @var string
-     */
-    private ?string $choferDoc = null;
-
-    /**
      * @return string
      */
     public function getTipoDoc(): ?string
@@ -133,72 +114,6 @@ class Transportist
     public function setNroMtc(?string $nroMtc): Transportist
     {
         $this->nroMtc = $nroMtc;
-        return $this;
-    }
-
-    /**
-     * @return string
-     */
-    public function getPlaca(): ?string
-    {
-        return $this->placa;
-    }
-
-    /**
-     * @deprecated use shipment.vehicles
-     *
-     * @param string $placa
-     *
-     * @return Transportist
-     */
-    public function setPlaca(?string $placa): Transportist
-    {
-        $this->placa = $placa;
-
-        return $this;
-    }
-
-    /**
-     * @return string
-     */
-    public function getChoferTipoDoc(): ?string
-    {
-        return $this->choferTipoDoc;
-    }
-
-    /**
-     * @deprecated use shipment.drivers
-     *
-     * @param string $choferTipoDoc
-     *
-     * @return Transportist
-     */
-    public function setChoferTipoDoc(?string $choferTipoDoc): Transportist
-    {
-        $this->choferTipoDoc = $choferTipoDoc;
-
-        return $this;
-    }
-
-    /**
-     * @return string
-     */
-    public function getChoferDoc(): ?string
-    {
-        return $this->choferDoc;
-    }
-
-    /**
-     * @deprecated use shipment.drivers
-     *
-     * @param string $choferDoc
-     *
-     * @return Transportist
-     */
-    public function setChoferDoc(?string $choferDoc): Transportist
-    {
-        $this->choferDoc = $choferDoc;
-
         return $this;
     }
 

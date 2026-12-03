@@ -16,9 +16,6 @@ use Greenter\Core\Validator\DocumentValidatorInterface;
 use Greenter\Core\Validator\ErrorCodeProviderInterface;
 use Greenter\Validator\SymfonyValidator;
 
-/**
- * Validador con las reglas de UBL 2.0 (formato heredado, la versión por defecto es 2.1).
- */
 trait ValidatorTrait
 {
     /**
@@ -26,10 +23,7 @@ trait ValidatorTrait
      */
     private function getValidator()
     {
-        $validator = new SymfonyValidator($this->getCodeProvider());
-        $validator->setVersion('2.0');
-
-        return $validator;
+        return new SymfonyValidator($this->getCodeProvider());
     }
 
     /**
@@ -43,7 +37,8 @@ trait ValidatorTrait
             ->setDepartamento('LIMA')
             ->setProvincia('LIMA')
             ->setDistrito('LIMA')
-            ->setDireccion('AV GS');
+            ->setDireccion('AV GS')
+            ->setCodLocal('00001');
         $company->setRuc('20000000001')
             ->setRazonSocial('EMPRESA SAC')
             ->setNombreComercial('EMPRESA')

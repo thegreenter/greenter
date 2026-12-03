@@ -231,11 +231,6 @@ parameters:
 			path: packages/validator/src/Validator/Loader/DocumentLoader.php
 
 		-
-			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\EmbededDespatchLoader\\:\\:load\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/validator/src/Validator/Loader/EmbededDespatchLoader.php
-
-		-
 			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\ExchangeLoader\\:\\:load\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: packages/validator/src/Validator/Loader/ExchangeLoader.php
@@ -351,39 +346,14 @@ parameters:
 			path: packages/validator/src/Validator/Loader/VoidedLoader.php
 
 		-
-			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\v21\\\\ChargeLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\ChargeLoader\\:\\:load\\(\\) has no return type specified\\.$#"
 			count: 1
-			path: packages/validator/src/Validator/Loader/v21/ChargeLoader.php
+			path: packages/validator/src/Validator/Loader/ChargeLoader.php
 
 		-
-			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\v21\\\\DetailAttributeLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\DetailAttributeLoader\\:\\:load\\(\\) has no return type specified\\.$#"
 			count: 1
-			path: packages/validator/src/Validator/Loader/v21/DetailAttributeLoader.php
-
-		-
-			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\v21\\\\DetractionLoader\\:\\:load\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/validator/src/Validator/Loader/v21/DetractionLoader.php
-
-		-
-			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\v21\\\\InvoiceLoader\\:\\:load\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/validator/src/Validator/Loader/v21/InvoiceLoader.php
-
-		-
-			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\v21\\\\NoteLoader\\:\\:load\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/validator/src/Validator/Loader/v21/NoteLoader.php
-
-		-
-			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\v21\\\\SaleDetailLoader\\:\\:load\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/validator/src/Validator/Loader/v21/SaleDetailLoader.php
-
-		-
-			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\v21\\\\SalePerceptionLoader\\:\\:load\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/validator/src/Validator/Loader/v21/SalePerceptionLoader.php
+			path: packages/validator/src/Validator/Loader/DetailAttributeLoader.php
 
 		-
 			message: "#^Method Greenter\\\\Validator\\\\MessageTranslator\\:\\:addResource\\(\\) has no return type specified\\.$#"
@@ -411,11 +381,6 @@ parameters:
 			path: packages/validator/src/Validator/MessageTranslator.php
 
 		-
-			message: "#^Method Greenter\\\\Validator\\\\Metadata\\\\CustomMetadataFactory\\:\\:getFormatVersion\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/validator/src/Validator/Metadata/CustomMetadataFactory.php
-
-		-
 			message: "#^Method Greenter\\\\Validator\\\\Metadata\\\\CustomMetadataFactory\\:\\:getMetadataFor\\(\\) has parameter \\$value with no type specified\\.$#"
 			count: 1
 			path: packages/validator/src/Validator/Metadata/CustomMetadataFactory.php
@@ -427,11 +392,6 @@ parameters:
 
 		-
 			message: "#^Method Greenter\\\\Validator\\\\Metadata\\\\CustomMetadataFactory\\:\\:setListener\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/validator/src/Validator/Metadata/CustomMetadataFactory.php
-
-		-
-			message: "#^Method Greenter\\\\Validator\\\\Metadata\\\\CustomMetadataFactory\\:\\:setVersion\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: packages/validator/src/Validator/Metadata/CustomMetadataFactory.php
 
@@ -457,11 +417,6 @@ parameters:
 
 		-
 			message: "#^Method Greenter\\\\Validator\\\\SymfonyValidator\\:\\:getTranslator\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/validator/src/Validator/SymfonyValidator.php
-
-		-
-			message: "#^Method Greenter\\\\Validator\\\\SymfonyValidator\\:\\:setVersion\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: packages/validator/src/Validator/SymfonyValidator.php
 

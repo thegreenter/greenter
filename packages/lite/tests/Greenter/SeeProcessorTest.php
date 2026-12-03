@@ -215,7 +215,6 @@ class SeeProcessorTest extends TestCase
     {
         /** @var Invoice $invoice */
         $invoice = (new GeneratorFactory())->create(InvoiceFullStore::class)->create();
-        $invoice->setUblVersion('2.1');
 
         return $invoice;
     }

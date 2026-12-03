@@ -72,11 +72,6 @@ class SaleDetail
     /**
      * @var float
      */
-    private ?float $descuento = null;
-
-    /**
-     * @var float
-     */
     private ?float $mtoBaseIgv = null;
 
     /**
@@ -348,26 +343,6 @@ class SaleDetail
     public function setDescuentos(?array $descuentos): SaleDetail
     {
         $this->descuentos = $descuentos;
-
-        return $this;
-    }
-
-    /**
-     * @return float
-     */
-    public function getDescuento(): ?float
-    {
-        return $this->descuento;
-    }
-
-    /**
-     * @param float $descuento
-     *
-     * @return SaleDetail
-     */
-    public function setDescuento(?float $descuento): SaleDetail
-    {
-        $this->descuento = $descuento;
 
         return $this;
     }

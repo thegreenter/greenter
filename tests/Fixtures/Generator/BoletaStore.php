@@ -31,7 +31,6 @@ class BoletaStore implements DocumentGeneratorInterface
     {
         $invoice = new Invoice();
         $invoice
-            ->setUblVersion('2.1')
             ->setTipoOperacion('0101')
             ->setTipoDoc('03')
             ->setSerie('B001')

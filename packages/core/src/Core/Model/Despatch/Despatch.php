@@ -14,18 +14,12 @@ use DateTimeInterface;
 use Greenter\Model\Client\Client;
 use Greenter\Model\Company\Company;
 use Greenter\Model\DocumentInterface;
-use Greenter\Model\Sale\Document;
 
 /**
  * Class Despatch.
  */
 class Despatch implements DocumentInterface
 {
-    /**
-     * @var string
-     */
-    private ?string $version = null;
-
     /**
      * @var string
      */
@@ -73,14 +67,6 @@ class Despatch implements DocumentInterface
      */
     private ?Shipment $envio = null;
     /**
-     * @var Document
-     */
-    private ?Document $docBaja = null;
-    /**
-     * @var Document
-     */
-    private ?Document $relDoc = null;
-    /**
      * @var AdditionalDoc[]
      */
     private ?array $addDocs = null;
@@ -88,24 +74,6 @@ class Despatch implements DocumentInterface
      * @var DespatchDetail[]
      */
     private ?array $details = null;
-
-    /**
-     * @return string
-     */
-    public function getVersion(): ?string
-    {
-        return $this->version;
-    }
-
-    /**
-     * @param string|null $version
-     * @return Despatch
-     */
-    public function setVersion(?string $version): Despatch
-    {
-        $this->version = $version;
-        return $this;
-    }
 
     /**
      * @return string
@@ -303,50 +271,6 @@ class Despatch implements DocumentInterface
     public function setEnvio(?Shipment $envio): Despatch
     {
         $this->envio = $envio;
-
-        return $this;
-    }
-
-    /**
-     * @return Document
-     */
-    public function getDocBaja(): ?Document
-    {
-        return $this->docBaja;
-    }
-
-    /**
-     * @deprecated unused
-     *
-     * @param Document $docBaja
-     *
-     * @return Despatch
-     */
-    public function setDocBaja(?Document $docBaja): Despatch
-    {
-        $this->docBaja = $docBaja;
-
-        return $this;
-    }
-
-    /**
-     * @return Document
-     */
-    public function getRelDoc(): ?Document
-    {
-        return $this->relDoc;
-    }
-
-    /**
-     * @deprecated use setAddDocs
-     *
-     * @param Document $relDoc
-     *
-     * @return Despatch
-     */
-    public function setRelDoc(?Document $relDoc): Despatch
-    {
-        $this->relDoc = $relDoc;
 
         return $this;
     }

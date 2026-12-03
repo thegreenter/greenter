@@ -71,20 +71,59 @@ grep -rl 'Greenter\\Validator\\Xml\\XsltFunctions' /ruta/xsl | xargs sed -i 's/G
 las reglas que usan esa función no se evalúan y la validación puede terminar **sin errores**. Revisar los logs
 por ese aviso después de actualizar.
 
-## UBL 2.1 por defecto
+## Solo formatos vigentes: UBL 2.1 y guía de remisión 2022
 
-Factura, boleta y notas (`BaseSale`) usan UBL `2.1` si no se indica la versión (antes `2.0`, que SUNAT ya no
-acepta), y `SymfonyValidator` aplica las reglas de 2.1 si no se llama a `setVersion()` (antes las de 2.0).
-Quien ya llamaba a `setUblVersion('2.1')` y `setVersion('2.1')` no tiene que cambiar nada.
+Se eliminan los formatos que SUNAT ya no acepta: factura, boleta y notas en UBL 2.0 y la guía de remisión
+anterior a 2022.
 
-Para seguir generando y validando UBL 2.0, indicar la versión:
+**`greenter/core`**
 
-```php
-$invoice->setUblVersion('2.0');
+Se eliminan la versión del formato y los campos que solo usaban los formatos eliminados (sus getters y setters):
 
-$validator = new SymfonyValidator();
-$validator->setVersion('2.0'); // o null
-```
+| Modelo | Campo eliminado | Usar |
+|---|---|---|
+| `BaseSale` (factura, boleta y notas) | `ublVersion` | (siempre UBL 2.1, quitar `setUblVersion()`) |
+| `Invoice` | `sumDsctoGlobal`, `mtoDescuentos` | `sumOtrosDescuentos`, `descuentos` (`Charge`) |
+| `Invoice` | `mtoCargos` | `sumOtrosCargos`, `cargos` (`Charge`) |
+| `Invoice` | `guiaEmbebida` (y la clase `EmbededDespatch`) | `guias` (guía de remisión relacionada) |
+| `SaleDetail` | `descuento` | `descuentos` (`Charge`) |
+| `Detraction` | `valueRef` | - |
+| `Despatch` | `version` | (siempre formato 2022, quitar `setVersion()`) |
+| `Despatch` | `docBaja`, `relDoc` | `addDocs` (`AdditionalDoc`) |
+| `Shipment` | `numContenedor` | `contenedores` (`Contenedor`) |
+| `Shipment` | `codPuerto` | `puerto` (`Puerto`) |
+| `Shipment` | `indTransbordo` | `indicadores` |
+| `Transportist` | `placa` | `Shipment::vehiculo` (`Vehicle`) |
+| `Transportist` | `choferTipoDoc`, `choferDoc` | `Shipment::choferes` (`Driver`) |
+
+**`greenter/xml`**
+
+- Factura, boleta y notas se generan siempre en UBL 2.1 y la guía de remisión en el formato 2022.
+- Las plantillas vigentes toman su nombre básico. Solo afecta a quien carga las plantillas de `Templates/` por su
+  nombre (ejm: con un `TwigBuilder` propio):
+
+| Antes | Ahora |
+|---|---|
+| `invoice2.1.xml.twig` | `invoice.xml.twig` |
+| `notacr2.1.xml.twig` | `notacr.xml.twig` |
+| `notadb2.1.xml.twig` | `notadb.xml.twig` |
+| `despatch2022.xml.twig` | `despatch.xml.twig` |
+| `partials/customer2.1.xml.twig` | `partials/customer.xml.twig` |
+| `invoice2.0.xml.twig`, `notacr2.0.xml.twig`, `notadb2.0.xml.twig`, `despatch.xml.twig` (guía anterior a 2022), `partials/embededDespatch.xml.twig` | (eliminadas) |
+
+**`greenter/validator`**
+
+- Solo aplica las reglas de UBL 2.1: se eliminan `SymfonyValidator::setVersion()` y
+  `CustomMetadataFactory::setVersion()`. Quitar las llamadas a `setVersion()`.
+- Los loaders de `Greenter\Validator\Loader\v21` pasan a `Greenter\Validator\Loader` (reemplazan a los de UBL 2.0)
+  y se elimina `EmbededDespatchLoader`.
+- La guía de remisión ya no valida los campos de la guía anterior a 2022 (placa y conductor en el transportista,
+  número de contenedor, puerto, transbordo, documento de baja y documento relacionado).
+
+**`greenter/report`**
+
+- Se elimina la plantilla `invoice2.html.twig`; usar `invoice.html.twig` (la plantilla por defecto de factura,
+  boleta y notas).
 
 `InvoiceParser` y `NoteParser` (`greenter/xml-parser`) solo leen UBL 2.1, ver [`greenter/xml-parser`](#greenterxml-parser).
 
@@ -107,8 +146,7 @@ modelo leído es igual al original.
 - Los campos se leen con su significado en UBL 2.1: por ejemplo, `cbc:AllowanceTotalAmount` es
   `sumOtrosDescuentos` y `cbc:ChargeTotalAmount` es `sumOtrosCargos` (en UBL 2.0 se leían como `sumDsctoGlobal` y
   `mtoOtrosTributos`); en la dirección, `cbc:CityName` es la provincia y `cbc:CountrySubentity` el departamento.
-  Los campos que no existen en 2.1 (`sumDsctoGlobal`, `mtoDescuentos`, `SaleDetail::descuento`, guía embebida, etc.)
-  quedan en `null`.
+  Los campos que no existen en 2.1 se eliminan del modelo (ver [Solo formatos vigentes](#solo-formatos-vigentes-ubl-21-y-guía-de-remisión-2022)).
 
 Para leer XML UBL 2.0 o guías anteriores a 2022, seguir usando `greenter/xml-parser` `^5.5`.
 

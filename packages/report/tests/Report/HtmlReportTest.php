@@ -40,16 +40,6 @@ class HtmlReportTest extends TestCase
         $this->showResult($document->getName(), $html);
     }
 
-    public function testGenReportOtherTemplate()
-    {
-        $report = $this->getReporter();
-        $inv = $this->createDocument(InvoiceStore::class);
-        $report->setTemplate('invoice2.html.twig');
-
-        $html = $report->render($inv, $this->getParamters());
-        $this->assertNotEmpty($html);
-    }
-
     public function testGenVoidedReport()
     {
         $report = $this->getReporter();

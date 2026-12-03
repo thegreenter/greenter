@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Greenter\Xml\Builder\v21;
+namespace Tests\Greenter\Xml\Builder;
 
 use DateTime;
 use DateTimeZone;
@@ -17,8 +17,6 @@ use Greenter\Model\Sale\Invoice;
 use Greenter\Model\Sale\Note;
 use Greenter\Model\Sale\SaleDetail;
 use PHPUnit\Framework\TestCase;
-use Tests\Greenter\Xml\Builder\FeBuilderTrait;
-use Tests\Greenter\Xml\Builder\XsdValidatorTrait;
 
 /**
  * Formato y ubicación de los campos según las reglas de validación SUNAT
@@ -221,7 +219,6 @@ class FeTemplateFormatTest extends TestCase
     {
         /** @var Invoice $invoice */
         $invoice = $this->createDocument(InvoiceFullStore::class);
-        $invoice->setUblVersion('2.1');
 
         return $invoice;
     }
@@ -230,7 +227,6 @@ class FeTemplateFormatTest extends TestCase
     {
         /** @var Note $note */
         $note = $this->createDocument(NoteStore::class);
-        $note->setUblVersion('2.1');
 
         return $note;
     }
