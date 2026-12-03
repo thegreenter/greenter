@@ -21,12 +21,19 @@ class CustomMetadataFactory implements MetadataFactoryInterface
     private $listener;
 
     /**
-     * Metadata por clase, solo se usa cuando no hay listener.
+     * Metadata por clase, solo se usa cuando no hay listener (ver setListener()).
      *
      * @var array<string, ClassMetadata>
      */
     private $loaded = [];
 
+    /**
+     * Con un listener, la metadata no se cachea: se crea y se cargan los loaders en cada llamada a
+     * getMetadataFor() (una por cada objeto validado, ejm: cada detalle de la factura).
+     *
+     * Es intencional: onLoaded() recibe el objeto validado y puede agregar restricciones según su contenido, y
+     * ClassMetadata es mutable, por lo que reutilizarla acumularía las restricciones del listener entre objetos.
+     */
     public function setListener(LoaderListenerInterface $listener)
     {
         $this->listener = $listener;
