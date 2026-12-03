@@ -86,8 +86,45 @@ $validator = new SymfonyValidator();
 $validator->setVersion('2.0'); // o null
 ```
 
-`InvoiceParser` y `NoteParser` (`greenter/xml-parser`) asignan al modelo la versión del XML (`cbc:UBLVersionID`):
-un XML 2.0 leído y vuelto a generar sigue siendo 2.0.
+`InvoiceParser` y `NoteParser` (`greenter/xml-parser`) solo leen UBL 2.1, ver [`greenter/xml-parser`](#greenterxml-parser).
+
+## `greenter/xml-parser`
+
+Los parsers leen solo los formatos vigentes, con los campos que genera `greenter/xml`: el XML generado desde el
+modelo leído es igual al original.
+
+| Parser | Lee | Ya no lee |
+|---|---|---|
+| `InvoiceParser` | Factura y boleta UBL 2.1 | UBL 2.0 |
+| `NoteParser` | Notas de crédito y débito UBL 2.1 | UBL 2.0 |
+| `DespatchParser` | Guía de remisión 2022, remitente y transportista (`cbc:CustomizationID` 2.0) | Guía anterior a 2022 (`cbc:CustomizationID` 1.0) |
+
+- Un XML de una versión no soportada (o de otro tipo de comprobante) lanza `XmlParserException`, igual que un
+  XML inválido. Antes se devolvía un modelo incompleto.
+- `Despatch2022Parser` (agregado en las versiones de desarrollo de 6.0) se fusiona en `DespatchParser`.
+- Las fechas (`cbc:IssueDate` + `cbc:IssueTime`, vencimiento, cuotas) se leen en la hora de Perú (`America/Lima`),
+  como las escribe `greenter/xml`, sin importar la zona horaria del servidor.
+- Los campos se leen con su significado en UBL 2.1: por ejemplo, `cbc:AllowanceTotalAmount` es
+  `sumOtrosDescuentos` y `cbc:ChargeTotalAmount` es `sumOtrosCargos` (en UBL 2.0 se leían como `sumDsctoGlobal` y
+  `mtoOtrosTributos`); en la dirección, `cbc:CityName` es la provincia y `cbc:CountrySubentity` el departamento.
+  Los campos que no existen en 2.1 (`sumDsctoGlobal`, `mtoDescuentos`, `SaleDetail::descuento`, guía embebida, etc.)
+  quedan en `null`.
+
+Para leer XML UBL 2.0 o guías anteriores a 2022, seguir usando `greenter/xml-parser` `^5.5`.
+
+### Resumen, baja, retención y percepción
+
+`SummaryParser`, `VoidedParser`, `RetentionParser` y `PerceptionParser` (formatos UBL 2.0 vigentes) también leen
+todos los campos que genera `greenter/xml`. Cambios de comportamiento:
+
+- Las fechas se leen en la hora de Perú, también en `ReceiptParser`. Antes, con el servidor en una zona horaria
+  distinta (ejm: UTC), la fecha del resumen o de la baja podía cambiar de día, y con ella `getXmlId()` y `getName()`.
+- Un XML de otro tipo de comprobante lanza `XmlParserException`.
+- Retención y percepción: `cbc:CityName` es la provincia y `cbc:CountrySubentity` el departamento (estaban
+  invertidos). Si un documento relacionado no tiene `sac:SUNATRetentionInformation` / `sac:SUNATPerceptionInformation`
+  (ejm: una nota de crédito), `impRetenido`/`impPercibido`, `impPagar`/`impCobrar`, la fecha y el tipo de cambio
+  quedan en `null` (antes 0 y la fecha actual). Sin pagos/cobros, `getPagos()`/`getCobros()` devuelven `null` (antes `[]`).
+- Los textos ausentes en el XML (ejm: nombre comercial, observación) quedan en `null` (antes cadena vacía).
 
 ## `greenter/xml-utils`
 

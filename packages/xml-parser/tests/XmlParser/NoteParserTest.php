@@ -1,171 +1,154 @@
 <?php
-/**
- * Created by PhpStorm.
- * User: Administrador
- * Date: 05/10/2017
- * Time: 11:16 AM
- */
 
 declare(strict_types=1);
 
 namespace Tests\Greenter\XmlParser;
 
+use DateTime;
+use Greenter\Model\Client\Client;
+use Greenter\Model\Sale\Contrato;
+use Greenter\Model\Sale\Cuota;
+use Greenter\Model\Sale\Detraction;
+use Greenter\Model\Sale\FormaPagos\FormaPagoCredito;
 use Greenter\Model\Sale\Note;
+use Greenter\Xml\Builder\NoteBuilder;
 use Greenter\XmlParser\NoteParser;
+use Greenter\XmlParser\XmlParserException;
 use PHPUnit\Framework\TestCase;
+use Tests\Fixtures\Generator\NoteStore;
+use Tests\Fixtures\GeneratorFactory;
 
 /**
- * Class NoteParserTest
- * @package Tests\Greenter\Xml\Greenter\Parser
+ * Notas de crédito y débito UBL 2.1: XML generado por greenter/xml => modelo => el mismo XML.
  */
 class NoteParserTest extends TestCase
 {
-    public function testCreditNote()
+    /**
+     * @dataProvider noteProvider
+     */
+    public function testRoundTrip(callable $customize): void
     {
-        $parser = new NoteParser();
-        $xml = file_get_contents(__DIR__ . '/../Resources/note/notacr-fac.xml');
-        /**@var $obj Note */
-        $obj = $parser->parse($xml);
+        $note = $this->createNote();
+        $customize($note);
+        $xml = $this->build($note);
 
-        $this->assertEquals('07', $obj->getTipoDoc());
-        $this->assertEquals('F001', $obj->getSerie());
-        $this->assertLessThanOrEqual(8, strlen($obj->getCorrelativo()));
-        $this->assertNotEmpty($obj->getTipDocAfectado());
-        $this->assertNotEmpty($obj->getNumDocfectado());
-        $this->assertNotEmpty($obj->getCodMotivo());
-        $this->assertGreaterThan(0, count($obj->getDetails()));
-        $this->assertGreaterThan(1, count($obj->getGuias()));
+        /** @var Note $parsed */
+        $parsed = (new NoteParser())->parse($xml);
+
+        $this->assertSame($xml, $this->build($parsed));
+    }
+
+    public function noteProvider(): array
+    {
+        return [
+            'nota de crédito' => [function (Note $note) {
+            }],
+            'nota de crédito al crédito con cuotas' => [function (Note $note) {
+                $note->setCodMotivo('13')
+                    ->setFormaPago(new FormaPagoCredito(236))
+                    ->setCuotas([
+                        (new Cuota())->setMonto(100)->setFechaPago(new DateTime('2026-12-30')),
+                        (new Cuota())->setMonto(136)->setMoneda('PEN')->setFechaPago(new DateTime('2027-01-30')),
+                    ]);
+            }],
+            'contrato, participantes y redondeo' => [function (Note $note) {
+                $note->setContrato((new Contrato())->setNumero('CCE-2026-014')->setTipo('1')->setPorcentaje(35.5))
+                    ->setParticipantes([(new Client())->setTipoDoc('6')->setNumDoc('20601234567')->setRznSocial('CONSTRUCTORA ANDINA S.A.C.')])
+                    ->setRedondeo(0.04)
+                    ->setSumOtrosCargos(0);
+            }],
+            'nota de débito con detracción' => [function (Note $note) {
+                $note->setTipoDoc('08')
+                    ->setCodMotivo('02')
+                    ->setFormaPago(null)
+                    ->setDetraccion($this->createDetraccion());
+            }],
+            'nota de débito sin valor de venta' => [function (Note $note) {
+                $note->setTipoDoc('08')
+                    ->setValorVenta(null)
+                    ->setSubTotal(null);
+            }],
+        ];
+    }
+
+    public function testCreditNoteFields(): void
+    {
+        /** @var Note $parsed */
+        $parsed = (new NoteParser())->parse($this->build($this->createNote()));
+
+        $this->assertSame('2.1', $parsed->getUblVersion());
+        $this->assertSame(['07', 'FF01', '123', 'PEN'], [$parsed->getTipoDoc(), $parsed->getSerie(), $parsed->getCorrelativo(),
+            $parsed->getTipoMoneda()]);
+        $this->assertSame(['01', 'F001-111', '07', 'DEVOLUCION POR ITEM'], [$parsed->getTipDocAfectado(),
+            $parsed->getNumDocfectado(), $parsed->getCodMotivo(), $parsed->getDesMotivo()]);
+        $this->assertSame([200.0, 36.0, 236.0], [$parsed->getMtoOperGravadas(), $parsed->getMtoIGV(), $parsed->getMtoImpVenta()]);
+        $this->assertSame('20123456789', $parsed->getCompany()->getRuc());
+        $this->assertSame([['09', 'T001-213']], array_map(fn ($doc) => [$doc->getTipoDoc(), $doc->getNroDoc()], $parsed->getGuias()));
+        $this->assertSame([2.0, 'NIU', 'PROD 1'], [$parsed->getDetails()[0]->getCantidad(), $parsed->getDetails()[0]->getUnidad(),
+            $parsed->getDetails()[0]->getDescripcion()]);
+        $this->assertSame('1000', $parsed->getLegends()[0]->getCode());
+    }
+
+    public function testDebitNoteFields(): void
+    {
+        $note = $this->createNote();
+        $note->setTipoDoc('08')
+            ->setDetraccion($this->createDetraccion());
+
+        /** @var Note $parsed */
+        $parsed = (new NoteParser())->parse($this->build($note));
+
+        $this->assertSame('08', $parsed->getTipoDoc());
+        $this->assertSame([200.0, 236.0, 236.0], [$parsed->getValorVenta(), $parsed->getSubTotal(), $parsed->getMtoImpVenta()]);
+        $this->assertSame(['001', '0004-3342343243', '014', 4.0, 37.76], [$parsed->getDetraccion()->getCodMedioPago(),
+            $parsed->getDetraccion()->getCtaBanco(), $parsed->getDetraccion()->getCodBienDetraccion(),
+            $parsed->getDetraccion()->getPercent(), $parsed->getDetraccion()->getMount()]);
+        $this->assertSame(2.0, $parsed->getDetails()[0]->getCantidad());
     }
 
     /**
-     * La versión UBL del modelo es la del XML (cbc:UBLVersionID), no la versión por defecto (2.1).
+     * Solo se soporta UBL 2.1.
+     *
+     * @dataProvider unsupportedProvider
      */
-    public function testParseUblVersion()
+    public function testUnsupported(string $xml, string $message): void
     {
-        $parser = new NoteParser();
-        $xml = file_get_contents(__DIR__.'/../Resources/note/notacr-fac.xml');
+        $this->expectException(XmlParserException::class);
+        $this->expectExceptionMessage($message);
 
-        /**@var $ubl20 Note */
-        $ubl20 = $parser->parse($xml);
-        $this->assertSame('2.0', $ubl20->getUblVersion());
-
-        /**@var $ubl21 Note */
-        $ubl21 = $parser->parse(str_replace('<cbc:UBLVersionID>2.0<', '<cbc:UBLVersionID>2.1<', $xml));
-        $this->assertSame('2.1', $ubl21->getUblVersion());
+        (new NoteParser())->parse($xml);
     }
 
-    public function testParseDescuentoDetalle()
+    public function unsupportedProvider(): array
     {
-        $xml = file_get_contents(__DIR__.'/../Resources/note/notacr-fac.xml');
-        $allowance = '<cac:AllowanceCharge><cbc:ChargeIndicator>false</cbc:ChargeIndicator>'
-            .'<cbc:Amount currencyID="PEN">5.00</cbc:Amount></cac:AllowanceCharge></cac:CreditNoteLine>';
-        $xml = preg_replace('#</cac:CreditNoteLine>#', $allowance, $xml, 1);
+        $xml = $this->build($this->createNote());
 
-        /**@var $note Note */
-        $note = (new NoteParser())->parse($xml);
-
-        $this->assertSame(5.0, $note->getDetails()[0]->getDescuento());
+        return [
+            'UBL 2.0' => [str_replace('<cbc:UBLVersionID>2.1<', '<cbc:UBLVersionID>2.0<', $xml), 'Versión UBL no soportada (2.0)'],
+            'otro comprobante' => ['<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"/>', 'CreditNote o DebitNote'],
+        ];
     }
 
-    /**
-     * Percepción (2001), tributo OTROS y valor referencial gratuito (02) de UBL 2.0.
-     */
-    public function testParsePercepcionOtrosYGratuito()
+    private function createDetraccion(): Detraction
     {
-        $xml = file_get_contents(__DIR__.'/../Resources/note/notacr-fac.xml');
-        $perception = '</sac:AdditionalMonetaryTotal><sac:AdditionalMonetaryTotal>'
-            .'<cbc:ID schemeID="01">2001</cbc:ID><sac:ReferenceAmount currencyID="PEN">100.00</sac:ReferenceAmount>'
-            .'<cbc:PayableAmount currencyID="PEN">2.00</cbc:PayableAmount><sac:TotalAmount currencyID="PEN">102.00</sac:TotalAmount>'
-            .'</sac:AdditionalMonetaryTotal>';
-        $otros = '<cac:TaxTotal><cbc:TaxAmount currencyID="PEN">3.50</cbc:TaxAmount><cac:TaxSubtotal>'
-            .'<cbc:TaxAmount currencyID="PEN">3.50</cbc:TaxAmount><cac:TaxCategory><cac:TaxScheme>'
-            .'<cbc:ID>9999</cbc:ID><cbc:Name>OTROS</cbc:Name><cbc:TaxTypeCode>OTH</cbc:TaxTypeCode>'
-            .'</cac:TaxScheme></cac:TaxCategory></cac:TaxSubtotal></cac:TaxTotal><cac:LegalMonetaryTotal>';
-        $xml = preg_replace('#</sac:AdditionalMonetaryTotal>#', $perception, $xml, 1);
-        $xml = preg_replace('#<cac:LegalMonetaryTotal>#', $otros, $xml, 1);
-        $xml = preg_replace('#<cbc:PriceTypeCode>01</cbc:PriceTypeCode>#', '<cbc:PriceTypeCode>02</cbc:PriceTypeCode>', $xml, 1);
-
-        /**@var $note Note */
-        $note = (new NoteParser())->parse($xml);
-
-        $perception = $note->getPerception();
-        $this->assertSame(['01', 2.0, 100.0, 102.0], [$perception->getCodReg(), $perception->getMto(),
-            $perception->getMtoBase(), $perception->getMtoTotal()]);
-        $this->assertSame(3.5, $note->getSumOtrosCargos());
-        $this->assertSame(98.0, $note->getDetails()[0]->getMtoValorGratuito());
+        return (new Detraction())
+            ->setCodMedioPago('001')
+            ->setCtaBanco('0004-3342343243')
+            ->setCodBienDetraccion('014')
+            ->setPercent(4)
+            ->setMount(37.76);
     }
 
-    public function testParseContrato()
+    private function createNote(): Note
     {
-        $parser = new NoteParser();
-        $dir = __DIR__ . '/../Resources/note/';
+        /** @var Note $note */
+        $note = (new GeneratorFactory())->create(NoteStore::class)->create();
 
-        /**@var $obj Note */
-        $obj = $parser->parse(file_get_contents($dir.'notacr-fac-contrato.xml'));
-        $contrato = $obj->getContrato();
-        $this->assertNotNull($contrato);
-        $this->assertSame(['CCE-2026-014', '1', 'CONSORCIO VIAL DEL SUR', 35.5],
-            [$contrato->getNumero(), $contrato->getTipo(), $contrato->getDescripcion(), $contrato->getPorcentaje()]);
-        $participante = $obj->getParticipantes()[0];
-        $this->assertSame(['6', '20601234567', 'CONSTRUCTORA ANDINA S.A.C.'],
-            [$participante->getTipoDoc(), $participante->getNumDoc(), $participante->getRznSocial()]);
-
-        /**@var $without Note */
-        $without = $parser->parse(file_get_contents($dir.'notacr-fac.xml'));
-        $this->assertNull($without->getContrato());
-        $this->assertNull($without->getParticipantes());
+        return $note;
     }
 
-    public function testCreditNoteSfs()
+    private function build(Note $note): string
     {
-        $parser = new NoteParser();
-        $xml = file_get_contents(__DIR__ . '/../Resources/note/20480072872-07-FB99-00001.xml');
-        /**@var $obj Note */
-        $obj = $parser->parse($xml);
-
-        $this->assertEquals('07', $obj->getTipoDoc());
-        $this->assertEquals('FB99', $obj->getSerie());
-        $this->assertLessThanOrEqual(8, strlen($obj->getCorrelativo()));
-        $this->assertNotEmpty($obj->getTipDocAfectado());
-        $this->assertNotEmpty($obj->getNumDocfectado());
-        $this->assertNotEmpty($obj->getCodMotivo());
-        $this->assertGreaterThan(0, count($obj->getDetails()));
-    }
-
-    public function testDebitNoteTest()
-    {
-        $parser = new NoteParser();
-
-        $xml = file_get_contents(__DIR__ . '/../Resources/note/notadb-fac.xml');
-        /**@var $obj Note */
-        $obj = $parser->parse($xml);
-
-        $this->assertEquals('08', $obj->getTipoDoc());
-        $this->assertEquals('F001', $obj->getSerie());
-        $this->assertLessThanOrEqual(8, strlen($obj->getCorrelativo()));
-        $this->assertNotEmpty($obj->getTipDocAfectado());
-        $this->assertNotEmpty($obj->getNumDocfectado());
-        $this->assertNotEmpty($obj->getCodMotivo());
-        $this->assertGreaterThan(0, count($obj->getDetails()));
-    }
-
-    public function testCreditNoteSunatSol()
-    {
-        $parser = new NoteParser();
-        $xml = file_get_contents(__DIR__ . '/../Resources/note/NOTA_CREDITOE001-27.XML');
-        /**@var $obj Note */
-        $obj = $parser->parse($xml);
-
-        $this->assertEquals('07', $obj->getTipoDoc());
-        $this->assertEquals('E001', $obj->getSerie());
-        $this->assertLessThanOrEqual(8, strlen($obj->getCorrelativo()));
-        $this->assertNotEmpty($obj->getTipDocAfectado());
-        $this->assertNotEmpty($obj->getNumDocfectado());
-        $this->assertNotEmpty($obj->getCodMotivo());
-        $this->assertGreaterThan(0, count($obj->getDetails()));
-        $this->assertNotNull($obj->getCompany());
-        $this->assertNotNull($obj->getCompany()->getAddress());
-        $this->assertNotEmpty($obj->getCompany()->getAddress()->getDireccion());
-        $this->assertNotEmpty($obj->getCompany()->getAddress()->getUbigueo());
+        return (new NoteBuilder(['cache' => false, 'strict_variables' => true]))->build($note);
     }
 }

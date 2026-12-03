@@ -10,7 +10,6 @@ declare(strict_types=1);
 
 namespace Greenter\XmlParser;
 
-use DateTime;
 use DOMElement;
 use Greenter\Model\Client\Client;
 use Greenter\Model\Company\Address;
@@ -27,6 +26,7 @@ use Greenter\XmlUtils\XPathReader;
 class ReceiptParser implements DocumentParserInterface
 {
     use XmlLoaderTrait;
+    use ValueConverterTrait;
 
     /**
      * @var XPathReader
@@ -54,7 +54,7 @@ class ReceiptParser implements DocumentParserInterface
         $docFac = explode('-', $xml->getValue('cbc:ID', $root, ''));
         $receipt->setSerie($docFac[0])
             ->setCorrelativo($docFac[1])
-            ->setFechaEmision(new DateTime($xml->getValue('cbc:IssueDate', $root, '')))
+            ->setFechaEmision($this->toDate($xml->getValue('cbc:IssueDate', $root), $xml->getValue('cbc:IssueTime', $root)))
             ->setMontoLetras($xml->getValue('cbc:Note', $root, ''))
             ->setPerson($this->getPerson())
             ->setReceptor($this->getClient());

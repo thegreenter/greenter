@@ -40,6 +40,16 @@ class ReceiptParserTest extends TestCase
         $this->assertNotEmpty($doc->getPorcentaje());
     }
 
+    /**
+     * Fecha y hora de emisión (cbc:IssueDate y cbc:IssueTime) en la hora de Perú.
+     */
+    public function testFechaEmision(): void
+    {
+        $doc = $this->getParser()->parse(file_get_contents(__DIR__.'/../Resources/rrhh/RHE1048344835617.xml'));
+
+        $this->assertSame('2017-08-17 17:55:57 America/Lima', $doc->getFechaEmision()->format('Y-m-d H:i:s e'));
+    }
+
     public function providerDocs()
     {
         $files = glob(__DIR__.'/../Resources/rrhh/*.xml');
