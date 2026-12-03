@@ -46,7 +46,7 @@ abstract class AbstractSaleParser implements DocumentParserInterface
     /**
      * Subtotales del comprobante por código de tributo (catálogo 05): setters de BaseSale para la base imponible
      * (cbc:TaxableAmount) y el monto del tributo (cbc:TaxAmount).
-     * PHP guarda las claves numéricas como int; la búsqueda con el código leído del XML (string) las encuentra igual.
+     * PHP guarda las claves numéricas como int: se buscan con toCodeKey().
      *
      * @var array<int, array{0: string|null, 1: string|null}>
      */
@@ -429,7 +429,7 @@ abstract class AbstractSaleParser implements DocumentParserInterface
 
         $sale->setTotalImpuestos($this->getFloat('cbc:TaxAmount', $total));
         foreach ($xml->getNodes('cac:TaxSubtotal', $total) as $subtotal) {
-            $code = trim((string)$xml->getValue('cac:TaxCategory/cac:TaxScheme/cbc:ID', $subtotal));
+            $code = $this->toCodeKey($xml->getValue('cac:TaxCategory/cac:TaxScheme/cbc:ID', $subtotal));
             [$baseSetter, $amountSetter] = self::TAX_TOTALS[$code] ?? [null, null];
             if ($baseSetter !== null) {
                 $sale->$baseSetter($this->getFloat('cbc:TaxableAmount', $subtotal));

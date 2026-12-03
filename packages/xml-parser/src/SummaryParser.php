@@ -48,7 +48,7 @@ class SummaryParser implements DocumentParserInterface
 
     /**
      * Tributos por código (catálogo 05): modelo y setter del monto.
-     * PHP guarda las claves numéricas como int; la búsqueda con el código leído del XML (string) las encuentra igual.
+     * PHP guarda las claves numéricas como int: se buscan con toCodeKey().
      *
      * @var array<int, array{0: string, 1: string}>
      */
@@ -64,7 +64,7 @@ class SummaryParser implements DocumentParserInterface
     /**
      * Tributos con el porcentaje de IGV (cbc:Percent): IGV e IGV de operaciones gratuitas.
      */
-    private const IGV_CODES = ['1000', '9996'];
+    private const IGV_CODES = [1000, 9996];
 
     private XPathReader $reader;
 
@@ -203,7 +203,7 @@ class SummaryParser implements DocumentParserInterface
         $xml = $this->reader;
         $hasGratuitas = false;
         foreach ($xml->getNodes('cac:TaxTotal', $node) as $tax) {
-            $code = $this->trimmed($xml->getValue('cac:TaxSubtotal/cac:TaxCategory/cac:TaxScheme/cbc:ID', $tax));
+            $code = $this->toCodeKey($xml->getValue('cac:TaxSubtotal/cac:TaxCategory/cac:TaxScheme/cbc:ID', $tax));
             [$target, $setter] = self::TAXES[$code] ?? [null, null];
             if ($setter === null) {
                 continue;

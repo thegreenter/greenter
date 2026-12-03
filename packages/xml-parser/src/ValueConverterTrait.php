@@ -45,6 +45,18 @@ trait ValueConverterTrait
     }
 
     /**
+     * Código numérico de un catálogo (p. ej. tributo 1000) como clave de una tabla: PHP guarda las claves '1000',
+     * '9996'... como int. Solo convierte los enteros escritos como lo haría PHP (sin ceros a la izquierda ni
+     * espacios internos); cualquier otro valor da -1, que no es clave de ninguna tabla.
+     */
+    private function toCodeKey(?string $value): int
+    {
+        $value = trim((string)$value);
+
+        return (string)(int)$value === $value ? (int)$value : -1;
+    }
+
+    /**
      * Serie y correlativo (o tipo, fecha y correlativo del resumen y la baja) del cbc:ID.
      *
      * @return array<int, string|null>
