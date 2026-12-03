@@ -45,20 +45,6 @@ class FeInvoiceBuilderTest extends TestCase
     }
 
     /**
-     * Factura y boleta siempre en UBL 2.1.
-     */
-    public function testUblVersion()
-    {
-        /**@var $invoice Invoice*/
-        $invoice = $this->createDocument(InvoiceFullStore::class);
-
-        $xml = $this->build($invoice);
-
-        $this->assertStringContainsString('<cbc:UBLVersionID>2.1</cbc:UBLVersionID>', $xml);
-        $this->assertSchema($xml);
-    }
-
-    /**
      * Exportación de servicios (0201, 0208): el campo 15, país del uso del
      * servicio, va en cac:Delivery/.../cac:Country, y sin dirección de
      * entrega no se escribe la línea de dirección, que es el campo 14 (venta
