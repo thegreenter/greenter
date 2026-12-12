@@ -6,8 +6,10 @@ namespace Tests\Greenter;
 
 use Greenter\Api;
 use Greenter\Ws\Api\ApiFactory;
+use Tests\Fixtures\Generator\DespatchStore;
 use Tests\Fixtures\Generator\InvoiceFullStore;
 use Tests\Fixtures\GeneratorFactory;
+use Greenter\Model\Despatch\Despatch;
 use Greenter\Model\Response\SummaryResult;
 use Greenter\Model\Sale\Invoice;
 use Greenter\Model\Summary\Summary;
@@ -38,6 +40,19 @@ class SeeProcessorTest extends TestCase
 
         $this->assertStringContainsString('<ds:Signature Id="GreenterSign"', (string)$xml);
         $this->assertSame($xml, $see->getLastXml());
+    }
+
+    public function testSeeXmlUnsigned(): void
+    {
+        $see = $this->createSee($this->createMock(SoapClient::class));
+        $invoice = $this->createInvoice();
+
+        $xml = $see->getXml($invoice);
+
+        $this->assertStringContainsString('<Invoice', $xml);
+        $this->assertStringNotContainsString('<ds:Signature', $xml);
+        $this->assertNull($see->getLastXml());
+        $this->assertStringContainsString('<ds:Signature Id="GreenterSign"', (string)$see->getXmlSigned($invoice));
     }
 
     public function testSeeProcessorIsReused(): void
@@ -143,6 +158,19 @@ class SeeProcessorTest extends TestCase
             'no es XML' => ['texto', XmlReaderException::class],
             'no es comprobante' => ['<Order/>', DocumentNoSupportException::class],
         ];
+    }
+
+    public function testApiXmlUnsigned(): void
+    {
+        $api = new Api(null, $this->createMock(ApiFactory::class), new SignedXml());
+        /** @var Despatch $despatch */
+        $despatch = (new GeneratorFactory())->create(DespatchStore::class)->create();
+
+        $xml = $api->getXml($despatch);
+
+        $this->assertStringContainsString('<DespatchAdvice', $xml);
+        $this->assertStringNotContainsString('<ds:Signature', $xml);
+        $this->assertNull($api->getLastXml());
     }
 
     public function testApiProcessorResetsWithCredentials(): void
