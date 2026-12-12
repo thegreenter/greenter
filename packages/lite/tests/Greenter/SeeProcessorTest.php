@@ -13,6 +13,7 @@ use Greenter\Model\Despatch\Despatch;
 use Greenter\Model\Response\SummaryResult;
 use Greenter\Model\Sale\Invoice;
 use Greenter\Model\Summary\Summary;
+use Greenter\Processor\SignedXmlSigner;
 use Greenter\See;
 use Greenter\Sunat\GRE\Api\CpeApiInterface;
 use Greenter\Sunat\GRE\ApiException;
@@ -44,15 +45,19 @@ class SeeProcessorTest extends TestCase
 
     public function testSeeXmlUnsigned(): void
     {
-        $see = $this->createSee($this->createMock(SoapClient::class));
+        $signer = $this->createSigner();
+        $see = new See($this->createMock(SoapClient::class), $signer);
+        $see->setBuilderOptions(['cache' => false]);
         $invoice = $this->createInvoice();
 
-        $xml = $see->getXml($invoice);
+        $xml = $see->getProcessor()->build($invoice);
 
         $this->assertStringContainsString('<Invoice', $xml);
         $this->assertStringNotContainsString('<ds:Signature', $xml);
-        $this->assertNull($see->getLastXml());
-        $this->assertStringContainsString('<ds:Signature Id="GreenterSign"', (string)$see->getXmlSigned($invoice));
+        $this->assertSame(
+            $see->getXmlSigned($invoice),
+            (new SignedXmlSigner($signer))->signXml($xml)
+        );
     }
 
     public function testSeeProcessorIsReused(): void
@@ -162,15 +167,19 @@ class SeeProcessorTest extends TestCase
 
     public function testApiXmlUnsigned(): void
     {
-        $api = new Api(null, $this->createMock(ApiFactory::class), new SignedXml());
+        $signer = $this->createSigner();
+        $api = new Api(null, $this->createMock(ApiFactory::class), $signer);
         /** @var Despatch $despatch */
         $despatch = (new GeneratorFactory())->create(DespatchStore::class)->create();
 
-        $xml = $api->getXml($despatch);
+        $xml = $api->getProcessor()->build($despatch);
 
         $this->assertStringContainsString('<DespatchAdvice', $xml);
         $this->assertStringNotContainsString('<ds:Signature', $xml);
-        $this->assertNull($api->getLastXml());
+        $this->assertSame(
+            $api->getProcessor()->getXmlSigned($despatch),
+            (new SignedXmlSigner($signer))->signXml($xml)
+        );
     }
 
     public function testApiProcessorResetsWithCredentials(): void
@@ -231,12 +240,18 @@ class SeeProcessorTest extends TestCase
 
     private function createSee(SoapClient $client): See
     {
-        $signer = new SignedXml();
-        $signer->setCertificateFromFile(__DIR__.'/../Resources/SFSCert.pem');
-        $see = new See($client, $signer);
+        $see = new See($client, $this->createSigner());
         $see->setBuilderOptions(['cache' => false]);
 
         return $see;
+    }
+
+    private function createSigner(): SignedXml
+    {
+        $signer = new SignedXml();
+        $signer->setCertificateFromFile(__DIR__.'/../Resources/SFSCert.pem');
+
+        return $signer;
     }
 
     private function createInvoice(): Invoice

@@ -431,6 +431,21 @@ $result = $processor->sendXml(get_class($invoice), $invoice->getName(), $xml);
 
 Desde 5.x también está disponible con la configuración de `See` o `Api`: `$see->getProcessor()`.
 
+#### XML sin firmar
+
+Para enviar el comprobante a un PSE que firma por su cuenta, `DocumentProcessor::build()` genera el XML
+sin firmar con la misma configuración de `See` o `Api` (disponible desde 5.5.0):
+
+```php
+// Factura, boleta, notas, resúmenes, etc.
+$xml = $see->getProcessor()->build($invoice);
+
+// Guía de remisión
+$xml = $api->getProcessor()->build($despatch);
+```
+
+`See::getLastXml()` y `getXmlSigned()` siguen devolviendo el XML firmado.
+
 ## Propiedades públicas de `BaseSunat`
 
 `compressor`, `decompressor` y `cdrReader` dejan de ser públicas (aplica a `BillSender`, `SummarySender`,

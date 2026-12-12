@@ -39,7 +39,7 @@ Los cambios notables de cada lanzamiento serán documentados en este archivo.
 - **BC** Se elimina el paquete `greenter/htmltopdf` (`PdfReport`) y la dependencia `mikehaertl/phpwkhtmltopdf`: `wkhtmltopdf` está archivado y sin mantenimiento. Convertir a PDF el HTML de `HtmlReport` con la librería que prefiera la aplicación (ver UPGRADE-6.0.md).
 - **BC** Se elimina el paquete `greenter/data`: los documentos de ejemplo pasan a `tests/Fixtures` (`Tests\Fixtures\`), solo para los tests del monorepo.
 - CI: PHP 8.1, 8.3 y 8.4.
-- #282 `See::getXml()` y `Api::getXml()` generan el XML sin firmar, para enviarlo a un PSE que firma por su cuenta.
+- #282 Documentar cómo obtener el XML sin firmar para enviarlo a un PSE: `$see->getProcessor()->build($document)` (ver UPGRADE-6.0.md).
 - #250 API GRE: si SUNAT no informa `expires_in` (o no es positivo) al obtener el token, `ApiFactory` asume una vigencia de 3600s y lo reutiliza (antes fallaba en 5.x con `TypeError` y en 6.0 pedía un token nuevo en cada envío).
 
 ## 5.5.0 - 2026-11-27

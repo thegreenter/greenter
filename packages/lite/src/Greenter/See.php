@@ -164,20 +164,6 @@ class See
     }
 
     /**
-     * Genera el XML sin firmar.
-     *
-     * Útil cuando la firma la realiza un tercero, por ejemplo un PSE que recibe el XML sin firmar.
-     *
-     * @param DocumentInterface $document
-     *
-     * @return string
-     */
-    public function getXml(DocumentInterface $document): string
-    {
-        return $this->getProcessor()->build($document);
-    }
-
-    /**
      * Get signed xml from document.
      *
      * @param DocumentInterface $document
