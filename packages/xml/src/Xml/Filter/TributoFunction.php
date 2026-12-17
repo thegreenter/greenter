@@ -14,10 +14,15 @@ namespace Greenter\Xml\Filter;
  */
 class TributoFunction
 {
+    /**
+     * Catálogo 05: código de tributo => [código internacional, nombre].
+     */
     private static $tributos = [
         '1000' => ['VAT', 'IGV'],
         '1016' => ['VAT', 'IVAP'],
         '2000' => ['EXC', 'ISC'],
+        '3000' => ['TOX', 'IR'],
+        '7152' => ['OTH', 'ICBPER'],
         '9995' => ['FRE', 'EXP'],
         '9996' => ['FRE', 'GRA'],
         '9997' => ['VAT', 'EXO'],
