@@ -33,11 +33,9 @@ class RetentionDetailLoader implements LoaderMetadataInterface
         $metadata->addPropertyConstraints('moneda', [
             new Assert\NotBlank(),
         ]);
-        $metadata->addPropertyConstraints('pagos', [
-            new Assert\NotBlank(),
-            // XSD SUNAT: cac:Payment maxOccurs=1 por SUNATRetentionDocumentReference,
-            // para varios pagos de una factura agregar un detalle por cada pago.
-            new Assert\Count(max: 1),
+        // XSD SUNAT: un cac:Payment por documento relacionado; para varios pagos de una factura agregar un detalle por cada pago.
+        $metadata->addPropertyConstraints('pago', [
+            new Assert\NotNull(),
             new Assert\Valid(),
         ]);
         $metadata->addPropertyConstraint('impPagar', new Assert\NotNull());

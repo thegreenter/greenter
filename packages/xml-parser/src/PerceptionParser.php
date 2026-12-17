@@ -62,7 +62,7 @@ class PerceptionParser extends AbstractRetentionParser
             ->setFechaEmision($ref['fechaEmision'])
             ->setImpTotal($ref['impTotal'])
             ->setMoneda($ref['moneda'])
-            ->setCobros($this->getPayments($node));
+            ->setCobro($this->getPayment($node));
 
         $info = $this->reader->getNode('sac:SUNATPerceptionInformation', $node);
         if ($info !== null) {

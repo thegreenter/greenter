@@ -83,8 +83,8 @@ class RetentionParserTest extends TestCase
         $this->assertSame(['USD', 'PEN', 3.756, '2026-12-01'], [$factura->getTipoCambio()->getMonedaRef(),
             $factura->getTipoCambio()->getMonedaObj(), $factura->getTipoCambio()->getFactor(),
             $factura->getTipoCambio()->getFecha()->format('Y-m-d')]);
-        $this->assertSame([1, 'USD', 100.0, '2026-11-30'], [$factura->getPagos()[0]->getNumero(), $factura->getPagos()[0]->getMoneda(),
-            $factura->getPagos()[0]->getImporte(), $factura->getPagos()[0]->getFecha()->format('Y-m-d')]);
+        $this->assertSame([1, 'USD', 100.0, '2026-11-30'], [$factura->getPago()->getNumero(), $factura->getPago()->getMoneda(),
+            $factura->getPago()->getImporte(), $factura->getPago()->getFecha()->format('Y-m-d')]);
 
         // Sin sac:SUNATRetentionInformation los datos de la retención quedan en null.
         $this->assertSame(['07', 'FC01-1'], [$nota->getTipoDoc(), $nota->getNumDoc()]);
@@ -92,7 +92,7 @@ class RetentionParserTest extends TestCase
         $this->assertNull($nota->getImpPagar());
         $this->assertNull($nota->getFechaRetencion());
         $this->assertNull($nota->getTipoCambio());
-        $this->assertNull($nota->getPagos());
+        $this->assertNull($nota->getPago());
     }
 
     /**
@@ -114,7 +114,8 @@ class RetentionParserTest extends TestCase
             $this->assertNotEmpty($detail->getNumDoc());
             $this->assertNotNull($detail->getFechaEmision());
             $this->assertIsFloat($detail->getImpTotal());
-            foreach ($detail->getPagos() ?? [] as $pago) {
+            $pago = $detail->getPago();
+            if ($pago !== null) {
                 $this->assertGreaterThan(0, $pago->getNumero());
                 $this->assertNotNull($pago->getFecha());
             }
@@ -153,7 +154,7 @@ class RetentionParserTest extends TestCase
         $factura = $retention->getDetails()[0];
         $factura->setMoneda('USD')
             ->setFechaRetencion(new DateTime('2026-12-01', $lima))
-            ->setPagos([(new Payment())->setNumero(1)->setMoneda('USD')->setImporte(100)->setFecha(new DateTime('2026-11-30', $lima))])
+            ->setPago((new Payment())->setNumero(1)->setMoneda('USD')->setImporte(100)->setFecha(new DateTime('2026-11-30', $lima)))
             ->setTipoCambio((new Exchange())->setMonedaRef('USD')->setMonedaObj('PEN')->setFactor(3.756)
                 ->setFecha(new DateTime('2026-12-01', $lima)));
         $nota = (new RetentionDetail())

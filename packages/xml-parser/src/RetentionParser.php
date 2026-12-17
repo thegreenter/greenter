@@ -61,7 +61,7 @@ class RetentionParser extends AbstractRetentionParser
             ->setFechaEmision($ref['fechaEmision'])
             ->setImpTotal($ref['impTotal'])
             ->setMoneda($ref['moneda'])
-            ->setPagos($this->getPayments($node));
+            ->setPago($this->getPayment($node));
 
         $info = $this->reader->getNode('sac:SUNATRetentionInformation', $node);
         if ($info !== null) {

@@ -65,7 +65,7 @@ class RetentionStore implements DocumentGeneratorInterface
             ->setImpTotal(210)
             ->setImpPagar(200)
             ->setImpRetenido(10)
-            ->setPagos([$pay])
+            ->setPago($pay)
             ->setTipoCambio($cambio);
 
         $retention->setDetails([$detail]);

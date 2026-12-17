@@ -55,11 +55,11 @@ class PerceptionDetail
     private ?string $moneda = null;
 
     /**
-     * Datos del Cobro.
+     * Datos del Cobro (cac:Payment, máximo uno por documento relacionado).
      *
-     * @var Payment[]
+     * @var Payment
      */
-    private ?array $cobros = null;
+    private ?Payment $cobro = null;
 
     /**
      * Fecha de Retención.
@@ -188,21 +188,21 @@ class PerceptionDetail
     }
 
     /**
-     * @return Payment[]
+     * @return Payment
      */
-    public function getCobros(): ?array
+    public function getCobro(): ?Payment
     {
-        return $this->cobros;
+        return $this->cobro;
     }
 
     /**
-     * @param Payment[] $cobros
+     * @param Payment $cobro
      *
      * @return PerceptionDetail
      */
-    public function setCobros(?array $cobros): PerceptionDetail
+    public function setCobro(?Payment $cobro): PerceptionDetail
     {
-        $this->cobros = $cobros;
+        $this->cobro = $cobro;
 
         return $this;
     }

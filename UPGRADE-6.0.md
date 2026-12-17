@@ -161,7 +161,7 @@ todos los campos que genera `greenter/xml`. Cambios de comportamiento:
 - Retención y percepción: `cbc:CityName` es la provincia y `cbc:CountrySubentity` el departamento (estaban
   invertidos). Si un documento relacionado no tiene `sac:SUNATRetentionInformation` / `sac:SUNATPerceptionInformation`
   (ejm: una nota de crédito), `impRetenido`/`impPercibido`, `impPagar`/`impCobrar`, la fecha y el tipo de cambio
-  quedan en `null` (antes 0 y la fecha actual). Sin pagos/cobros, `getPagos()`/`getCobros()` devuelven `null` (antes `[]`).
+  quedan en `null` (antes 0 y la fecha actual). Sin pago/cobro, `getPago()`/`getCobro()` devuelven `null` (ver [Pago y cobro de retención y percepción](#pago-y-cobro-de-retención-y-percepción)).
 - Los textos ausentes en el XML (ejm: nombre comercial, observación) quedan en `null` (antes cadena vacía).
 
 ## `greenter/xml-utils`
@@ -384,6 +384,33 @@ Cambian `Shipment::getFecTraslado()`, `Shipment::getFecEntregaBienes()`, `Detail
 `DetailAttribute::getHoraInicio()` y `DetailAttribute::getFecFin()`, que antes declaraban `DateTime`: el código
 que modifique la fecha devuelta (`modify()`, `setTime()`, etc.) debe usar el valor que retornan esos métodos,
 ya que con `DateTimeImmutable` no se modifica el original.
+
+## Pago y cobro de retención y percepción
+
+El XSD de SUNAT permite un solo `cac:Payment` por documento relacionado (`maxOccurs="1"`), por eso
+`RetentionDetail::$pagos` y `PerceptionDetail::$cobros` (arrays de `Payment`) pasan a ser un solo `Payment`:
+
+| Antes | Ahora |
+|---|---|
+| `RetentionDetail::setPagos(?array)` / `getPagos(): ?array` | `RetentionDetail::setPago(?Payment)` / `getPago(): ?Payment` |
+| `PerceptionDetail::setCobros(?array)` / `getCobros(): ?array` | `PerceptionDetail::setCobro(?Payment)` / `getCobro(): ?Payment` |
+
+_Antes_
+```php
+$detail->setPagos([$pago]);
+$detail->getPagos()[0]->getImporte();
+```
+
+_Ahora_
+```php
+$detail->setPago($pago);
+$detail->getPago()->getImporte();
+```
+
+Si una factura tiene varios pagos/cobros, agregar un documento relacionado (detalle) por cada uno, como ya exigía
+el validador en 5.x (`Count(max: 1)`). Si `Payment::$numero` no se informa, el XML usa `1` en `cbc:ID`.
+En `greenter/validator` la regla pasa a ser `NotNull` sobre `pago`/`cobro`, y en plantillas Twig propias
+`det.pagos`/`det.cobros` pasan a `det.pago`/`det.cobro`.
 
 ## `FeFactory` y `See::getFactory()`
 

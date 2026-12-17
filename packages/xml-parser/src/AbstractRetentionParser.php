@@ -113,24 +113,24 @@ abstract class AbstractRetentionParser implements DocumentParserInterface
     }
 
     /**
-     * Pagos (retención) o cobros (percepción) del documento relacionado.
-     *
-     * @return Payment[]|null
+     * Pago (retención) o cobro (percepción) del documento relacionado: el XSD de SUNAT permite un solo
+     * cac:Payment por documento relacionado.
      */
-    protected function getPayments(DOMElement $node): ?array
+    protected function getPayment(DOMElement $node): ?Payment
     {
         $xml = $this->reader;
-        $payments = [];
-        foreach ($xml->getNodes('cac:Payment', $node) as $pay) {
-            $amount = $xml->getNode('cbc:PaidAmount', $pay);
-            $payments[] = (new Payment())
-                ->setNumero($this->toInt($xml->getValue('cbc:ID', $pay)))
-                ->setMoneda($amount !== null ? $amount->getAttribute('currencyID') : null)
-                ->setImporte($amount !== null ? $this->toFloat($amount->nodeValue) : null)
-                ->setFecha($this->toDate($xml->getValue('cbc:PaidDate', $pay)));
+        $pay = $xml->getNode('cac:Payment', $node);
+        if ($pay === null) {
+            return null;
         }
 
-        return $payments !== [] ? $payments : null;
+        $amount = $xml->getNode('cbc:PaidAmount', $pay);
+
+        return (new Payment())
+            ->setNumero($this->toInt($xml->getValue('cbc:ID', $pay)))
+            ->setMoneda($amount !== null ? $amount->getAttribute('currencyID') : null)
+            ->setImporte($amount !== null ? $this->toFloat($amount->nodeValue) : null)
+            ->setFecha($this->toDate($xml->getValue('cbc:PaidDate', $pay)));
     }
 
     protected function getTipoCambio(DOMElement $information): ?Exchange

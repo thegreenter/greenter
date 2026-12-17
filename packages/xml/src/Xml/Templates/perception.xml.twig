@@ -113,14 +113,13 @@
 		<cbc:ID schemeID="{{ det.tipoDoc }}">{{ det.numDoc }}</cbc:ID>
 		<cbc:IssueDate>{{ det.fechaEmision|date('Y-m-d') }}</cbc:IssueDate>
 		<cbc:TotalInvoiceAmount currencyID="{{ det.moneda }}">{{ det.impTotal|n_format }}</cbc:TotalInvoiceAmount>
-		{% if det.cobros %}
-        {% for cob in det.cobros %}
+		{% if det.cobro %}
+		{% set cob = det.cobro %}
 		<cac:Payment>
-			<cbc:ID>{{ cob.numero|default(loop.index) }}</cbc:ID>
+			<cbc:ID>{{ cob.numero|default(1) }}</cbc:ID>
 			<cbc:PaidAmount currencyID="{{ cob.moneda }}">{{ cob.importe|n_format }}</cbc:PaidAmount>
 			<cbc:PaidDate>{{ cob.fecha|date('Y-m-d') }}</cbc:PaidDate>
 		</cac:Payment>
-        {% endfor %}
 		{% endif %}
 		{% if det.impPercibido and det.impCobrar and det.fechaPercepcion %}
 		<sac:SUNATPerceptionInformation>
