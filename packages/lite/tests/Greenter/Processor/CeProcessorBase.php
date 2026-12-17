@@ -103,7 +103,7 @@ class CeProcessorBase extends TestCase
             ->setNumDoc('20000000001')
             ->setRznSocial('EMPRESA 1');
 
-        list($pays, $cambio) = $this->getExtras();
+        list($pay, $cambio) = $this->getExtras();
         $retention = new Retention();
         $retention
             ->setSerie('R001')
@@ -126,7 +126,7 @@ class CeProcessorBase extends TestCase
             ->setImpTotal(210)
             ->setImpPagar(200)
             ->setImpRetenido(10)
-            ->setPagos($pays)
+            ->setPago($pay)
             ->setTipoCambio($cambio);
 
         $retention->setDetails([$detail]);
@@ -144,7 +144,7 @@ class CeProcessorBase extends TestCase
             ->setNumDoc('20000000001')
             ->setRznSocial('EMPRESA 1');
 
-        list($pays, $cambio) = $this->getExtras();
+        list($pay, $cambio) = $this->getExtras();
         $perception = new Perception();
         $perception
             ->setSerie('P001')
@@ -167,7 +167,7 @@ class CeProcessorBase extends TestCase
             ->setImpTotal(200)
             ->setImpCobrar(210)
             ->setImpPercibido(10)
-            ->setCobros($pays)
+            ->setCobro($pay)
             ->setTipoCambio($cambio);
 
         $perception->setDetails([$detail]);
@@ -191,7 +191,7 @@ class CeProcessorBase extends TestCase
             ->setMonedaObj('PEN')
             ->setMonedaRef('PEN');
 
-        return [[$pay], $cambio];
+        return [$pay, $cambio];
     }
 
     /**

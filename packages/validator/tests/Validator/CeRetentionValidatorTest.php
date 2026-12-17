@@ -50,26 +50,21 @@ class CeRetentionValidatorTest extends TestCase
         $this->assertEquals('redondeo', $errors->get(0)->getPropertyPath());
     }
 
-    public function testValidateRetentionMultiplePagosPorDetalle()
+    public function testValidateRetentionSinPago()
     {
         $retention = $this->getRetention();
-        $detail = $retention->getDetails()[0];
-        $pay = (new Payment())
-            ->setNumero(2)
-            ->setMoneda('PEN')
-            ->setFecha(new \DateTime())
-            ->setImporte(100);
-        $detail->setPagos(array_merge($detail->getPagos(), [$pay]));
+        $retention->getDetails()[0]->setPago(null);
 
         $errors = $this->getValidator()->validate($retention);
 
         $this->assertEquals(1, $errors->count());
+        $this->assertEquals('details[0].pago', $errors->get(0)->getPropertyPath());
     }
 
     public function testValidateRetentionNumeroPagoInvalido()
     {
         $retention = $this->getRetention();
-        $retention->getDetails()[0]->getPagos()[0]->setNumero(0);
+        $retention->getDetails()[0]->getPago()->setNumero(0);
 
         $errors = $this->getValidator()->validate($retention);
 
@@ -86,7 +81,7 @@ class CeRetentionValidatorTest extends TestCase
             ->setNumDoc('20000000001')
             ->setRznSocial('EMPRESA 1');
 
-        list($pays, $cambio) = $this->getExtras();
+        list($pay, $cambio) = $this->getExtras();
         $retention = new Retention();
         $retention
             ->setSerie('R001')
@@ -109,7 +104,7 @@ class CeRetentionValidatorTest extends TestCase
             ->setImpTotal(200)
             ->setImpPagar(200)
             ->setImpRetenido(5)
-            ->setPagos($pays)
+            ->setPago($pay)
             ->setTipoCambio($cambio);
 
         $retention->setDetails([$detail]);
@@ -134,6 +129,6 @@ class CeRetentionValidatorTest extends TestCase
             ->setMonedaObj('PEN')
             ->setMonedaRef('PEN');
 
-        return [[$pay], $cambio];
+        return [$pay, $cambio];
     }
 }

@@ -31,11 +31,9 @@ class PerceptionDetailLoader implements LoaderMetadataInterface
         $metadata->addPropertyConstraints('moneda', [
             new Assert\NotBlank(),
         ]);
-        $metadata->addPropertyConstraints('cobros', [
-            new Assert\NotBlank(),
-            // XSD SUNAT: cac:Payment maxOccurs=1 por SUNATPerceptionDocumentReference,
-            // para varios cobros de una factura agregar un detalle por cada cobro.
-            new Assert\Count(max: 1),
+        // XSD SUNAT: un cac:Payment por documento relacionado; para varios cobros de una factura agregar un detalle por cada cobro.
+        $metadata->addPropertyConstraints('cobro', [
+            new Assert\NotNull(),
             new Assert\Valid(),
         ]);
         $metadata->addPropertyConstraint('impCobrar', new Assert\NotNull());

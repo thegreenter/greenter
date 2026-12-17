@@ -65,7 +65,7 @@ class PerceptionStore implements DocumentGeneratorInterface
             ->setImpTotal(200)
             ->setImpCobrar(210)
             ->setImpPercibido(10)
-            ->setCobros([$pay])
+            ->setCobro($pay)
             ->setTipoCambio($cambio);
 
         $detail2 = new PerceptionDetail();

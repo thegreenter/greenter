@@ -53,11 +53,11 @@ class RetentionDetail
     private ?string $moneda = null;
 
     /**
-     * Datos del Pago.
+     * Datos del Pago (cac:Payment, máximo uno por documento relacionado).
      *
-     * @var Payment[]
+     * @var Payment
      */
-    private ?array $pagos = null;
+    private ?Payment $pago = null;
 
     /**
      * Fecha de Retención.
@@ -186,21 +186,21 @@ class RetentionDetail
     }
 
     /**
-     * @return Payment[]
+     * @return Payment
      */
-    public function getPagos(): ?array
+    public function getPago(): ?Payment
     {
-        return $this->pagos;
+        return $this->pago;
     }
 
     /**
-     * @param Payment[] $pagos
+     * @param Payment $pago
      *
      * @return RetentionDetail
      */
-    public function setPagos(?array $pagos): RetentionDetail
+    public function setPago(?Payment $pago): RetentionDetail
     {
-        $this->pagos = $pagos;
+        $this->pago = $pago;
 
         return $this;
     }

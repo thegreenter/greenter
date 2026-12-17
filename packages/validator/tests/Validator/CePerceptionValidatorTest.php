@@ -72,26 +72,21 @@ class CePerceptionValidatorTest extends TestCase
         $this->assertEquals('indExcepcional', $errors->get(0)->getPropertyPath());
     }
 
-    public function testValidatePerceptionMultiplesCobrosPorDetalle()
+    public function testValidatePerceptionSinCobro()
     {
         $perception = $this->getPerception();
-        $detail = $perception->getDetails()[0];
-        $cobro = (new Payment())
-            ->setNumero(2)
-            ->setMoneda('PEN')
-            ->setFecha(new DateTime())
-            ->setImporte(100);
-        $detail->setCobros(array_merge($detail->getCobros(), [$cobro]));
+        $perception->getDetails()[0]->setCobro(null);
 
         $errors = $this->getValidator()->validate($perception);
 
         $this->assertEquals(1, $errors->count());
+        $this->assertEquals('details[0].cobro', $errors->get(0)->getPropertyPath());
     }
 
     public function testValidatePerceptionNumeroCobroInvalido()
     {
         $perception = $this->getPerception();
-        $perception->getDetails()[0]->getCobros()[0]->setNumero(0);
+        $perception->getDetails()[0]->getCobro()->setNumero(0);
 
         $errors = $this->getValidator()->validate($perception);
 
@@ -108,7 +103,7 @@ class CePerceptionValidatorTest extends TestCase
             ->setNumDoc('20000000001')
             ->setRznSocial('EMPRESA 1');
 
-        list($pays, $cambio) = $this->getExtras();
+        list($pay, $cambio) = $this->getExtras();
         $perception = new Perception();
         $perception
             ->setSerie('P001')
@@ -131,7 +126,7 @@ class CePerceptionValidatorTest extends TestCase
             ->setImpTotal(200)
             ->setImpCobrar(200)
             ->setImpPercibido(5)
-            ->setCobros($pays)
+            ->setCobro($pay)
             ->setTipoCambio($cambio)]);
 
         return $perception;
@@ -154,6 +149,6 @@ class CePerceptionValidatorTest extends TestCase
             ->setMonedaObj('PEN')
             ->setMonedaRef('PEN');
 
-        return [[$pay], $cambio];
+        return [$pay, $cambio];
     }
 }

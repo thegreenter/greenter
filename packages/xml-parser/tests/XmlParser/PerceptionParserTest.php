@@ -64,7 +64,7 @@ class PerceptionParserTest extends TestCase
 
         $detail = $parsed->getDetails()[0];
         $this->assertSame([200.0, 10.0, 210.0, 1, 100.0], [$detail->getImpTotal(), $detail->getImpPercibido(), $detail->getImpCobrar(),
-            $detail->getCobros()[0]->getNumero(), $detail->getCobros()[0]->getImporte()]);
+            $detail->getCobro()->getNumero(), $detail->getCobro()->getImporte()]);
 
         // Sin sac:SUNATPerceptionInformation los datos de la percepción quedan en null.
         $nota = $parsed->getDetails()[2];
@@ -72,7 +72,7 @@ class PerceptionParserTest extends TestCase
         $this->assertNull($nota->getImpPercibido());
         $this->assertNull($nota->getImpCobrar());
         $this->assertNull($nota->getFechaPercepcion());
-        $this->assertNull($nota->getCobros());
+        $this->assertNull($nota->getCobro());
     }
 
     /**
@@ -93,11 +93,10 @@ class PerceptionParserTest extends TestCase
             $this->assertNotEmpty($detail->getTipoDoc());
             $this->assertNotEmpty($detail->getNumDoc());
             $this->assertNotNull($detail->getFechaEmision());
-            $this->assertGreaterThan(0, count($detail->getCobros()));
-            foreach ($detail->getCobros() as $cobro) {
-                $this->assertGreaterThan(0, $cobro->getNumero());
-                $this->assertNotNull($cobro->getFecha());
-            }
+            $cobro = $detail->getCobro();
+            $this->assertNotNull($cobro);
+            $this->assertGreaterThan(0, $cobro->getNumero());
+            $this->assertNotNull($cobro->getFecha());
             $this->assertIsFloat($detail->getImpTotal());
             $this->assertIsFloat($detail->getImpPercibido());
             $this->assertIsFloat($detail->getImpCobrar());
