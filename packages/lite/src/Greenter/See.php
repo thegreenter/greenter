@@ -18,6 +18,8 @@ use Greenter\Model\Response\BaseResult;
 use Greenter\Model\Response\StatusResult;
 use Greenter\Processor\DocumentProcessor;
 use Greenter\Processor\SignedXmlSigner;
+use Greenter\Processor\SignerNotConfigurableException;
+use Greenter\Processor\XmlSignerInterface;
 use Greenter\Core\Validator\ErrorCodeProviderInterface;
 use Greenter\Ws\Builder\DocumentNoSupportException;
 use Greenter\Ws\Reader\XmlFilenameExtractor;
@@ -44,9 +46,16 @@ class See
     private $wsClient;
 
     /**
-     * @var SignedXml
+     * @var XmlSignerInterface
      */
     private $signer;
+
+    /**
+     * Firmador por defecto, null si se inyectó otro firmador.
+     *
+     * @var SignedXml|null
+     */
+    private $signedXml;
 
     /**
      * @var ErrorCodeProviderInterface|null
@@ -85,13 +94,18 @@ class See
     /**
      * See constructor.
      *
-     * @param SoapClient|null $wsClient Cliente SOAP, ejm: `SoapClient::createSecure()` para verificar el certificado TLS de SUNAT.
-     * @param SignedXml|null  $signer   Firmador XML
+     * @param SoapClient|null         $wsClient Cliente SOAP, por defecto verifica el certificado TLS de SUNAT.
+     * @param XmlSignerInterface|null $signer   Firmador XML, por defecto `SignedXml` (configurar con `setCertificate()`),
+     *                                          ejm: `SignedXmlSigner::fromCertificate($pem)` o un firmador propio (HSM)
      */
-    public function __construct(?SoapClient $wsClient = null, ?SignedXml $signer = null)
+    public function __construct(?SoapClient $wsClient = null, ?XmlSignerInterface $signer = null)
     {
         $this->wsClient = $wsClient ?? new SoapClient();
-        $this->signer = $signer ?? new SignedXml();
+        if ($signer === null) {
+            $this->signedXml = new SignedXml();
+            $signer = new SignedXmlSigner($this->signedXml);
+        }
+        $this->signer = $signer;
     }
 
     /**
@@ -115,11 +129,19 @@ class See
     }
 
     /**
+     * Certificado del firmador por defecto (PEM con la clave privada y el certificado).
+     *
      * @param string $certificate
+     *
+     * @throws SignerNotConfigurableException Si se inyectó otro firmador en el constructor
      */
     public function setCertificate(string $certificate)
     {
-        $this->signer->setCertificate($certificate);
+        if ($this->signedXml === null) {
+            throw new SignerNotConfigurableException();
+        }
+
+        $this->signedXml->setCertificate($certificate);
     }
 
     /**
@@ -247,6 +269,7 @@ class See
     {
         $sender = new ExtService();
         $sender->setClient($this->wsClient);
+        $sender->setCodeProvider($this->codeProvider);
 
         return $sender->getStatus($ticket);
     }
@@ -271,7 +294,7 @@ class See
         if ($this->processor === null) {
             $this->processor = new DocumentProcessor(
                 $this->getBuilderResolver(),
-                new SignedXmlSigner($this->signer),
+                $this->signer,
                 $this->getSenderResolver()
             );
         }

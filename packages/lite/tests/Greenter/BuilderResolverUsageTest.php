@@ -12,11 +12,11 @@ use Tests\Fixtures\GeneratorFactory;
 use Greenter\Model\Response\BillResult;
 use Greenter\Model\Response\SummaryResult;
 use Greenter\Model\Sale\Invoice;
+use Greenter\Processor\SignedXmlSigner;
 use Greenter\See;
 use Greenter\Sunat\GRE\Api\CpeApiInterface;
 use Greenter\Sunat\GRE\Model\CpeResponse;
 use Greenter\Ws\Services\SoapClient;
-use Greenter\XMLSecLibs\Sunat\SignedXml;
 use PHPUnit\Framework\TestCase;
 use SoapFault;
 
@@ -72,8 +72,7 @@ class BuilderResolverUsageTest extends TestCase
         $cpeApi->method('enviarCpe')->willReturn((new CpeResponse())->setNumTicket('TICKET-1'));
         $factory = $this->createMock(ApiFactory::class);
         $factory->method('create')->willReturn($cpeApi);
-        $signer = new SignedXml();
-        $signer->setCertificateFromFile($this->getCertificatePath());
+        $signer = SignedXmlSigner::fromCertificate((string)file_get_contents($this->getCertificatePath()));
 
         $api = (new Api(null, $factory, $signer))
             ->setBuilderOptions(['cache' => false])

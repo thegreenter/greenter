@@ -473,6 +473,46 @@ $xml = $api->getProcessor()->build($despatch);
 
 `See::getLastXml()` y `getXmlSigned()` siguen devolviendo el XML firmado.
 
+## Firmador de `See` y `Api`
+
+`See` y `Api` reciben el firmador como `Greenter\Processor\XmlSignerInterface` (antes `SignedXml`), así se
+puede usar otro firmador (ejm: HSM o un servicio de firma) sin cambiar el resto de la configuración.
+
+```php
+See::__construct(?SoapClient $wsClient = null, ?XmlSignerInterface $signer = null);
+Api::__construct(?array $endpoints = null, ?ApiFactory $factory = null, ?XmlSignerInterface $signer = null, ?TokenStoreInterface $tokenStore = null);
+```
+
+Sin firmador se usa `SignedXml` y se configura igual que antes con `setCertificate()`. Si se envía un
+`SignedXml`, envolverlo en `SignedXmlSigner`:
+
+_Antes_
+```php
+$signer = new SignedXml();
+$signer->setCertificate($pem);
+$see = new See($client, $signer);
+```
+
+_Ahora_
+```php
+$see = new See($client, SignedXmlSigner::fromCertificate($pem));
+// o
+$see = new See($client, new SignedXmlSigner($signer));
+```
+
+`See::setCertificate()` y `Api::setCertificate()` solo configuran el firmador por defecto: con un firmador
+recibido en el constructor lanzan `Greenter\Processor\SignerNotConfigurableException` (el certificado se
+configura en ese firmador).
+
+### Almacén del token del API GRE
+
+`Api` recibe el almacén del token en el constructor (por defecto `InMemoryStore`, que solo dura la petición).
+Con un almacén persistente el token se reutiliza entre peticiones hasta que vence:
+
+```php
+$api = new Api(null, null, null, new MyRedisTokenStore()); // implementa TokenStoreInterface
+```
+
 ## Propiedades públicas de `BaseSunat`
 
 `compressor`, `decompressor` y `cdrReader` dejan de ser públicas (aplica a `BillSender`, `SummarySender`,

@@ -15,6 +15,9 @@ use Greenter\Model\Response\BaseResult;
 use Greenter\Model\Response\StatusResult;
 use Greenter\Processor\DocumentProcessor;
 use Greenter\Processor\SignedXmlSigner;
+use Greenter\Processor\SignerNotConfigurableException;
+use Greenter\Processor\XmlSignerInterface;
+use Greenter\Services\Api\TokenStoreInterface;
 use Greenter\Sunat\GRE\Api\AuthApi;
 use Greenter\Sunat\GRE\Configuration;
 use Greenter\XMLSecLibs\Sunat\SignedXml;
@@ -23,7 +26,11 @@ use GuzzleHttp\Client;
 class Api
 {
     private ApiFactory $factory;
-    private SignedXml $signer;
+    private XmlSignerInterface $signer;
+    /**
+     * Firmador por defecto, null si se inyectó otro firmador.
+     */
+    private ?SignedXml $signedXml = null;
     private ?string $lastXml = null;
     private ?XmlBuilderResolver $builderResolver = null;
     private ?DocumentProcessor $processor = null;
@@ -40,14 +47,28 @@ class Api
     private array $options = ['autoescape' => 'html'];
 
     /**
-     * @param array|null $endpoints
+     * @param array|null $endpoints Endpoints `auth` y `cpe` (por defecto los de producción), no aplica con `$factory`
      * @param ApiFactory|null $factory
-     * @param SignedXml|null $signer
+     * @param XmlSignerInterface|null $signer Firmador XML, por defecto `SignedXml` (configurar con `setCertificate()`)
+     * @param TokenStoreInterface|null $tokenStore Almacén del token de acceso, por defecto en memoria (solo dura la
+     *                                             petición); usar uno persistente para reutilizar el token entre
+     *                                             peticiones. No aplica con `$factory`
      */
-    public function __construct(?array $endpoints = null, ?ApiFactory $factory = null, ?SignedXml $signer = null)
-    {
-        $this->factory = $factory ?? $this->createApiFactory($endpoints ?? $this->defaultEndpoints);
-        $this->signer = $signer ?? new SignedXml();
+    public function __construct(
+        ?array $endpoints = null,
+        ?ApiFactory $factory = null,
+        ?XmlSignerInterface $signer = null,
+        ?TokenStoreInterface $tokenStore = null
+    ) {
+        $this->factory = $factory ?? $this->createApiFactory(
+            $endpoints ?? $this->defaultEndpoints,
+            $tokenStore ?? new InMemoryStore()
+        );
+        if ($signer === null) {
+            $this->signedXml = new SignedXml();
+            $signer = new SignedXmlSigner($this->signedXml);
+        }
+        $this->signer = $signer;
     }
 
     /**
@@ -99,13 +120,21 @@ class Api
     }
 
     /**
+     * Certificado del firmador por defecto (PEM con la clave privada y el certificado).
+     *
      * @param string $certificate
      *
      * @return Api
+     *
+     * @throws SignerNotConfigurableException Si se inyectó otro firmador en el constructor
      */
     public function setCertificate(string $certificate): Api
     {
-        $this->signer->setCertificate($certificate);
+        if ($this->signedXml === null) {
+            throw new SignerNotConfigurableException();
+        }
+
+        $this->signedXml->setCertificate($certificate);
 
         return $this;
     }
@@ -184,7 +213,7 @@ class Api
         if ($this->processor === null) {
             $this->processor = new DocumentProcessor(
                 $this->getBuilderResolver(),
-                new SignedXmlSigner($this->signer),
+                $this->signer,
                 $this->createSenderResolver()
             );
         }
@@ -203,7 +232,7 @@ class Api
         return $this->createSenderResolver()->find(Despatch::class);
     }
 
-    private function createApiFactory(array $endpoints): ApiFactory
+    private function createApiFactory(array $endpoints, TokenStoreInterface $tokenStore): ApiFactory
     {
         $client = new Client();
         $config = new Configuration();
@@ -211,7 +240,7 @@ class Api
         return new ApiFactory(
             new AuthApi($client, $config->setHost($endpoints['auth'])),
             $client,
-            new InMemoryStore(),
+            $tokenStore,
             $endpoints['cpe'],
         );
     }
