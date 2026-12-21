@@ -14,6 +14,9 @@ use Greenter\Model\Response\SummaryResult;
 use Greenter\Model\Sale\Invoice;
 use Greenter\Model\Summary\Summary;
 use Greenter\Processor\SignedXmlSigner;
+use Greenter\Processor\SignerNotConfigurableException;
+use Greenter\Processor\XmlSignerInterface;
+use Greenter\Services\Api\TokenStoreInterface;
 use Greenter\See;
 use Greenter\Sunat\GRE\Api\CpeApiInterface;
 use Greenter\Sunat\GRE\ApiException;
@@ -23,7 +26,6 @@ use Greenter\Core\Validator\ErrorCodeProviderInterface;
 use Greenter\Ws\Builder\DocumentNoSupportException;
 use Greenter\Ws\Reader\XmlReaderException;
 use Greenter\Ws\Services\SoapClient;
-use Greenter\XMLSecLibs\Sunat\SignedXml;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
@@ -56,7 +58,7 @@ class SeeProcessorTest extends TestCase
         $this->assertStringNotContainsString('<ds:Signature', $xml);
         $this->assertSame(
             $see->getXmlSigned($invoice),
-            (new SignedXmlSigner($signer))->signXml($xml)
+            $signer->signXml($xml)
         );
     }
 
@@ -156,6 +158,58 @@ class SeeProcessorTest extends TestCase
         $this->assertSame('98', $result->getCode());
     }
 
+    public function testSeeGetStatusUsesCodeProvider(): void
+    {
+        $response = new stdClass();
+        $response->status = new stdClass();
+        $response->status->statusCode = '0127';
+        $client = $this->createMock(SoapClient::class);
+        $client->method('call')->willReturn($response);
+        $provider = $this->createMock(ErrorCodeProviderInterface::class);
+        $provider->expects($this->once())
+            ->method('getValue')
+            ->with('0127')
+            ->willReturn('El ticket no existe');
+
+        $see = $this->createSee($client);
+        $see->setCodeProvider($provider);
+        $result = $see->getStatus('1700000000004');
+
+        $this->assertFalse($result->isSuccess());
+        $this->assertSame('El ticket no existe', $result->getError()->getMessage());
+    }
+
+    public function testSeeCustomSigner(): void
+    {
+        $signer = $this->createMock(XmlSignerInterface::class);
+        $signer->expects($this->once())
+            ->method('signXml')
+            ->with($this->stringContains('<Invoice'))
+            ->willReturn('<Invoice>firmado</Invoice>');
+
+        $see = new See($this->createMock(SoapClient::class), $signer);
+        $see->setBuilderOptions(['cache' => false]);
+
+        $this->assertSame('<Invoice>firmado</Invoice>', $see->getXmlSigned($this->createInvoice()));
+    }
+
+    public function testSeeSetCertificateWithCustomSigner(): void
+    {
+        $see = new See(null, $this->createMock(XmlSignerInterface::class));
+
+        $this->expectException(SignerNotConfigurableException::class);
+        $see->setCertificate('certificado');
+    }
+
+    public function testSeeSetCertificate(): void
+    {
+        $see = new See($this->createMock(SoapClient::class));
+        $see->setBuilderOptions(['cache' => false]);
+        $see->setCertificate((string)file_get_contents($this->getCertificatePath()));
+
+        $this->assertStringContainsString('<ds:Signature Id="GreenterSign"', (string)$see->getXmlSigned($this->createInvoice()));
+    }
+
     public function invalidXmlProvider(): array
     {
         return [
@@ -178,7 +232,7 @@ class SeeProcessorTest extends TestCase
         $this->assertStringNotContainsString('<ds:Signature', $xml);
         $this->assertSame(
             $api->getProcessor()->getXmlSigned($despatch),
-            (new SignedXmlSigner($signer))->signXml($xml)
+            $signer->signXml($xml)
         );
     }
 
@@ -190,7 +244,7 @@ class SeeProcessorTest extends TestCase
             ->with('client', 'secret', '20123456789USER', 'PASS')
             ->willReturn($this->createCpeApi());
 
-        $api = new Api(null, $factory, new SignedXml());
+        $api = new Api(null, $factory);
         $processor = $api->getProcessor();
         $this->assertSame($processor, $api->getProcessor());
 
@@ -206,7 +260,7 @@ class SeeProcessorTest extends TestCase
     {
         $factory = $this->createMock(ApiFactory::class);
         $factory->method('create')->willThrowException(new ApiException('[401] Unauthorized', 401));
-        $api = (new Api(null, $factory, new SignedXml()))
+        $api = (new Api(null, $factory))
             ->setApiCredentials('client', 'secret')
             ->setClaveSOL('20123456789', 'USER', 'BAD');
 
@@ -223,9 +277,38 @@ class SeeProcessorTest extends TestCase
         $factory = $this->createMock(ApiFactory::class);
         $factory->method('create')->willReturn($this->createCpeApi());
 
-        $result = (new Api(null, $factory, new SignedXml()))->getStatus('TICKET-1');
+        $result = (new Api(null, $factory))->getStatus('TICKET-1');
 
         $this->assertSame('98', $result->getCode());
+        $this->assertFalse($result->isSuccess());
+    }
+
+    public function testApiSetCertificateWithCustomSigner(): void
+    {
+        $api = new Api(null, $this->createMock(ApiFactory::class), $this->createMock(XmlSignerInterface::class));
+
+        $this->expectException(SignerNotConfigurableException::class);
+        $api->setCertificate('certificado');
+    }
+
+    /**
+     * El token se busca en el almacén recibido (endpoint local sin servicio: la autenticación falla sin red).
+     */
+    public function testApiTokenStore(): void
+    {
+        $store = $this->createMock(TokenStoreInterface::class);
+        $store->expects($this->once())
+            ->method('get')
+            ->with('client')
+            ->willReturn(null);
+        $store->expects($this->never())->method('set');
+        $endpoints = ['auth' => 'http://127.0.0.1:1', 'cpe' => 'http://127.0.0.1:1'];
+        $api = (new Api($endpoints, null, null, $store))
+            ->setApiCredentials('client', 'secret')
+            ->setClaveSOL('20123456789', 'USER', 'PASS');
+
+        $result = $api->getStatus('TICKET-1');
+
         $this->assertFalse($result->isSuccess());
     }
 
@@ -246,12 +329,14 @@ class SeeProcessorTest extends TestCase
         return $see;
     }
 
-    private function createSigner(): SignedXml
+    private function createSigner(): XmlSignerInterface
     {
-        $signer = new SignedXml();
-        $signer->setCertificateFromFile(__DIR__.'/../Resources/SFSCert.pem');
+        return SignedXmlSigner::fromCertificate((string)file_get_contents($this->getCertificatePath()));
+    }
 
-        return $signer;
+    private function getCertificatePath(): string
+    {
+        return __DIR__.'/../Resources/SFSCert.pem';
     }
 
     private function createInvoice(): Invoice

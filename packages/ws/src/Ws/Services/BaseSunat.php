@@ -54,6 +54,13 @@ class BaseSunat
     private $cdrReader;
 
     /**
+     * Se crea con el primer CDR y se reutiliza hasta cambiar el descompresor o el lector.
+     *
+     * @var CdrZipReader|null
+     */
+    private $cdrZipReader;
+
+    /**
      * Compresión del XML a enviar (por defecto ZipFly).
      *
      * @return $this
@@ -73,6 +80,7 @@ class BaseSunat
     public function setDecompressor(?DecompressInterface $decompressor)
     {
         $this->decompressor = $decompressor;
+        $this->cdrZipReader = null;
 
         return $this;
     }
@@ -85,6 +93,7 @@ class BaseSunat
     public function setCdrReader(?CdrReaderInterface $cdrReader)
     {
         $this->cdrReader = $cdrReader;
+        $this->cdrZipReader = null;
 
         return $this;
     }
@@ -187,9 +196,7 @@ class BaseSunat
      */
     protected function compress(?string $filename, ?string $xml): ?string
     {
-        if (!$this->compressor) {
-            $this->compressor = new ZipFly();
-        }
+        $this->compressor ??= new ZipFly();
 
         return $this->compressor->compress($filename, $xml);
     }
@@ -201,7 +208,9 @@ class BaseSunat
      */
     protected function extractResponse(?string $zipContent): ?CdrResponse
     {
-        return (new CdrZipReader($this->decompressor, $this->cdrReader))->read($zipContent);
+        $this->cdrZipReader ??= new CdrZipReader($this->decompressor, $this->cdrReader);
+
+        return $this->cdrZipReader->read($zipContent);
     }
 
     /**

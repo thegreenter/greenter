@@ -11,6 +11,10 @@ Los cambios notables de cada lanzamiento serán documentados en este archivo.
 - **BC** `SoapClient::__construct(?string $wsdl = '', array $parameters = [])`: parámetros con tipo.
 - **BC** API GRE: los errores al obtener el token se informan en el resultado (HTTP 401 => error `0102`), `Api` ya no lanza `ApiException`.
 - **BC** `GreSender` ya no extiende `BaseSunat`: dependencias por constructor (`CpeApiInterface` o `Closure` que lo crea) y `status()` se renombra a `getStatus()`.
+- **BC** `See` y `Api` reciben el firmador como `XmlSignerInterface` (antes `SignedXml`, envolverlo en `SignedXmlSigner`); `setCertificate()` lanza `SignerNotConfigurableException` si se inyectó otro firmador (ver UPGRADE-6.0.md).
+- `Api` recibe un `TokenStoreInterface` opcional para reutilizar el token de acceso entre peticiones (por defecto `InMemoryStore`).
+- `See::getStatus()` usa el `ErrorCodeProviderInterface` configurado con `setCodeProvider()` (antes se ignoraba en la consulta de ticket).
+- `greenter/ws`: los servicios SOAP reutilizan el lector del CDR entre respuestas.
 - Nueva interfaz `Greenter\Services\StatusServiceInterface` (consulta de ticket), implementada por `ExtService` y `GreSender`.
 - Nuevo `Greenter\Ws\Reader\CdrZipReader` para leer el CDR desde el zip, compartido por los servicios SOAP y REST.
 - **BC** Un namespace por paquete (ver la tabla en UPGRADE-6.0.md): `greenter/cpe-validator` => `Greenter\CpeValidator\`, `greenter/xml-parser` => `Greenter\XmlParser\`, `greenter/ws` => `Greenter\Ws\` (incluye `Ws\Zip` y `Ws\Api`) y las interfaces de `greenter/core` `DocumentValidatorInterface`, `ErrorCodeProviderInterface` y `ReportInterface` => `Greenter\Core\`. Los modelos (`Greenter\Model\*`), `See` y `Api` no cambian.
