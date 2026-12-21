@@ -37,15 +37,15 @@ class RetentionParser extends AbstractRetentionParser
             ->setSerie($serie)
             ->setCorrelativo($correlativo)
             ->setFechaEmision($this->getFechaEmision())
-            ->setCompany($this->getCompany())
+            ->setEmisor($this->getCompany())
             ->setProveedor($this->getProveedor())
             ->setRegimen($xml->getValue('sac:SUNATRetentionSystemCode'))
             ->setTasa($this->getAmount('sac:SUNATRetentionPercent'))
             ->setObservacion($xml->getValue('cbc:Note'))
-            ->setImpRetenido($this->getAmount('cbc:TotalInvoiceAmount'))
-            ->setImpPagado($this->getAmount('sac:SUNATTotalPaid'))
+            ->setTotalRetenido($this->getAmount('cbc:TotalInvoiceAmount'))
+            ->setTotalPagado($this->getAmount('sac:SUNATTotalPaid'))
             ->setRedondeo($this->getAmount('cbc:PayableRoundingAmount'))
-            ->setDetails($details);
+            ->setItems($details);
     }
 
     /**
@@ -59,15 +59,15 @@ class RetentionParser extends AbstractRetentionParser
             ->setTipoDoc($ref['tipoDoc'])
             ->setNumDoc($ref['numDoc'])
             ->setFechaEmision($ref['fechaEmision'])
-            ->setImpTotal($ref['impTotal'])
+            ->setTotal($ref['total'])
             ->setMoneda($ref['moneda'])
             ->setPago($this->getPayment($node));
 
         $info = $this->reader->getNode('sac:SUNATRetentionInformation', $node);
         if ($info !== null) {
-            $detail->setImpRetenido($this->getAmount('sac:SUNATRetentionAmount', $info))
+            $detail->setRetenido($this->getAmount('sac:SUNATRetentionAmount', $info))
                 ->setFechaRetencion($this->getDateValue('sac:SUNATRetentionDate', $info))
-                ->setImpPagar($this->getAmount('sac:SUNATNetTotalPaid', $info))
+                ->setNetoPagar($this->getAmount('sac:SUNATNetTotalPaid', $info))
                 ->setTipoCambio($this->getTipoCambio($info));
         }
 

@@ -34,20 +34,20 @@ class ReversionStore implements DocumentGeneratorInterface
         $detial1->setTipoDoc('20')
             ->setSerie('R001')
             ->setCorrelativo('02132132')
-            ->setDesMotivoBaja('ERROR DE SISTEMA');
+            ->setMotivo('ERROR DE SISTEMA');
 
         $detial2 = new VoidedDetail();
         $detial2->setTipoDoc('20')
             ->setSerie('R001')
             ->setCorrelativo('123')
-            ->setDesMotivoBaja('ERROR DE RUC');
+            ->setMotivo('ERROR DE RUC');
 
         $reversion = new Reversion();
         $reversion->setCorrelativo('001')
-            ->setFecComunicacion(new \DateTime())
-            ->setFecGeneracion(new \DateTime())
-            ->setCompany($this->shared->getCompany())
-            ->setDetails([$detial1, $detial2]);
+            ->setFechaEmision(new \DateTime())
+            ->setFechaDocumentos(new \DateTime())
+            ->setEmisor($this->shared->getCompany())
+            ->setItems([$detial1, $detial2]);
 
         return $reversion;
     }

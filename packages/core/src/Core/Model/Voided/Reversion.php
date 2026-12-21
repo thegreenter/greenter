@@ -22,7 +22,7 @@ class Reversion extends Voided
      */
     public function getXmlId(): string
     {
-        $fecComunicacionPe = $this->getDateWithTimezone($this->fecComunicacion);
+        $fecComunicacionPe = $this->getDateWithTimezone($this->fechaEmision);
         $parts = [
             'RR',
             $fecComunicacionPe->format('Ymd'),

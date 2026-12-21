@@ -12,14 +12,14 @@ class DetractionLoader implements LoaderMetadataInterface
 {
     public function load(ClassMetadata $metadata)
     {
-        $metadata->addPropertyConstraints('percent', [
+        $metadata->addPropertyConstraints('porcentaje', [
             new Assert\NotNull(),
         ]);
-        $metadata->addPropertyConstraints('mount', [
+        $metadata->addPropertyConstraints('monto', [
             new Assert\NotNull(),
         ]);
-        $metadata->addPropertyConstraint('codMedioPago', new Assert\NotBlank());
-        $metadata->addPropertyConstraint('ctaBanco', new Assert\NotBlank());
-        $metadata->addPropertyConstraint('codBienDetraccion', new Assert\NotBlank());
+        $metadata->addPropertyConstraint('medioPago', new Assert\NotBlank());
+        $metadata->addPropertyConstraint('cuenta', new Assert\NotBlank());
+        $metadata->addPropertyConstraint('codBien', new Assert\NotBlank());
     }
 }

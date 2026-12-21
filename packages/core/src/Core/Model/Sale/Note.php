@@ -23,22 +23,19 @@ class Note extends BaseSale
     /**
      * @var string
      */
-    private ?string $desMotivo = null;
+    private ?string $motivo = null;
 
     /**
-     * @var string
+     * Documento que se modifica (cac:BillingReference).
+     *
+     * @var Document|null
      */
-    private ?string $tipDocAfectado = null;
-
-    /**
-     * @var string
-     */
-    private ?string $numDocfectado = null;
+    private ?Document $docAfectado = null;
 
     /**
      * @var SalePerception
      */
-    private ?SalePerception $perception = null;
+    private ?SalePerception $percepcion = null;
 
     /**
      * @var float
@@ -48,7 +45,7 @@ class Note extends BaseSale
     /**
      * @var float
      */
-    private ?float $subTotal = null;
+    private ?float $precioVenta = null;
 
     /**
      * Detracción, solo para nota de débito (08).
@@ -80,59 +77,39 @@ class Note extends BaseSale
     /**
      * @return string
      */
-    public function getDesMotivo(): ?string
+    public function getMotivo(): ?string
     {
-        return $this->desMotivo;
+        return $this->motivo;
     }
 
     /**
-     * @param string $desMotivo
+     * @param string $motivo
      *
      * @return Note
      */
-    public function setDesMotivo(?string $desMotivo): Note
+    public function setMotivo(?string $motivo): Note
     {
-        $this->desMotivo = $desMotivo;
+        $this->motivo = $motivo;
 
         return $this;
     }
 
     /**
-     * @return string
+     * @return Document|null
      */
-    public function getTipDocAfectado(): ?string
+    public function getDocAfectado(): ?Document
     {
-        return $this->tipDocAfectado;
+        return $this->docAfectado;
     }
 
     /**
-     * @param string $tipDocAfectado
+     * @param Document|null $docAfectado
      *
      * @return Note
      */
-    public function setTipDocAfectado(?string $tipDocAfectado): Note
+    public function setDocAfectado(?Document $docAfectado): Note
     {
-        $this->tipDocAfectado = $tipDocAfectado;
-
-        return $this;
-    }
-
-    /**
-     * @return string
-     */
-    public function getNumDocfectado(): ?string
-    {
-        return $this->numDocfectado;
-    }
-
-    /**
-     * @param string $numDocfectado
-     *
-     * @return Note
-     */
-    public function setNumDocfectado(?string $numDocfectado): Note
-    {
-        $this->numDocfectado = $numDocfectado;
+        $this->docAfectado = $docAfectado;
 
         return $this;
     }
@@ -140,19 +117,19 @@ class Note extends BaseSale
     /**
      * @return SalePerception
      */
-    public function getPerception(): ?SalePerception
+    public function getPercepcion(): ?SalePerception
     {
-        return $this->perception;
+        return $this->percepcion;
     }
 
     /**
-     * @param SalePerception $perception
+     * @param SalePerception $percepcion
      *
      * @return Note
      */
-    public function setPerception(?SalePerception $perception): Note
+    public function setPercepcion(?SalePerception $percepcion): Note
     {
-        $this->perception = $perception;
+        $this->percepcion = $percepcion;
 
         return $this;
     }
@@ -180,19 +157,19 @@ class Note extends BaseSale
     /**
      * @return float
      */
-    public function getSubTotal(): ?float
+    public function getPrecioVenta(): ?float
     {
-        return $this->subTotal;
+        return $this->precioVenta;
     }
 
     /**
-     * @param float $subTotal
+     * @param float $precioVenta
      *
      * @return Note
      */
-    public function setSubTotal(?float $subTotal): Note
+    public function setPrecioVenta(?float $precioVenta): Note
     {
-        $this->subTotal = $subTotal;
+        $this->precioVenta = $precioVenta;
 
         return $this;
     }

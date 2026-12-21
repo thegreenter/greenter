@@ -84,44 +84,44 @@ class InvoiceParserTest extends TestCase
             'transporte de carga' => [function (Invoice $invoice) {
                 $invoice->setTipoOperacion('1004')
                     ->setDetraccion($this->createDetraccion());
-                $invoice->getDetails()[0]->setTransporteCarga($this->createTransporteCarga());
+                $invoice->getItems()[0]->setTransporteCarga($this->createTransporteCarga());
             }],
             'contrato y participantes' => [function (Invoice $invoice) {
                 $invoice->setContrato((new Contrato())->setNumero('CCE-2026-014')->setTipo('1')
                     ->setDescripcion('CONSORCIO VIAL DEL SUR')->setPorcentaje(35.5))
-                    ->setParticipantes([(new Client())->setTipoDoc('6')->setNumDoc('20601234567')->setRznSocial('CONSTRUCTORA ANDINA S.A.C.')]);
+                    ->setParticipantes([(new Client())->setTipoDoc('6')->setNumDoc('20601234567')->setRazonSocial('CONSTRUCTORA ANDINA S.A.C.')]);
             }],
             'observación, incoterm, ubicación del adquirente, redondeo y documentos relacionados' => [function (Invoice $invoice) {
                 $invoice->setObservacion('ENTREGA EN ALMACÉN & OFICINA')
                     ->setIncoterm('FOB')
                     ->setRedondeo(-0.04)
-                    ->setRelDocs([(new Document())->setTipoDoc('99')->setNroDoc('OC-2026-1')])
-                    ->setDireccionDestino((new Address())->setUbigueo('040101')->setDireccion('CALLE MERCADERES 120'));
+                    ->setDocsRelacionados([(new Document())->setTipo('99')->setNumero('OC-2026-1')])
+                    ->setDireccionDestino((new Address())->setUbigeo('040101')->setDireccion('CALLE MERCADERES 120'));
             }],
             'atributos y GTIN del ítem' => [function (Invoice $invoice) {
-                $invoice->getDetails()[0]->setCodProdGS1('7750182000014')
-                    ->setCodProdSunat('10191509')
+                $invoice->getItems()[0]->setGtin('7750182000014')
+                    ->setCodSunat('10191509')
                     ->setAtributos([
-                        (new DetailAttribute())->setCode('7000')->setName('Gastos Art. 37 Renta')->setValue('1'),
-                        (new DetailAttribute())->setCode('4003')->setName('Fecha de ingreso')
-                            ->setFecInicio(new DateTime('2026-11-30'))->setHoraInicio(new DateTime('2026-11-30 08:30:00'))
-                            ->setFecFin(new DateTime('2026-12-02'))->setDuracion(2),
-                        (new DetailAttribute())->setCode('3050')->setName('Número de asiento')->setCantidad(1.5)->setUnidad('KGM'),
+                        (new DetailAttribute())->setCodigo('7000')->setNombre('Gastos Art. 37 Renta')->setValor('1'),
+                        (new DetailAttribute())->setCodigo('4003')->setNombre('Fecha de ingreso')
+                            ->setFechaInicio(new DateTime('2026-11-30'))->setHoraInicio(new DateTime('2026-11-30 08:30:00'))
+                            ->setFechaFin(new DateTime('2026-12-02'))->setDuracion(2),
+                        (new DetailAttribute())->setCodigo('3050')->setNombre('Número de asiento')->setCantidad(1.5)->setUnidad('KGM'),
                     ]);
             }],
             'percepción del catálogo 53 y cargos globales' => [function (Invoice $invoice) {
                 $invoice->setTipoOperacion('2001')
-                    ->setPerception((new SalePerception())->setCodReg('51')->setPorcentaje(0.02)->setMtoBase(236)->setMto(4.72)->setMtoTotal(240.72))
-                    ->setCargos([(new Charge())->setCodTipo('50')->setFactor(0.1)->setMonto(20)->setMontoBase(200)]);
+                    ->setPercepcion((new SalePerception())->setRegimen('51')->setTasa(0.02)->setBase(236)->setMonto(4.72)->setTotal(240.72))
+                    ->setCargos([(new Charge())->setCodigo('50')->setFactor(0.1)->setMonto(20)->setBase(200)]);
             }],
             'sin vendedor, guías ni anticipos' => [function (Invoice $invoice) {
-                $invoice->setSeller(null)
+                $invoice->setVendedor(null)
                     ->setGuias(null)
                     ->setAnticipos(null)
                     ->setTotalAnticipos(null)
-                    ->setPerception(null)
-                    ->setFecVencimiento(null)
-                    ->setCompra(null);
+                    ->setPercepcion(null)
+                    ->setFechaVencimiento(null)
+                    ->setOrdenCompra(null);
             }],
         ];
     }
@@ -132,55 +132,55 @@ class InvoiceParserTest extends TestCase
         $invoice->setFechaEmision(new DateTime('2026-11-30 22:15:30', new DateTimeZone('America/Lima')))
             ->setTipoOperacion('0101')
             ->setObservacion('NOTA')
-            ->getCompany()->getAddress()->setDepartamento('AREQUIPA')->setProvincia('CAYLLOMA')->setDistrito('CHIVAY');
+            ->getEmisor()->getDomicilio()->setDepartamento('AREQUIPA')->setProvincia('CAYLLOMA')->setDistrito('CHIVAY');
 
         /** @var Invoice $parsed */
         $parsed = (new InvoiceParser())->parse($this->build($invoice));
 
         $this->assertSame(['01', 'F001', '123', '0101', 'PEN'], [$parsed->getTipoDoc(), $parsed->getSerie(),
-            $parsed->getCorrelativo(), $parsed->getTipoOperacion(), $parsed->getTipoMoneda()]);
+            $parsed->getCorrelativo(), $parsed->getTipoOperacion(), $parsed->getMoneda()]);
         // greenter/xml escribe la fecha en la hora de Perú; el parser la lee en esa misma zona.
         $this->assertSame('2026-11-30 22:15:30 America/Lima', $parsed->getFechaEmision()->format('Y-m-d H:i:s e'));
         $this->assertSame('NOTA', $parsed->getObservacion());
 
-        $company = $parsed->getCompany();
+        $company = $parsed->getEmisor();
         $this->assertSame(['20123456789', 'GREENTER', 'GREENTER S.A.C.', 'admin@greenter.com', '01-234455'], [$company->getRuc(),
-            $company->getNombreComercial(), $company->getRazonSocial(), $company->getEmail(), $company->getTelephone()]);
-        $address = $company->getAddress();
+            $company->getNombreComercial(), $company->getRazonSocial(), $company->getEmail(), $company->getTelefono()]);
+        $address = $company->getDomicilio();
         $this->assertSame(['150101', 'AREQUIPA', 'CAYLLOMA', 'CHIVAY', 'CASUARINAS', 'AV NEW DEÁL 123', '0000', 'PE'], [
-            $address->getUbigueo(), $address->getDepartamento(), $address->getProvincia(), $address->getDistrito(),
-            $address->getUrbanizacion(), $address->getDireccion(), $address->getCodLocal(), $address->getCodigoPais(),
+            $address->getUbigeo(), $address->getDepartamento(), $address->getProvincia(), $address->getDistrito(),
+            $address->getUrbanizacion(), $address->getDireccion(), $address->getCodLocal(), $address->getPais(),
         ]);
-        $this->assertSame(['6', '20000000001', 'EMPRESA 1 S.A.C.'], [$parsed->getClient()->getTipoDoc(),
-            $parsed->getClient()->getNumDoc(), $parsed->getClient()->getRznSocial()]);
+        $this->assertSame(['6', '20000000001', 'EMPRESA 1 S.A.C.'], [$parsed->getCliente()->getTipoDoc(),
+            $parsed->getCliente()->getNumDoc(), $parsed->getCliente()->getRazonSocial()]);
 
-        $this->assertSame([200.0, 36.0, 0.0, 0.0, 12.0, 2.0, 38.0], [$parsed->getMtoOperGravadas(), $parsed->getMtoIGV(),
-            $parsed->getMtoOperExoneradas(), $parsed->getMtoOperInafectas(), $parsed->getMtoOperGratuitas(),
-            $parsed->getMtoISC(), $parsed->getTotalImpuestos()]);
-        $this->assertSame([200.0, 236.0, 24.0, 120.24, 236.0], [$parsed->getValorVenta(), $parsed->getSubTotal(),
-            $parsed->getSumOtrosDescuentos(), $parsed->getTotalAnticipos(), $parsed->getMtoImpVenta()]);
+        $this->assertSame([200.0, 36.0, 0.0, 0.0, 12.0, 2.0, 38.0], [$parsed->getTotalGravadas(), $parsed->getIgv(),
+            $parsed->getTotalExoneradas(), $parsed->getTotalInafectas(), $parsed->getTotalGratuitas(),
+            $parsed->getIsc(), $parsed->getTotalImpuestos()]);
+        $this->assertSame([200.0, 236.0, 24.0, 120.24, 236.0], [$parsed->getValorVenta(), $parsed->getPrecioVenta(),
+            $parsed->getOtrosDescuentos(), $parsed->getTotalAnticipos(), $parsed->getTotal()]);
 
-        $this->assertSame(['01', 2.0, 3.0, 2.0, 4.0], [$parsed->getPerception()->getCodReg(), $parsed->getPerception()->getMto(),
-            $parsed->getPerception()->getMtoBase(), $parsed->getPerception()->getPorcentaje(), $parsed->getPerception()->getMtoTotal()]);
-        $this->assertSame([['0001-211', '01', 100.0], ['0001-213', '01', 120.0]], array_map(fn ($ant) => [$ant->getNroDocRel(),
-            $ant->getTipoDocRel(), $ant->getTotal()], $parsed->getAnticipos()));
-        $this->assertNull($parsed->getRelDocs());
-        $this->assertSame([['09', 'T001-213'], ['09', '001-442']], array_map(fn ($doc) => [$doc->getTipoDoc(), $doc->getNroDoc()],
+        $this->assertSame(['01', 2.0, 3.0, 2.0, 4.0], [$parsed->getPercepcion()->getRegimen(), $parsed->getPercepcion()->getMonto(),
+            $parsed->getPercepcion()->getBase(), $parsed->getPercepcion()->getTasa(), $parsed->getPercepcion()->getTotal()]);
+        $this->assertSame([['0001-211', '01', 100.0], ['0001-213', '01', 120.0]], array_map(fn ($ant) => [$ant->getNumDoc(),
+            $ant->getTipoDoc(), $ant->getTotal()], $parsed->getAnticipos()));
+        $this->assertNull($parsed->getDocsRelacionados());
+        $this->assertSame([['09', 'T001-213'], ['09', '001-442']], array_map(fn ($doc) => [$doc->getTipo(), $doc->getNumero()],
             $parsed->getGuias()));
         $this->assertSame('Contado', $parsed->getFormaPago()->getTipo());
-        $this->assertSame(['150101', 'ALGARROBOS 1650'], [$parsed->getDireccionEntrega()->getUbigueo(),
+        $this->assertSame(['150101', 'ALGARROBOS 1650'], [$parsed->getDireccionEntrega()->getUbigeo(),
             $parsed->getDireccionEntrega()->getDireccion()]);
 
-        $detail = $parsed->getDetails()[0];
+        $detail = $parsed->getItems()[0];
         $this->assertSame([2.0, 'NIU', 'C023', 'PRODUCTO 1', 100.0, 50.0, 12.0, null], [$detail->getCantidad(), $detail->getUnidad(),
-            $detail->getCodProducto(), $detail->getDescripcion(), $detail->getMtoValorVenta(), $detail->getMtoValorUnitario(),
-            $detail->getMtoValorGratuito(), $detail->getMtoPrecioUnitario()]);
-        $this->assertSame([100.0, 18.0, 18.0, '10', 10.0, 3.0, 0.5, '03', 21.0], [$detail->getMtoBaseIgv(), $detail->getIgv(),
-            $detail->getPorcentajeIgv(), $detail->getTipAfeIgv(), $detail->getMtoBaseIsc(), $detail->getIsc(),
-            $detail->getPorcentajeIsc(), $detail->getTipSisIsc(), $detail->getTotalImpuestos()]);
-        $this->assertSame(['00', 5.0, 5.0, 100.0], [$parsed->getDetails()[1]->getDescuentos()[0]->getCodTipo(),
-            $parsed->getDetails()[1]->getDescuentos()[0]->getFactor(), $parsed->getDetails()[1]->getDescuentos()[0]->getMonto(),
-            $parsed->getDetails()[1]->getDescuentos()[0]->getMontoBase()]);
+            $detail->getCodigo(), $detail->getDescripcion(), $detail->getValorVenta(), $detail->getValorUnitario(),
+            $detail->getValorGratuito(), $detail->getPrecioUnitario()]);
+        $this->assertSame([100.0, 18.0, 18.0, '10', 10.0, 3.0, 0.5, '03', 21.0], [$detail->getBaseIgv(), $detail->getIgv(),
+            $detail->getPorcentajeIgv(), $detail->getAfectacionIgv(), $detail->getBaseIsc(), $detail->getIsc(),
+            $detail->getPorcentajeIsc(), $detail->getSistemaIsc(), $detail->getTotalImpuestos()]);
+        $this->assertSame(['00', 5.0, 5.0, 100.0], [$parsed->getItems()[1]->getDescuentos()[0]->getCodigo(),
+            $parsed->getItems()[1]->getDescuentos()[0]->getFactor(), $parsed->getItems()[1]->getDescuentos()[0]->getMonto(),
+            $parsed->getItems()[1]->getDescuentos()[0]->getBase()]);
     }
 
     public function testFieldsDetraccionYTransporte(): void
@@ -189,21 +189,21 @@ class InvoiceParserTest extends TestCase
         $invoice->setDetraccion($this->createDetraccion())
             ->setMedioPago((new MedioPago())->setCodigo('006')->setAutorizacion('VISA-482913'))
             ->setAgenteVentas((new Client())->setTipoDoc('6')->setNumDoc('20100123456'));
-        $invoice->getDetails()[0]->setTransporteCarga($this->createTransporteCarga());
+        $invoice->getItems()[0]->setTransporteCarga($this->createTransporteCarga());
 
         /** @var Invoice $parsed */
         $parsed = (new InvoiceParser())->parse($this->build($invoice));
 
         $detraccion = $parsed->getDetraccion();
-        $this->assertSame(['001', '0004-3342343243', '014', 4.0, 37.76], [$detraccion->getCodMedioPago(),
-            $detraccion->getCtaBanco(), $detraccion->getCodBienDetraccion(), $detraccion->getPercent(), $detraccion->getMount()]);
+        $this->assertSame(['001', '0004-3342343243', '014', 4.0, 37.76], [$detraccion->getMedioPago(),
+            $detraccion->getCuenta(), $detraccion->getCodBien(), $detraccion->getPorcentaje(), $detraccion->getMonto()]);
         $this->assertSame(['006', 'VISA-482913'], [$parsed->getMedioPago()->getCodigo(), $parsed->getMedioPago()->getAutorizacion()]);
         $this->assertSame(['6', '20100123456'], [$parsed->getAgenteVentas()->getTipoDoc(), $parsed->getAgenteVentas()->getNumDoc()]);
 
-        $transporte = $parsed->getDetails()[0]->getTransporteCarga();
+        $transporte = $parsed->getItems()[0]->getTransporteCarga();
         $this->assertSame(['150101', 'AV. ARGENTINA 2450, LIMA', '040101', 'CALLE MERCADERES 120, AREQUIPA', 'LIMA - AREQUIPA'], [
-            $transporte->getOrigen()->getUbigueo(), $transporte->getOrigen()->getDireccion(),
-            $transporte->getDestino()->getUbigueo(), $transporte->getDestino()->getDireccion(), $transporte->getDetalleViaje(),
+            $transporte->getOrigen()->getUbigeo(), $transporte->getOrigen()->getDireccion(),
+            $transporte->getDestino()->getUbigeo(), $transporte->getDestino()->getDireccion(), $transporte->getDetalleViaje(),
         ]);
         $this->assertSame([1200.0, 1000.0, 1100.0], [$transporte->getValorReferencial(), $transporte->getValorCargaEfectiva(),
             $transporte->getValorCargaUtil()]);
@@ -213,7 +213,7 @@ class InvoiceParserTest extends TestCase
         $vehiculo = $tramo->getVehiculos()[0];
         $this->assertSame(['T3S3', 30.0, 28.5, 40.0, false], [$vehiculo->getConfiguracion(), $vehiculo->getCargaUtil(),
             $vehiculo->getCargaEfectiva(), $vehiculo->getValorReferencialTm(), $vehiculo->isRetornoVacio()]);
-        $this->assertNull($parsed->getDetails()[1]->getTransporteCarga());
+        $this->assertNull($parsed->getItems()[1]->getTransporteCarga());
     }
 
     /**
@@ -222,7 +222,7 @@ class InvoiceParserTest extends TestCase
     public function testPerceptionByCode(): void
     {
         $invoice = $this->create(InvoiceStore::class);
-        $invoice->setPerception((new SalePerception())->setCodReg('51')->setPorcentaje(0.02)->setMtoBase(236)->setMto(4.72)->setMtoTotal(240.72));
+        $invoice->setPercepcion((new SalePerception())->setRegimen('51')->setTasa(0.02)->setBase(236)->setMonto(4.72)->setTotal(240.72));
         $xml = $this->build($invoice);
         $cargo = '<cac:AllowanceCharge><cbc:ChargeIndicator>true</cbc:ChargeIndicator><cbc:AllowanceChargeReasonCode>50</cbc:AllowanceChargeReasonCode>'
             .'<cbc:Amount currencyID="PEN">20.00</cbc:Amount><cbc:BaseAmount currencyID="PEN">200.00</cbc:BaseAmount></cac:AllowanceCharge>';
@@ -231,10 +231,10 @@ class InvoiceParserTest extends TestCase
         /** @var Invoice $parsed */
         $parsed = (new InvoiceParser())->parse($xml);
 
-        $this->assertSame(['51', 4.72, 240.72], [$parsed->getPerception()->getCodReg(), $parsed->getPerception()->getMto(),
-            $parsed->getPerception()->getMtoTotal()]);
+        $this->assertSame(['51', 4.72, 240.72], [$parsed->getPercepcion()->getRegimen(), $parsed->getPercepcion()->getMonto(),
+            $parsed->getPercepcion()->getTotal()]);
         $this->assertCount(1, $parsed->getCargos());
-        $this->assertSame('50', $parsed->getCargos()[0]->getCodTipo());
+        $this->assertSame('50', $parsed->getCargos()[0]->getCodigo());
     }
 
     public function testFromDocument(): void
@@ -272,18 +272,18 @@ class InvoiceParserTest extends TestCase
     private function createDetraccion(): Detraction
     {
         return (new Detraction())
-            ->setCodMedioPago('001')
-            ->setCtaBanco('0004-3342343243')
-            ->setCodBienDetraccion('014')
-            ->setPercent(4)
-            ->setMount(37.76);
+            ->setMedioPago('001')
+            ->setCuenta('0004-3342343243')
+            ->setCodBien('014')
+            ->setPorcentaje(4)
+            ->setMonto(37.76);
     }
 
     private function createTransporteCarga(): TransporteCarga
     {
         return (new TransporteCarga())
-            ->setOrigen((new Address())->setUbigueo('150101')->setDireccion('AV. ARGENTINA 2450, LIMA'))
-            ->setDestino((new Address())->setUbigueo('040101')->setDireccion('CALLE MERCADERES 120, AREQUIPA'))
+            ->setOrigen((new Address())->setUbigeo('150101')->setDireccion('AV. ARGENTINA 2450, LIMA'))
+            ->setDestino((new Address())->setUbigeo('040101')->setDireccion('CALLE MERCADERES 120, AREQUIPA'))
             ->setDetalleViaje('LIMA - AREQUIPA')
             ->setValorReferencial(1200)
             ->setValorCargaEfectiva(1000)

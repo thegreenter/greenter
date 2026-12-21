@@ -53,9 +53,9 @@ class NoteParserTest extends TestCase
             }],
             'contrato, participantes y redondeo' => [function (Note $note) {
                 $note->setContrato((new Contrato())->setNumero('CCE-2026-014')->setTipo('1')->setPorcentaje(35.5))
-                    ->setParticipantes([(new Client())->setTipoDoc('6')->setNumDoc('20601234567')->setRznSocial('CONSTRUCTORA ANDINA S.A.C.')])
+                    ->setParticipantes([(new Client())->setTipoDoc('6')->setNumDoc('20601234567')->setRazonSocial('CONSTRUCTORA ANDINA S.A.C.')])
                     ->setRedondeo(0.04)
-                    ->setSumOtrosCargos(0);
+                    ->setOtrosCargos(0);
             }],
             'nota de débito con detracción' => [function (Note $note) {
                 $note->setTipoDoc('08')
@@ -66,7 +66,7 @@ class NoteParserTest extends TestCase
             'nota de débito sin valor de venta' => [function (Note $note) {
                 $note->setTipoDoc('08')
                     ->setValorVenta(null)
-                    ->setSubTotal(null);
+                    ->setPrecioVenta(null);
             }],
         ];
     }
@@ -77,15 +77,15 @@ class NoteParserTest extends TestCase
         $parsed = (new NoteParser())->parse($this->build($this->createNote()));
 
         $this->assertSame(['07', 'FF01', '123', 'PEN'], [$parsed->getTipoDoc(), $parsed->getSerie(), $parsed->getCorrelativo(),
-            $parsed->getTipoMoneda()]);
-        $this->assertSame(['01', 'F001-111', '07', 'DEVOLUCION POR ITEM'], [$parsed->getTipDocAfectado(),
-            $parsed->getNumDocfectado(), $parsed->getCodMotivo(), $parsed->getDesMotivo()]);
-        $this->assertSame([200.0, 36.0, 236.0], [$parsed->getMtoOperGravadas(), $parsed->getMtoIGV(), $parsed->getMtoImpVenta()]);
-        $this->assertSame('20123456789', $parsed->getCompany()->getRuc());
-        $this->assertSame([['09', 'T001-213']], array_map(fn ($doc) => [$doc->getTipoDoc(), $doc->getNroDoc()], $parsed->getGuias()));
-        $this->assertSame([2.0, 'NIU', 'PROD 1'], [$parsed->getDetails()[0]->getCantidad(), $parsed->getDetails()[0]->getUnidad(),
-            $parsed->getDetails()[0]->getDescripcion()]);
-        $this->assertSame('1000', $parsed->getLegends()[0]->getCode());
+            $parsed->getMoneda()]);
+        $this->assertSame(['01', 'F001-111', '07', 'DEVOLUCION POR ITEM'], [$parsed->getDocAfectado()->getTipo(),
+            $parsed->getDocAfectado()->getNumero(), $parsed->getCodMotivo(), $parsed->getMotivo()]);
+        $this->assertSame([200.0, 36.0, 236.0], [$parsed->getTotalGravadas(), $parsed->getIgv(), $parsed->getTotal()]);
+        $this->assertSame('20123456789', $parsed->getEmisor()->getRuc());
+        $this->assertSame([['09', 'T001-213']], array_map(fn ($doc) => [$doc->getTipo(), $doc->getNumero()], $parsed->getGuias()));
+        $this->assertSame([2.0, 'NIU', 'PROD 1'], [$parsed->getItems()[0]->getCantidad(), $parsed->getItems()[0]->getUnidad(),
+            $parsed->getItems()[0]->getDescripcion()]);
+        $this->assertSame('1000', $parsed->getLeyendas()[0]->getCodigo());
     }
 
     public function testDebitNoteFields(): void
@@ -98,11 +98,11 @@ class NoteParserTest extends TestCase
         $parsed = (new NoteParser())->parse($this->build($note));
 
         $this->assertSame('08', $parsed->getTipoDoc());
-        $this->assertSame([200.0, 236.0, 236.0], [$parsed->getValorVenta(), $parsed->getSubTotal(), $parsed->getMtoImpVenta()]);
-        $this->assertSame(['001', '0004-3342343243', '014', 4.0, 37.76], [$parsed->getDetraccion()->getCodMedioPago(),
-            $parsed->getDetraccion()->getCtaBanco(), $parsed->getDetraccion()->getCodBienDetraccion(),
-            $parsed->getDetraccion()->getPercent(), $parsed->getDetraccion()->getMount()]);
-        $this->assertSame(2.0, $parsed->getDetails()[0]->getCantidad());
+        $this->assertSame([200.0, 236.0, 236.0], [$parsed->getValorVenta(), $parsed->getPrecioVenta(), $parsed->getTotal()]);
+        $this->assertSame(['001', '0004-3342343243', '014', 4.0, 37.76], [$parsed->getDetraccion()->getMedioPago(),
+            $parsed->getDetraccion()->getCuenta(), $parsed->getDetraccion()->getCodBien(),
+            $parsed->getDetraccion()->getPorcentaje(), $parsed->getDetraccion()->getMonto()]);
+        $this->assertSame(2.0, $parsed->getItems()[0]->getCantidad());
     }
 
     /**
@@ -131,11 +131,11 @@ class NoteParserTest extends TestCase
     private function createDetraccion(): Detraction
     {
         return (new Detraction())
-            ->setCodMedioPago('001')
-            ->setCtaBanco('0004-3342343243')
-            ->setCodBienDetraccion('014')
-            ->setPercent(4)
-            ->setMount(37.76);
+            ->setMedioPago('001')
+            ->setCuenta('0004-3342343243')
+            ->setCodBien('014')
+            ->setPorcentaje(4)
+            ->setMonto(37.76);
     }
 
     private function createNote(): Note

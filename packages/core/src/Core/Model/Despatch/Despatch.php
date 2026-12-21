@@ -45,7 +45,7 @@ class Despatch implements DocumentInterface
     /**
      * @var Company
      */
-    private ?Company $company = null;
+    private ?Company $emisor = null;
     /**
      * @var Client
      */
@@ -55,7 +55,7 @@ class Despatch implements DocumentInterface
      *
      * @var Client
      */
-    private ?Client $tercero = null;
+    private ?Client $proveedor = null;
     /**
      * Datos del Comprador.
      *
@@ -69,11 +69,11 @@ class Despatch implements DocumentInterface
     /**
      * @var AdditionalDoc[]
      */
-    private ?array $addDocs = null;
+    private ?array $docsRelacionados = null;
     /**
      * @var DespatchDetail[]
      */
-    private ?array $details = null;
+    private ?array $items = null;
 
     /**
      * @return string
@@ -178,19 +178,19 @@ class Despatch implements DocumentInterface
     /**
      * @return Company
      */
-    public function getCompany(): ?Company
+    public function getEmisor(): ?Company
     {
-        return $this->company;
+        return $this->emisor;
     }
 
     /**
-     * @param Company $company
+     * @param Company $emisor
      *
      * @return Despatch
      */
-    public function setCompany(?Company $company): Despatch
+    public function setEmisor(?Company $emisor): Despatch
     {
-        $this->company = $company;
+        $this->emisor = $emisor;
 
         return $this;
     }
@@ -218,19 +218,19 @@ class Despatch implements DocumentInterface
     /**
      * @return Client
      */
-    public function getTercero(): ?Client
+    public function getProveedor(): ?Client
     {
-        return $this->tercero;
+        return $this->proveedor;
     }
 
     /**
-     * @param Client|null $tercero
+     * @param Client|null $proveedor
      *
      * @return Despatch
      */
-    public function setTercero(?Client $tercero): Despatch
+    public function setProveedor(?Client $proveedor): Despatch
     {
-        $this->tercero = $tercero;
+        $this->proveedor = $proveedor;
 
         return $this;
     }
@@ -278,18 +278,18 @@ class Despatch implements DocumentInterface
     /**
      * @return AdditionalDoc[]
      */
-    public function getAddDocs(): ?array
+    public function getDocsRelacionados(): ?array
     {
-        return $this->addDocs;
+        return $this->docsRelacionados;
     }
 
     /**
-     * @param AdditionalDoc[] $addDocs
+     * @param AdditionalDoc[] $docsRelacionados
      * @return Despatch
      */
-    public function setAddDocs(?array $addDocs): Despatch
+    public function setDocsRelacionados(?array $docsRelacionados): Despatch
     {
-        $this->addDocs = $addDocs;
+        $this->docsRelacionados = $docsRelacionados;
 
         return $this;
     }
@@ -297,19 +297,19 @@ class Despatch implements DocumentInterface
     /**
      * @return DespatchDetail[]
      */
-    public function getDetails(): ?array
+    public function getItems(): ?array
     {
-        return $this->details;
+        return $this->items;
     }
 
     /**
-     * @param DespatchDetail[] $details
+     * @param DespatchDetail[] $items
      *
      * @return Despatch
      */
-    public function setDetails(?array $details): Despatch
+    public function setItems(?array $items): Despatch
     {
-        $this->details = $details;
+        $this->items = $items;
 
         return $this;
     }
@@ -322,7 +322,7 @@ class Despatch implements DocumentInterface
     public function getName(): string
     {
         $parts = [
-            $this->company->getRuc(),
+            $this->emisor->getRuc(),
             $this->getTipoDoc(), // 09
             $this->getSerie(),
             $this->getCorrelativo(),

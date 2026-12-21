@@ -27,6 +27,6 @@ class CompanyLoader implements LoaderMetadataInterface
             new Assert\Length(max: 100),
         ]);
         $metadata->addPropertyConstraint('nombreComercial', new Assert\Length(max: 100));
-        $metadata->addPropertyConstraint('address', new Assert\Valid());
+        $metadata->addPropertyConstraint('domicilio', new Assert\Valid());
     }
 }

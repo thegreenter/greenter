@@ -12,7 +12,7 @@ class DetailAttributeLoader implements LoaderMetadataInterface
 {
     public function load(ClassMetadata $metadata)
     {
-        $metadata->addPropertyConstraint('name', new Assert\NotBlank());
-        $metadata->addPropertyConstraint('code', new Assert\NotBlank());
+        $metadata->addPropertyConstraint('nombre', new Assert\NotBlank());
+        $metadata->addPropertyConstraint('codigo', new Assert\NotBlank());
     }
 }

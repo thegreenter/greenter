@@ -56,21 +56,21 @@ class PerceptionParserTest extends TestCase
         $parsed = (new PerceptionParser())->parse($this->build($perception));
 
         $this->assertSame(['P001', '123', '01', '01', 2.0, 10.0, 210.0, -0.03], [$parsed->getSerie(), $parsed->getCorrelativo(),
-            $parsed->getIndExcepcional(), $parsed->getRegimen(), $parsed->getTasa(), $parsed->getImpPercibido(),
-            $parsed->getImpCobrado(), $parsed->getRedondeo()]);
+            $parsed->getIndExcepcional(), $parsed->getRegimen(), $parsed->getTasa(), $parsed->getTotalPercibido(),
+            $parsed->getTotalCobrado(), $parsed->getRedondeo()]);
         $this->assertSame('2026-12-02 23:45:10 America/Lima', $parsed->getFechaEmision()->format('Y-m-d H:i:s e'));
-        $this->assertSame(['CUSCO', 'CUSCO REGIÓN', 'WANCHAQ'], [$parsed->getProveedor()->getAddress()->getProvincia(),
-            $parsed->getProveedor()->getAddress()->getDepartamento(), $parsed->getProveedor()->getAddress()->getUrbanizacion()]);
+        $this->assertSame(['CUSCO', 'CUSCO REGIÓN', 'WANCHAQ'], [$parsed->getCliente()->getDomicilio()->getProvincia(),
+            $parsed->getCliente()->getDomicilio()->getDepartamento(), $parsed->getCliente()->getDomicilio()->getUrbanizacion()]);
 
-        $detail = $parsed->getDetails()[0];
-        $this->assertSame([200.0, 10.0, 210.0, 1, 100.0], [$detail->getImpTotal(), $detail->getImpPercibido(), $detail->getImpCobrar(),
-            $detail->getCobro()->getNumero(), $detail->getCobro()->getImporte()]);
+        $detail = $parsed->getItems()[0];
+        $this->assertSame([200.0, 10.0, 210.0, 1, 100.0], [$detail->getTotal(), $detail->getPercibido(), $detail->getNetoCobrar(),
+            $detail->getCobro()->getNumero(), $detail->getCobro()->getMonto()]);
 
         // Sin sac:SUNATPerceptionInformation los datos de la percepción quedan en null.
-        $nota = $parsed->getDetails()[2];
+        $nota = $parsed->getItems()[2];
         $this->assertSame(['07', 'FC01-1'], [$nota->getTipoDoc(), $nota->getNumDoc()]);
-        $this->assertNull($nota->getImpPercibido());
-        $this->assertNull($nota->getImpCobrar());
+        $this->assertNull($nota->getPercibido());
+        $this->assertNull($nota->getNetoCobrar());
         $this->assertNull($nota->getFechaPercepcion());
         $this->assertNull($nota->getCobro());
     }
@@ -85,11 +85,11 @@ class PerceptionParserTest extends TestCase
 
         $this->assertMatchesRegularExpression('/^[P][0-9A-Z]{3}$/', $obj->getSerie());
         $this->assertMatchesRegularExpression('/^\d+$/', $obj->getCorrelativo());
-        $this->assertNotNull($obj->getCompany());
-        $this->assertNotNull($obj->getProveedor());
-        $this->assertGreaterThan(0, count($obj->getDetails()));
+        $this->assertNotNull($obj->getEmisor());
+        $this->assertNotNull($obj->getCliente());
+        $this->assertGreaterThan(0, count($obj->getItems()));
 
-        foreach ($obj->getDetails() as $detail) {
+        foreach ($obj->getItems() as $detail) {
             $this->assertNotEmpty($detail->getTipoDoc());
             $this->assertNotEmpty($detail->getNumDoc());
             $this->assertNotNull($detail->getFechaEmision());
@@ -97,9 +97,9 @@ class PerceptionParserTest extends TestCase
             $this->assertNotNull($cobro);
             $this->assertGreaterThan(0, $cobro->getNumero());
             $this->assertNotNull($cobro->getFecha());
-            $this->assertIsFloat($detail->getImpTotal());
-            $this->assertIsFloat($detail->getImpPercibido());
-            $this->assertIsFloat($detail->getImpCobrar());
+            $this->assertIsFloat($detail->getTotal());
+            $this->assertIsFloat($detail->getPercibido());
+            $this->assertIsFloat($detail->getNetoCobrar());
         }
     }
 
@@ -127,15 +127,15 @@ class PerceptionParserTest extends TestCase
         $perception->setFechaEmision(new DateTime('2026-12-02 23:45:10', $lima))
             ->setIndExcepcional('01')
             ->setRedondeo(-0.03);
-        $perception->getProveedor()->setNombreComercial('EMPRESA UNO')
-            ->setAddress((new Address())->setUbigueo('080101')->setDireccion('AV. EL SOL 100')->setUrbanizacion('WANCHAQ')
+        $perception->getCliente()->setNombreComercial('EMPRESA UNO')
+            ->setDomicilio((new Address())->setUbigeo('080101')->setDireccion('AV. EL SOL 100')->setUrbanizacion('WANCHAQ')
                 ->setProvincia('CUSCO')->setDepartamento('CUSCO REGIÓN')->setDistrito('CUSCO'));
-        $perception->setDetails(array_merge($perception->getDetails(), [(new PerceptionDetail())
+        $perception->setItems(array_merge($perception->getItems(), [(new PerceptionDetail())
             ->setTipoDoc('07')
             ->setNumDoc('FC01-1')
             ->setFechaEmision(new DateTime('2026-11-29', $lima))
             ->setMoneda('PEN')
-            ->setImpTotal(-50)]));
+            ->setTotal(-50)]));
     }
 
     private function parseResource(string $filename): Perception

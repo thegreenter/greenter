@@ -38,15 +38,15 @@ class PerceptionParser extends AbstractRetentionParser
             ->setCorrelativo($correlativo)
             ->setFechaEmision($this->getFechaEmision())
             ->setIndExcepcional($xml->getValue('sac:ExceptionalIndicator'))
-            ->setCompany($this->getCompany())
-            ->setProveedor($this->getProveedor())
+            ->setEmisor($this->getCompany())
+            ->setCliente($this->getProveedor())
             ->setRegimen($xml->getValue('sac:SUNATPerceptionSystemCode'))
             ->setTasa($this->getAmount('sac:SUNATPerceptionPercent'))
             ->setObservacion($xml->getValue('cbc:Note'))
-            ->setImpPercibido($this->getAmount('cbc:TotalInvoiceAmount'))
-            ->setImpCobrado($this->getAmount('sac:SUNATTotalCashed'))
+            ->setTotalPercibido($this->getAmount('cbc:TotalInvoiceAmount'))
+            ->setTotalCobrado($this->getAmount('sac:SUNATTotalCashed'))
             ->setRedondeo($this->getAmount('cbc:PayableRoundingAmount'))
-            ->setDetails($details);
+            ->setItems($details);
     }
 
     /**
@@ -60,15 +60,15 @@ class PerceptionParser extends AbstractRetentionParser
             ->setTipoDoc($ref['tipoDoc'])
             ->setNumDoc($ref['numDoc'])
             ->setFechaEmision($ref['fechaEmision'])
-            ->setImpTotal($ref['impTotal'])
+            ->setTotal($ref['total'])
             ->setMoneda($ref['moneda'])
             ->setCobro($this->getPayment($node));
 
         $info = $this->reader->getNode('sac:SUNATPerceptionInformation', $node);
         if ($info !== null) {
-            $detail->setImpPercibido($this->getAmount('sac:SUNATPerceptionAmount', $info))
+            $detail->setPercibido($this->getAmount('sac:SUNATPerceptionAmount', $info))
                 ->setFechaPercepcion($this->getDateValue('sac:SUNATPerceptionDate', $info))
-                ->setImpCobrar($this->getAmount('sac:SUNATNetTotalCashed', $info))
+                ->setNetoCobrar($this->getAmount('sac:SUNATNetTotalCashed', $info))
                 ->setTipoCambio($this->getTipoCambio($info));
         }
 

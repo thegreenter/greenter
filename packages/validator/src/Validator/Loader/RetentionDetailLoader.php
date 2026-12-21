@@ -29,7 +29,7 @@ class RetentionDetailLoader implements LoaderMetadataInterface
         $metadata->addPropertyConstraints('fechaEmision', [
             new Assert\NotNull(),
         ]);
-        $metadata->addPropertyConstraint('impTotal', new Assert\NotNull());
+        $metadata->addPropertyConstraint('total', new Assert\NotNull());
         $metadata->addPropertyConstraints('moneda', [
             new Assert\NotBlank(),
         ]);
@@ -38,12 +38,12 @@ class RetentionDetailLoader implements LoaderMetadataInterface
             new Assert\NotNull(),
             new Assert\Valid(),
         ]);
-        $metadata->addPropertyConstraint('impPagar', new Assert\NotNull());
+        $metadata->addPropertyConstraint('netoPagar', new Assert\NotNull());
         $metadata->addPropertyConstraints('fechaRetencion', [
             new Assert\NotNull(),
         ]);
-        $metadata->addPropertyConstraint('impRetenido', new Assert\NotNull());
-        $metadata->addPropertyConstraint('impPagar', new Assert\NotNull());
+        $metadata->addPropertyConstraint('retenido', new Assert\NotNull());
+        $metadata->addPropertyConstraint('netoPagar', new Assert\NotNull());
         $metadata->addPropertyConstraint('tipoCambio', new Assert\Valid());
     }
 }

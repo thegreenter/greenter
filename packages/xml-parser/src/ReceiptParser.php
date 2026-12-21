@@ -77,8 +77,8 @@ class ReceiptParser implements DocumentParserInterface
         $cl = new Client();
         $cl->setNumDoc($xml->getValue('cbc:CustomerAssignedAccountID', $node, ''))
             ->setTipoDoc($xml->getValue('cbc:AdditionalAccountID', $node, ''))
-            ->setRznSocial($xml->getValue('cac:Party/cac:PartyName/cbc:Name', $node, ''))
-            ->setAddress($this->getAddress($node));
+            ->setRazonSocial($xml->getValue('cac:Party/cac:PartyName/cbc:Name', $node, ''))
+            ->setDomicilio($this->getAddress($node));
 
         return $cl;
     }
@@ -91,7 +91,7 @@ class ReceiptParser implements DocumentParserInterface
         $cl = new Company();
         $cl->setRuc($xml->getValue('cbc:CustomerAssignedAccountID', $node, ''))
             ->setRazonSocial($xml->getValue('cac:Party/cac:PartyName/cbc:Name', $node, ''))
-            ->setAddress($this->getAddress($node));
+            ->setDomicilio($this->getAddress($node));
 
         return $cl;
     }

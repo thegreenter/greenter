@@ -22,8 +22,8 @@ class SharedStore
             ->setRuc('20123456789')
             ->setNombreComercial('GREENTER')
             ->setRazonSocial('GREENTER S.A.C.')
-            ->setAddress((new Address())
-                ->setUbigueo('150101')
+            ->setDomicilio((new Address())
+                ->setUbigeo('150101')
                 ->setDistrito('LIMA')
                 ->setProvincia('LIMA')
                 ->setDepartamento('LIMA')
@@ -31,7 +31,7 @@ class SharedStore
                 ->setCodLocal('0000')
                 ->setDireccion('AV NEW DEÁL 123'))
             ->setEmail('admin@greenter.com')
-            ->setTelephone('01-234455');
+            ->setTelefono('01-234455');
     }
 
     public function getClientPerson(): Client
@@ -39,8 +39,8 @@ class SharedStore
         $client = new Client();
         $client->setTipoDoc('1')
             ->setNumDoc('48285071')
-            ->setRznSocial('NIPAO GUVI')
-            ->setAddress((new Address())
+            ->setRazonSocial('NIPAO GUVI')
+            ->setDomicilio((new Address())
                 ->setDireccion('Calle fusión 453, SAN MIGUEL - LIMA - PERU'));
 
         return $client;
@@ -51,11 +51,11 @@ class SharedStore
         $client = new Client();
         $client->setTipoDoc('6')
             ->setNumDoc('20000000001')
-            ->setRznSocial('EMPRESA 1 S.A.C.')
-            ->setAddress((new Address())
+            ->setRazonSocial('EMPRESA 1 S.A.C.')
+            ->setDomicilio((new Address())
                 ->setDireccion('JR. NIQUEL MZA. F LOTE. 3 URB.  INDUSTRIAL INFAÑTAS - LIMA - LIMA -PERU'))
             ->setEmail('client@corp.com')
-            ->setTelephone('01-445566');
+            ->setTelefono('01-445566');
 
         return $client;
     }
@@ -65,8 +65,8 @@ class SharedStore
         $client = new Client();
         $client->setTipoDoc('1')
             ->setNumDoc('44556677')
-            ->setRznSocial('VENDEDOR 1')
-            ->setAddress((new Address())
+            ->setRazonSocial('VENDEDOR 1')
+            ->setDomicilio((new Address())
                 ->setDireccion('AV INFINITE - LIMA - LIMA - PERU'));
 
         return $client;

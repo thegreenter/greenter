@@ -23,7 +23,7 @@ class PaymentLoader implements LoaderMetadataInterface
             new Assert\NotBlank(),
             new Assert\Length(min: 3, max: 3),
         ]);
-        $metadata->addPropertyConstraint('importe', new Assert\NotBlank());
+        $metadata->addPropertyConstraint('monto', new Assert\NotBlank());
         $metadata->addPropertyConstraints('fecha', [
             new Assert\NotNull(),
         ]);

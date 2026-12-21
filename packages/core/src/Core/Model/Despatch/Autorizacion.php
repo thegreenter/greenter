@@ -23,7 +23,7 @@ class Autorizacion
      *
      * @var string|null
      */
-    private ?string $codEmisor = null;
+    private ?string $entidad = null;
 
     /**
      * @return string|null
@@ -48,19 +48,19 @@ class Autorizacion
     /**
      * @return string|null
      */
-    public function getCodEmisor(): ?string
+    public function getEntidad(): ?string
     {
-        return $this->codEmisor;
+        return $this->entidad;
     }
 
     /**
-     * @param string|null $codEmisor
+     * @param string|null $entidad
      *
      * @return Autorizacion
      */
-    public function setCodEmisor(?string $codEmisor): Autorizacion
+    public function setEntidad(?string $entidad): Autorizacion
     {
-        $this->codEmisor = $codEmisor;
+        $this->entidad = $entidad;
 
         return $this;
     }

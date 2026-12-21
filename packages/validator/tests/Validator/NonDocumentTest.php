@@ -37,7 +37,7 @@ class NonDocumentTest extends TestCase
     {
         $client = $this->getClient();
         $client->setTipoDoc('123');
-        $client->getAddress()->setUbigueo('232131231');
+        $client->getDomicilio()->setUbigeo('232131231');
         $errors = $this->getValidator()->validate($client);
 
         $this->assertEquals(2, count($errors));
@@ -48,11 +48,11 @@ class NonDocumentTest extends TestCase
         $client = new Client();
         $client->setNumDoc('23112233')
             ->setTipoDoc('1')
-            ->setRznSocial('PERSON')
-            ->setAddress((new Address())
-                ->setCodigoPais('PE')
+            ->setRazonSocial('PERSON')
+            ->setDomicilio((new Address())
+                ->setPais('PE')
                 ->setDepartamento('LIMA')
-                ->setUbigueo('231331'));
+                ->setUbigeo('231331'));
 
         return $client;
     }

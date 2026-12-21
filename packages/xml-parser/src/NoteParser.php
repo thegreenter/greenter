@@ -12,6 +12,7 @@ namespace Greenter\XmlParser;
 
 use Greenter\Model\DocumentInterface;
 use Greenter\Model\Sale\Note;
+use Greenter\Model\Sale\Document;
 
 /**
  * Nota de crédito y nota de débito UBL 2.1 (cbc:UBLVersionID 2.1).
@@ -37,16 +38,17 @@ class NoteParser extends AbstractSaleParser
 
         $discrepancy = $xml->getNode('cac:DiscrepancyResponse');
         $note->setCodMotivo($xml->getValue('cbc:ResponseCode', $discrepancy))
-            ->setDesMotivo($xml->getValue('cbc:Description', $discrepancy))
-            ->setNumDocfectado($xml->getValue('cac:BillingReference/cac:InvoiceDocumentReference/cbc:ID')
-                ?? $xml->getValue('cbc:ReferenceID', $discrepancy))
-            ->setTipDocAfectado($xml->getValue('cac:BillingReference/cac:InvoiceDocumentReference/cbc:DocumentTypeCode'))
+            ->setMotivo($xml->getValue('cbc:Description', $discrepancy))
+            ->setDocAfectado((new Document())
+                ->setTipo($xml->getValue('cac:BillingReference/cac:InvoiceDocumentReference/cbc:DocumentTypeCode'))
+                ->setNumero($xml->getValue('cac:BillingReference/cac:InvoiceDocumentReference/cbc:ID')
+                    ?? $xml->getValue('cbc:ReferenceID', $discrepancy)))
             ->setDetraccion($this->getDetraccion());
 
         $total = $xml->getNode($isCredit ? 'cac:LegalMonetaryTotal' : 'cac:RequestedMonetaryTotal');
         $this->loadMonetaryTotal($note, $total);
         $note->setValorVenta($this->getFloat('cbc:LineExtensionAmount', $total))
-            ->setSubTotal($this->getFloat('cbc:TaxInclusiveAmount', $total));
+            ->setPrecioVenta($this->getFloat('cbc:TaxInclusiveAmount', $total));
 
         return $note;
     }

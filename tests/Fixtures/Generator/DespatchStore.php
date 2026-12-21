@@ -16,7 +16,7 @@ use Greenter\Model\Client\Client;
 use Greenter\Model\Despatch\AdditionalDoc;
 use Greenter\Model\Despatch\Despatch;
 use Greenter\Model\Despatch\DespatchDetail;
-use Greenter\Model\Despatch\Direction;
+use Greenter\Model\Despatch\Location;
 use Greenter\Model\Despatch\Driver;
 use Greenter\Model\Despatch\Puerto;
 use Greenter\Model\Despatch\Shipment;
@@ -24,6 +24,7 @@ use Greenter\Model\Despatch\Transportist;
 use Greenter\Model\Despatch\Vehicle;
 use Greenter\Model\DocumentInterface;
 use Greenter\Model\Sale\DetailAttribute;
+use Greenter\Model\Despatch\Autorizacion;
 
 class DespatchStore implements DocumentGeneratorInterface
 {
@@ -42,40 +43,38 @@ class DespatchStore implements DocumentGeneratorInterface
         $rel = new AdditionalDoc();
         $rel->setTipoDesc('Factura')
             ->setTipo('01')
-            ->setNro('F001-1')
-            ->setEmisor('20111111110');
+            ->setNumero('F001-1')
+            ->setRucEmisor('20111111110');
 
         $transp = new Transportist();
         $transp->setTipoDoc('6')
             ->setNumDoc('20000000002')
-            ->setRznSocial('TRANSPORTES S.A.C')
-            ->setNroMtc('100101');
+            ->setRazonSocial('TRANSPORTES S.A.C')
+            ->setRegistroMtc('100101');
 
         $conductor = (new Driver())
         ->setTipo('Principal')
         ->setTipoDoc('01')
-        ->setNroDoc('00000011')
+        ->setNumDoc('00000011')
         ->setNombres('Juan')
         ->setApellidos('Perez')
         ->setLicencia('AAAAA');
 
         $vehiculo = (new Vehicle())
             ->setPlaca('AAA-111')
-            ->setNroCirculacion('1111')
-            ->setNroAutorizacion('2222')
-            ->setCodEmisor('000001')
+            ->setTarjetaCirculacion('1111')
+            ->setAutorizacion((new Autorizacion())->setNumero('2222')->setEntidad('000001'))
             ->setSecundarios([(new Vehicle())
                 ->setPlaca('BBB-111')
-                ->setNroCirculacion('33333')
-                ->setNroAutorizacion('4444')
-                ->setCodEmisor('000001')]);
+                ->setTarjetaCirculacion('33333')
+                ->setAutorizacion((new Autorizacion())->setNumero('4444')->setEntidad('000001'))]);
 
         $envio = new Shipment();
-        $envio->setModTraslado('01')
-            ->setCodTraslado('01')
-            ->setDesTraslado('VENTA ÚX')
-            ->setFecTraslado(new \DateTime())
-            ->setChoferes([$conductor])
+        $envio->setModalidad('01')
+            ->setCodMotivo('01')
+            ->setMotivo('VENTA ÚX')
+            ->setFechaTraslado(new \DateTime())
+            ->setConductores([$conductor])
             ->setVehiculo($vehiculo)
             ->setPuerto((new Puerto())
                 ->setCodigo('01')
@@ -85,15 +84,15 @@ class DespatchStore implements DocumentGeneratorInterface
                 ->setNombre('Aeropuerto 1'))
             ->setIndicadores(['SUNAT_Envio_IndicadorTrasladoVehiculoM1L'])
             ->setPesoTotal(12.5)
-            ->setUndPesoTotal('KGM')
+            ->setUnidadPeso('KGM')
             ->setPesoItems(10.23)
             ->setSustentoPeso('Ninguna')
-            ->setNumBultos(2)
+            ->setBultos(2)
             ->setContenedores(['0000001', '0000002'])
-            ->setLlegada((new Direction('150101', 'AV LIMA'))
+            ->setLlegada((new Location('150101', 'AV LIMA'))
                 ->setCodLocal('00001')
                 ->setRuc('20000000001'))
-            ->setPartida((new Direction('150203', 'AV ITALIA'))
+            ->setPartida((new Location('150203', 'AV ITALIA'))
                 ->setCodLocal('00002')
                 ->setRuc('20000000002'))
             ->setTransportista($transp);
@@ -108,18 +107,18 @@ class DespatchStore implements DocumentGeneratorInterface
             ->setSerie('T001')
             ->setCorrelativo('123')
             ->setFechaEmision(new \DateTime())
-            ->setCompany($this->shared->getCompany())
+            ->setEmisor($this->shared->getCompany())
             ->setDestinatario($this->shared->getClient())
-            ->setTercero((new Client())
+            ->setProveedor((new Client())
                 ->setTipoDoc('6')
                 ->setNumDoc('20000000003')
-                ->setRznSocial('GREENTER SA'))
+                ->setRazonSocial('GREENTER SA'))
             ->setComprador((new Client())
                 ->setTipoDoc('6')
                 ->setNumDoc('20000000004')
-                ->setRznSocial('EMPRESA SAC'))
+                ->setRazonSocial('EMPRESA SAC'))
             ->setObservacion('NOTA GUIA')
-            ->setAddDocs([$rel])
+            ->setDocsRelacionados([$rel])
             ->setEnvio($envio);
 
         $detail = new DespatchDetail();
@@ -127,22 +126,22 @@ class DespatchStore implements DocumentGeneratorInterface
             ->setUnidad('ZZ')
             ->setDescripcion('PROD 1')
             ->setCodigo('PROD1')
-            ->setCodProdSunat('P001');
+            ->setCodSunat('P001');
 
         $detail2 = new DespatchDetail();
         $detail2->setCantidad(0.123456789111) // xml formateará a 10 decimales
             ->setUnidad('KGM')
             ->setDescripcion('PROD 2')
             ->setCodigo('PROD2')
-            ->setCodProdSunat('P002')
+            ->setCodSunat('P002')
             ->setAtributos([
                 (new DetailAttribute())
-                ->setCode('01')
-                ->setName('CONCEPTO')
-                ->setValue('TEST')
+                ->setCodigo('01')
+                ->setNombre('CONCEPTO')
+                ->setValor('TEST')
             ]);
 
-        $despatch->setDetails([$detail, $detail2]);
+        $despatch->setItems([$detail, $detail2]);
 
         return $despatch;
     }

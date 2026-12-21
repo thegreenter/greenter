@@ -38,7 +38,7 @@ class Payment
      *
      * @var float
      */
-    private ?float $importe = null;
+    private ?float $monto = null;
 
     /**
      * Fecha de pag.
@@ -90,19 +90,19 @@ class Payment
     /**
      * @return float
      */
-    public function getImporte(): ?float
+    public function getMonto(): ?float
     {
-        return $this->importe;
+        return $this->monto;
     }
 
     /**
-     * @param float $importe
+     * @param float $monto
      *
      * @return Payment
      */
-    public function setImporte(?float $importe): Payment
+    public function setMonto(?float $monto): Payment
     {
-        $this->importe = $importe;
+        $this->monto = $monto;
 
         return $this;
     }

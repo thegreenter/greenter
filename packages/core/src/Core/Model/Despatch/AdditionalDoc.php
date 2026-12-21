@@ -24,14 +24,14 @@ class AdditionalDoc
     /**
      * @var string
      */
-    private ?string $nro = null;
+    private ?string $numero = null;
 
     /**
      * RUC Emisor
      *
      * @var string
      */
-    private ?string $emisor = null;
+    private ?string $rucEmisor = null;
 
     /**
      * @return string
@@ -72,36 +72,36 @@ class AdditionalDoc
     /**
      * @return string|null
      */
-    public function getNro(): ?string
+    public function getNumero(): ?string
     {
-        return $this->nro;
+        return $this->numero;
     }
 
     /**
-     * @param string|null $nro
+     * @param string|null $numero
      * @return AdditionalDoc
      */
-    public function setNro(?string $nro): AdditionalDoc
+    public function setNumero(?string $numero): AdditionalDoc
     {
-        $this->nro = $nro;
+        $this->numero = $numero;
         return $this;
     }
 
     /**
      * @return string
      */
-    public function getEmisor(): ?string
+    public function getRucEmisor(): ?string
     {
-        return $this->emisor;
+        return $this->rucEmisor;
     }
 
     /**
-     * @param string|null $emisor
+     * @param string|null $rucEmisor
      * @return AdditionalDoc
      */
-    public function setEmisor(?string $emisor): AdditionalDoc
+    public function setRucEmisor(?string $rucEmisor): AdditionalDoc
     {
-        $this->emisor = $emisor;
+        $this->rucEmisor = $rucEmisor;
         return $this;
     }
 }

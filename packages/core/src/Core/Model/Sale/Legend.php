@@ -18,29 +18,29 @@ class Legend
     /**
      * @var string
      */
-    private ?string $code = null;
+    private ?string $codigo = null;
 
     /**
      * @var string
      */
-    private ?string $value = null;
+    private ?string $valor = null;
 
     /**
      * @return string
      */
-    public function getCode(): ?string
+    public function getCodigo(): ?string
     {
-        return $this->code;
+        return $this->codigo;
     }
 
     /**
-     * @param string $code
+     * @param string $codigo
      *
      * @return Legend
      */
-    public function setCode(?string $code): Legend
+    public function setCodigo(?string $codigo): Legend
     {
-        $this->code = $code;
+        $this->codigo = $codigo;
 
         return $this;
     }
@@ -48,19 +48,19 @@ class Legend
     /**
      * @return string
      */
-    public function getValue(): ?string
+    public function getValor(): ?string
     {
-        return $this->value;
+        return $this->valor;
     }
 
     /**
-     * @param string $value
+     * @param string $valor
      *
      * @return Legend
      */
-    public function setValue(?string $value): Legend
+    public function setValor(?string $valor): Legend
     {
-        $this->value = $value;
+        $this->valor = $valor;
 
         return $this;
     }

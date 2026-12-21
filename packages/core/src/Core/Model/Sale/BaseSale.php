@@ -43,87 +43,87 @@ class BaseSale implements DocumentInterface
     /**
      * @var Company
      */
-    protected ?Company $company = null;
+    protected ?Company $emisor = null;
 
     /**
      * @var Client
      */
-    protected ?Client $client = null;
+    protected ?Client $cliente = null;
 
     /**
      * @var string
      */
-    protected ?string $tipoMoneda = null;
+    protected ?string $moneda = null;
 
     /**
      * @var float
      */
-    protected ?float $sumOtrosCargos = null;
+    protected ?float $otrosCargos = null;
 
     /**
      * @var float
      */
-    protected ?float $mtoOperGravadas = null;
+    protected ?float $totalGravadas = null;
 
     /**
      * @var float
      */
-    protected ?float $mtoOperInafectas = null;
+    protected ?float $totalInafectas = null;
 
     /**
      * @var float
      */
-    protected ?float $mtoOperExoneradas = null;
+    protected ?float $totalExoneradas = null;
 
     /**
      * @var float
      */
-    protected ?float $mtoOperExportacion = null;
+    protected ?float $totalExportacion = null;
 
     /**
      * @var float
      */
-    protected ?float $mtoOperGratuitas = null;
+    protected ?float $totalGratuitas = null;
 
     /**
      * @var float
      */
-    protected ?float $mtoIGVGratuitas = null;
+    protected ?float $igvGratuitas = null;
 
     /**
      * @var float
      */
-    protected ?float $mtoIGV = null;
+    protected ?float $igv = null;
 
     /**
      * @var float
      */
-    protected ?float $mtoBaseIvap = null;
+    protected ?float $baseIvap = null;
 
     /**
      * @var float
      */
-    protected ?float $mtoIvap = null;
+    protected ?float $ivap = null;
 
     /**
      * @var float
      */
-    protected ?float $mtoBaseIsc = null;
+    protected ?float $baseIsc = null;
 
     /**
      * @var float
      */
-    protected ?float $mtoISC = null;
+    protected ?float $isc = null;
 
     /**
      * @var float
      */
-    protected ?float $mtoBaseOth = null;
+    protected ?float $baseOtros = null;
 
     /**
      * @var float
      */
-    protected ?float $mtoOtrosTributos = null;
+    protected ?float $otrosTributos = null;
 
     /**
      * @var float
@@ -145,17 +145,17 @@ class BaseSale implements DocumentInterface
      *
      * @var float
      */
-    protected ?float $mtoImpVenta = null;
+    protected ?float $total = null;
 
     /**
      * @var SaleDetail[]
      */
-    protected ?array $details = null;
+    protected ?array $items = null;
 
     /**
      * @var Legend[]
      */
-    protected ?array $legends = null;
+    protected ?array $leyendas = null;
 
     /**
      * Guias de Remision relacionado (caso de uso en venta itinerante).
@@ -167,14 +167,14 @@ class BaseSale implements DocumentInterface
     /**
      * @var Document[]
      */
-    protected ?array $relDocs = null;
+    protected ?array $docsRelacionados = null;
 
     /**
      * Orden de Compra relacionado.
      *
      * @var string
      */
-    protected ?string $compra = null;
+    protected ?string $ordenCompra = null;
 
     /**
      * @var PaymentTerms|null
@@ -285,19 +285,19 @@ class BaseSale implements DocumentInterface
     /**
      * @return Company
      */
-    public function getCompany(): ?Company
+    public function getEmisor(): ?Company
     {
-        return $this->company;
+        return $this->emisor;
     }
 
     /**
-     * @param Company $company
+     * @param Company $emisor
      *
      * @return $this
      */
-    public function setCompany(?Company $company): self
+    public function setEmisor(?Company $emisor): self
     {
-        $this->company = $company;
+        $this->emisor = $emisor;
 
         return $this;
     }
@@ -305,19 +305,19 @@ class BaseSale implements DocumentInterface
     /**
      * @return Client
      */
-    public function getClient(): ?Client
+    public function getCliente(): ?Client
     {
-        return $this->client;
+        return $this->cliente;
     }
 
     /**
-     * @param Client $client
+     * @param Client $cliente
      *
      * @return $this
      */
-    public function setClient(?Client $client): self
+    public function setCliente(?Client $cliente): self
     {
-        $this->client = $client;
+        $this->cliente = $cliente;
 
         return $this;
     }
@@ -325,19 +325,19 @@ class BaseSale implements DocumentInterface
     /**
      * @return string
      */
-    public function getTipoMoneda(): ?string
+    public function getMoneda(): ?string
     {
-        return $this->tipoMoneda;
+        return $this->moneda;
     }
 
     /**
-     * @param string $tipoMoneda
+     * @param string $moneda
      *
      * @return $this
      */
-    public function setTipoMoneda(?string $tipoMoneda): self
+    public function setMoneda(?string $moneda): self
     {
-        $this->tipoMoneda = $tipoMoneda;
+        $this->moneda = $moneda;
 
         return $this;
     }
@@ -345,19 +345,19 @@ class BaseSale implements DocumentInterface
     /**
      * @return float
      */
-    public function getSumOtrosCargos(): ?float
+    public function getOtrosCargos(): ?float
     {
-        return $this->sumOtrosCargos;
+        return $this->otrosCargos;
     }
 
     /**
-     * @param float $sumOtrosCargos
+     * @param float $otrosCargos
      *
      * @return $this
      */
-    public function setSumOtrosCargos(?float $sumOtrosCargos): self
+    public function setOtrosCargos(?float $otrosCargos): self
     {
-        $this->sumOtrosCargos = $sumOtrosCargos;
+        $this->otrosCargos = $otrosCargos;
 
         return $this;
     }
@@ -365,19 +365,19 @@ class BaseSale implements DocumentInterface
     /**
      * @return float
      */
-    public function getMtoOperGravadas(): ?float
+    public function getTotalGravadas(): ?float
     {
-        return $this->mtoOperGravadas;
+        return $this->totalGravadas;
     }
 
     /**
-     * @param float $mtoOperGravadas
+     * @param float $totalGravadas
      *
      * @return $this
      */
-    public function setMtoOperGravadas(?float $mtoOperGravadas): self
+    public function setTotalGravadas(?float $totalGravadas): self
     {
-        $this->mtoOperGravadas = $mtoOperGravadas;
+        $this->totalGravadas = $totalGravadas;
 
         return $this;
     }
@@ -385,19 +385,19 @@ class BaseSale implements DocumentInterface
     /**
      * @return float
      */
-    public function getMtoOperInafectas(): ?float
+    public function getTotalInafectas(): ?float
     {
-        return $this->mtoOperInafectas;
+        return $this->totalInafectas;
     }
 
     /**
-     * @param float $mtoOperInafectas
+     * @param float $totalInafectas
      *
      * @return $this
      */
-    public function setMtoOperInafectas(?float $mtoOperInafectas): self
+    public function setTotalInafectas(?float $totalInafectas): self
     {
-        $this->mtoOperInafectas = $mtoOperInafectas;
+        $this->totalInafectas = $totalInafectas;
 
         return $this;
     }
@@ -405,19 +405,19 @@ class BaseSale implements DocumentInterface
     /**
      * @return float
      */
-    public function getMtoOperExoneradas(): ?float
+    public function getTotalExoneradas(): ?float
     {
-        return $this->mtoOperExoneradas;
+        return $this->totalExoneradas;
     }
 
     /**
-     * @param float $mtoOperExoneradas
+     * @param float $totalExoneradas
      *
      * @return $this
      */
-    public function setMtoOperExoneradas(?float $mtoOperExoneradas): self
+    public function setTotalExoneradas(?float $totalExoneradas): self
     {
-        $this->mtoOperExoneradas = $mtoOperExoneradas;
+        $this->totalExoneradas = $totalExoneradas;
 
         return $this;
     }
@@ -425,19 +425,19 @@ class BaseSale implements DocumentInterface
     /**
      * @return float
      */
-    public function getMtoOperExportacion(): ?float
+    public function getTotalExportacion(): ?float
     {
-        return $this->mtoOperExportacion;
+        return $this->totalExportacion;
     }
 
     /**
-     * @param float $mtoOperExportacion
+     * @param float $totalExportacion
      *
      * @return $this
      */
-    public function setMtoOperExportacion(?float $mtoOperExportacion): self
+    public function setTotalExportacion(?float $totalExportacion): self
     {
-        $this->mtoOperExportacion = $mtoOperExportacion;
+        $this->totalExportacion = $totalExportacion;
 
         return $this;
     }
@@ -445,19 +445,19 @@ class BaseSale implements DocumentInterface
     /**
      * @return float
      */
-    public function getMtoOperGratuitas(): ?float
+    public function getTotalGratuitas(): ?float
     {
-        return $this->mtoOperGratuitas;
+        return $this->totalGratuitas;
     }
 
     /**
-     * @param float $mtoOperGratuitas
+     * @param float $totalGratuitas
      *
      * @return $this
      */
-    public function setMtoOperGratuitas(?float $mtoOperGratuitas): self
+    public function setTotalGratuitas(?float $totalGratuitas): self
     {
-        $this->mtoOperGratuitas = $mtoOperGratuitas;
+        $this->totalGratuitas = $totalGratuitas;
 
         return $this;
     }
@@ -465,19 +465,19 @@ class BaseSale implements DocumentInterface
     /**
      * @return float
      */
-    public function getMtoIGVGratuitas(): ?float
+    public function getIgvGratuitas(): ?float
     {
-        return $this->mtoIGVGratuitas;
+        return $this->igvGratuitas;
     }
 
     /**
-     * @param float $mtoIGVGratuitas
+     * @param float $igvGratuitas
      *
      * @return $this
      */
-    public function setMtoIGVGratuitas(?float $mtoIGVGratuitas): self
+    public function setIgvGratuitas(?float $igvGratuitas): self
     {
-        $this->mtoIGVGratuitas = $mtoIGVGratuitas;
+        $this->igvGratuitas = $igvGratuitas;
 
         return $this;
     }
@@ -485,19 +485,19 @@ class BaseSale implements DocumentInterface
     /**
      * @return float
      */
-    public function getMtoIGV(): ?float
+    public function getIgv(): ?float
     {
-        return $this->mtoIGV;
+        return $this->igv;
     }
 
     /**
-     * @param float $mtoIGV
+     * @param float $igv
      *
      * @return $this
      */
-    public function setMtoIGV(?float $mtoIGV): self
+    public function setIgv(?float $igv): self
     {
-        $this->mtoIGV = $mtoIGV;
+        $this->igv = $igv;
 
         return $this;
     }
@@ -505,19 +505,19 @@ class BaseSale implements DocumentInterface
     /**
      * @return float
      */
-    public function getMtoBaseIvap(): ?float
+    public function getBaseIvap(): ?float
     {
-        return $this->mtoBaseIvap;
+        return $this->baseIvap;
     }
 
     /**
-     * @param float $mtoBaseIvap
+     * @param float $baseIvap
      *
      * @return $this
      */
-    public function setMtoBaseIvap(?float $mtoBaseIvap): self
+    public function setBaseIvap(?float $baseIvap): self
     {
-        $this->mtoBaseIvap = $mtoBaseIvap;
+        $this->baseIvap = $baseIvap;
 
         return $this;
     }
@@ -525,19 +525,19 @@ class BaseSale implements DocumentInterface
     /**
      * @return float
      */
-    public function getMtoIvap(): ?float
+    public function getIvap(): ?float
     {
-        return $this->mtoIvap;
+        return $this->ivap;
     }
 
     /**
-     * @param float $mtoIvap
+     * @param float $ivap
      *
      * @return $this
      */
-    public function setMtoIvap(?float $mtoIvap): self
+    public function setIvap(?float $ivap): self
     {
-        $this->mtoIvap = $mtoIvap;
+        $this->ivap = $ivap;
 
         return $this;
     }
@@ -545,19 +545,19 @@ class BaseSale implements DocumentInterface
     /**
      * @return float
      */
-    public function getMtoBaseIsc(): ?float
+    public function getBaseIsc(): ?float
     {
-        return $this->mtoBaseIsc;
+        return $this->baseIsc;
     }
 
     /**
-     * @param float $mtoBaseIsc
+     * @param float $baseIsc
      *
      * @return $this
      */
-    public function setMtoBaseIsc(?float $mtoBaseIsc): self
+    public function setBaseIsc(?float $baseIsc): self
     {
-        $this->mtoBaseIsc = $mtoBaseIsc;
+        $this->baseIsc = $baseIsc;
 
         return $this;
     }
@@ -565,19 +565,19 @@ class BaseSale implements DocumentInterface
     /**
      * @return float
      */
-    public function getMtoISC(): ?float
+    public function getIsc(): ?float
     {
-        return $this->mtoISC;
+        return $this->isc;
     }
 
     /**
-     * @param float $mtoISC
+     * @param float $isc
      *
      * @return $this
      */
-    public function setMtoISC(?float $mtoISC): self
+    public function setIsc(?float $isc): self
     {
-        $this->mtoISC = $mtoISC;
+        $this->isc = $isc;
 
         return $this;
     }
@@ -585,19 +585,19 @@ class BaseSale implements DocumentInterface
     /**
      * @return float
      */
-    public function getMtoBaseOth(): ?float
+    public function getBaseOtros(): ?float
     {
-        return $this->mtoBaseOth;
+        return $this->baseOtros;
     }
 
     /**
-     * @param float $mtoBaseOth
+     * @param float $baseOtros
      *
      * @return $this
      */
-    public function setMtoBaseOth(?float $mtoBaseOth): self
+    public function setBaseOtros(?float $baseOtros): self
     {
-        $this->mtoBaseOth = $mtoBaseOth;
+        $this->baseOtros = $baseOtros;
 
         return $this;
     }
@@ -605,19 +605,19 @@ class BaseSale implements DocumentInterface
     /**
      * @return float
      */
-    public function getMtoOtrosTributos(): ?float
+    public function getOtrosTributos(): ?float
     {
-        return $this->mtoOtrosTributos;
+        return $this->otrosTributos;
     }
 
     /**
-     * @param float $mtoOtrosTributos
+     * @param float $otrosTributos
      *
      * @return $this
      */
-    public function setMtoOtrosTributos(?float $mtoOtrosTributos): self
+    public function setOtrosTributos(?float $otrosTributos): self
     {
-        $this->mtoOtrosTributos = $mtoOtrosTributos;
+        $this->otrosTributos = $otrosTributos;
 
         return $this;
     }
@@ -685,19 +685,19 @@ class BaseSale implements DocumentInterface
     /**
      * @return float
      */
-    public function getMtoImpVenta(): ?float
+    public function getTotal(): ?float
     {
-        return $this->mtoImpVenta;
+        return $this->total;
     }
 
     /**
-     * @param float $mtoImpVenta
+     * @param float $total
      *
      * @return $this
      */
-    public function setMtoImpVenta(?float $mtoImpVenta): self
+    public function setTotal(?float $total): self
     {
-        $this->mtoImpVenta = $mtoImpVenta;
+        $this->total = $total;
 
         return $this;
     }
@@ -705,19 +705,19 @@ class BaseSale implements DocumentInterface
     /**
      * @return SaleDetail[]
      */
-    public function getDetails(): ?array
+    public function getItems(): ?array
     {
-        return $this->details;
+        return $this->items;
     }
 
     /**
-     * @param SaleDetail[] $details
+     * @param SaleDetail[] $items
      *
      * @return $this
      */
-    public function setDetails(?array $details): self
+    public function setItems(?array $items): self
     {
-        $this->details = $details;
+        $this->items = $items;
 
         return $this;
     }
@@ -725,19 +725,19 @@ class BaseSale implements DocumentInterface
     /**
      * @return Legend[]
      */
-    public function getLegends(): ?array
+    public function getLeyendas(): ?array
     {
-        return $this->legends;
+        return $this->leyendas;
     }
 
     /**
-     * @param Legend[] $legends
+     * @param Legend[] $leyendas
      *
      * @return $this
      */
-    public function setLegends(?array $legends): self
+    public function setLeyendas(?array $leyendas): self
     {
-        $this->legends = $legends;
+        $this->leyendas = $leyendas;
 
         return $this;
     }
@@ -765,19 +765,19 @@ class BaseSale implements DocumentInterface
     /**
      * @return Document[]
      */
-    public function getRelDocs(): ?array
+    public function getDocsRelacionados(): ?array
     {
-        return $this->relDocs;
+        return $this->docsRelacionados;
     }
 
     /**
-     * @param Document[] $relDocs
+     * @param Document[] $docsRelacionados
      *
      * @return $this
      */
-    public function setRelDocs(?array $relDocs): self
+    public function setDocsRelacionados(?array $docsRelacionados): self
     {
-        $this->relDocs = $relDocs;
+        $this->docsRelacionados = $docsRelacionados;
 
         return $this;
     }
@@ -785,19 +785,19 @@ class BaseSale implements DocumentInterface
     /**
      * @return string
      */
-    public function getCompra(): ?string
+    public function getOrdenCompra(): ?string
     {
-        return $this->compra;
+        return $this->ordenCompra;
     }
 
     /**
-     * @param string $compra
+     * @param string $ordenCompra
      *
      * @return $this
      */
-    public function setCompra(?string $compra): self
+    public function setOrdenCompra(?string $ordenCompra): self
     {
-        $this->compra = $compra;
+        $this->ordenCompra = $ordenCompra;
 
         return $this;
     }
@@ -846,7 +846,7 @@ class BaseSale implements DocumentInterface
     public function getName(): string
     {
         $parts = [
-            $this->company->getRuc(),
+            $this->emisor->getRuc(),
             $this->getTipoDoc(),
             $this->getSerie(),
             $this->getCorrelativo(),

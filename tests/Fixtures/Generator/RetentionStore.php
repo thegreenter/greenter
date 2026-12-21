@@ -13,7 +13,7 @@ namespace Tests\Fixtures\Generator;
 use Tests\Fixtures\DocumentGeneratorInterface;
 use Tests\Fixtures\SharedStore;
 use Greenter\Model\DocumentInterface;
-use Greenter\Model\Retention\Exchange;
+use Greenter\Model\Retention\ExchangeRate;
 use Greenter\Model\Retention\Payment;
 use Greenter\Model\Retention\Retention;
 use Greenter\Model\Retention\RetentionDetail;
@@ -37,24 +37,24 @@ class RetentionStore implements DocumentGeneratorInterface
             ->setSerie('R001')
             ->setCorrelativo('123')
             ->setFechaEmision(new \DateTime())
-            ->setCompany($this->shared->getCompany())
+            ->setEmisor($this->shared->getCompany())
             ->setProveedor($this->shared->getClient())
             ->setObservacion('NOTA EXTRA')
-            ->setImpRetenido(10)
-            ->setImpPagado(200)
+            ->setTotalRetenido(10)
+            ->setTotalPagado(200)
             ->setRegimen('01')
             ->setTasa(3);
 
         $pay = new Payment();
         $pay->setMoneda('PEN')
             ->setFecha(new \DateTime())
-            ->setImporte(100);
+            ->setMonto(100);
 
-        $cambio = new Exchange();
+        $cambio = new ExchangeRate();
         $cambio->setFecha(new \DateTime())
             ->setFactor(1)
-            ->setMonedaObj('PEN')
-            ->setMonedaRef('PEN');
+            ->setMonedaDestino('PEN')
+            ->setMonedaOrigen('PEN');
 
         $detail = new RetentionDetail();
         $detail->setTipoDoc('01')
@@ -62,13 +62,13 @@ class RetentionStore implements DocumentGeneratorInterface
             ->setFechaEmision(new \DateTime())
             ->setFechaRetencion(new \DateTime())
             ->setMoneda('PEN')
-            ->setImpTotal(210)
-            ->setImpPagar(200)
-            ->setImpRetenido(10)
+            ->setTotal(210)
+            ->setNetoPagar(200)
+            ->setRetenido(10)
             ->setPago($pay)
             ->setTipoCambio($cambio);
 
-        $retention->setDetails([$detail]);
+        $retention->setItems([$detail]);
 
         return $retention;
     }

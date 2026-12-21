@@ -83,18 +83,18 @@ Se eliminan la versión del formato y los campos que solo usaban los formatos el
 | Modelo | Campo eliminado | Usar |
 |---|---|---|
 | `BaseSale` (factura, boleta y notas) | `ublVersion` | (siempre UBL 2.1, quitar `setUblVersion()`) |
-| `Invoice` | `sumDsctoGlobal`, `mtoDescuentos` | `sumOtrosDescuentos`, `descuentos` (`Charge`) |
-| `Invoice` | `mtoCargos` | `sumOtrosCargos`, `cargos` (`Charge`) |
+| `Invoice` | `sumDsctoGlobal`, `mtoDescuentos` | `otrosDescuentos`, `descuentos` (`Charge`) |
+| `Invoice` | `mtoCargos` | `otrosCargos`, `cargos` (`Charge`) |
 | `Invoice` | `guiaEmbebida` (y la clase `EmbededDespatch`) | `guias` (guía de remisión relacionada) |
 | `SaleDetail` | `descuento` | `descuentos` (`Charge`) |
 | `Detraction` | `valueRef` | - |
 | `Despatch` | `version` | (siempre formato 2022, quitar `setVersion()`) |
-| `Despatch` | `docBaja`, `relDoc` | `addDocs` (`AdditionalDoc`) |
+| `Despatch` | `docBaja`, `relDoc` | `docsRelacionados` (`AdditionalDoc`) |
 | `Shipment` | `numContenedor` | `contenedores` (`Contenedor`) |
 | `Shipment` | `codPuerto` | `puerto` (`Puerto`) |
 | `Shipment` | `indTransbordo` | `indicadores` |
 | `Transportist` | `placa` | `Shipment::vehiculo` (`Vehicle`) |
-| `Transportist` | `choferTipoDoc`, `choferDoc` | `Shipment::choferes` (`Driver`) |
+| `Transportist` | `choferTipoDoc`, `choferDoc` | `Shipment::conductores` (`Driver`) |
 
 **`greenter/xml`**
 
@@ -144,7 +144,7 @@ modelo leído es igual al original.
 - Las fechas (`cbc:IssueDate` + `cbc:IssueTime`, vencimiento, cuotas) se leen en la hora de Perú (`America/Lima`),
   como las escribe `greenter/xml`, sin importar la zona horaria del servidor.
 - Los campos se leen con su significado en UBL 2.1: por ejemplo, `cbc:AllowanceTotalAmount` es
-  `sumOtrosDescuentos` y `cbc:ChargeTotalAmount` es `sumOtrosCargos` (en UBL 2.0 se leían como `sumDsctoGlobal` y
+  `otrosDescuentos` y `cbc:ChargeTotalAmount` es `otrosCargos` (en UBL 2.0 se leían como `sumDsctoGlobal` y
   `mtoOtrosTributos`); en la dirección, `cbc:CityName` es la provincia y `cbc:CountrySubentity` el departamento.
   Los campos que no existen en 2.1 se eliminan del modelo (ver [Solo formatos vigentes](#solo-formatos-vigentes-ubl-21-y-guía-de-remisión-2022)).
 
@@ -160,7 +160,7 @@ todos los campos que genera `greenter/xml`. Cambios de comportamiento:
 - Un XML de otro tipo de comprobante lanza `XmlParserException`.
 - Retención y percepción: `cbc:CityName` es la provincia y `cbc:CountrySubentity` el departamento (estaban
   invertidos). Si un documento relacionado no tiene `sac:SUNATRetentionInformation` / `sac:SUNATPerceptionInformation`
-  (ejm: una nota de crédito), `impRetenido`/`impPercibido`, `impPagar`/`impCobrar`, la fecha y el tipo de cambio
+  (ejm: una nota de crédito), `retenido`/`percibido`, `netoPagar`/`netoCobrar`, la fecha y el tipo de cambio
   quedan en `null` (antes 0 y la fecha actual). Sin pago/cobro, `getPago()`/`getCobro()` devuelven `null` (ver [Pago y cobro de retención y percepción](#pago-y-cobro-de-retención-y-percepción)).
 - Los textos ausentes en el XML (ejm: nombre comercial, observación) quedan en `null` (antes cadena vacía).
 
@@ -353,6 +353,262 @@ El paquete `greenter/data` (documentos de ejemplo usados por los tests) se elimi
 `tests/Fixtures` del monorepo (namespace `Tests\Fixtures\`) y no se distribuyen. Si se usaban en tests propios,
 fijar `"greenter/data": "^5.5"` (requiere `greenter/core` 5.x) o copiar los generadores al proyecto.
 
+## Nombres de los modelos
+
+Las propiedades de los modelos de `greenter/core` toman nombres cortos y legibles, en español, según la descripción
+de cada campo en las reglas de validación de SUNAT (comprobantes 26.08.2026 y guía de remisión 06.11.2026). No hay
+alias de los nombres anteriores: cambian la propiedad, su getter y su setter (`mtoIGV` => `getIgv()`/`setIgv()`), el
+nombre del parámetro del setter (para argumentos con nombre) y el atributo en las plantillas Twig propias
+(`doc.mtoIGV` => `doc.igv`). Los XML y las representaciones impresas que se generan no cambian.
+
+Criterios:
+
+- Sin prefijos de tipo: `mto`, `imp`, `tip`, `rzn`, `des` y `nro` se quitan (`mtoImpVenta` => `total`,
+  `rznSocial` => `razonSocial`); `fec` pasa a `fecha`.
+- El mismo dato tiene el mismo nombre en todos los modelos (`igv`, `isc`, `baseIsc`, `razonSocial`, `moneda`, `items`).
+- Un código lleva `cod` y su texto el nombre sin prefijo (`codMotivo` y `motivo`).
+- Ningún nombre anterior se reutiliza con otro significado. Por ejemplo, en `Summary` la fecha del resumen
+  (`cbc:IssueDate`) se llamaba `fecResumen` y pasa a `fechaEmision`; la de los documentos (`cbc:ReferenceDate`) se
+  llamaba `fecGeneracion` y pasa a `fechaDocumentos`.
+
+_Antes_
+```php
+$invoice->setTipoMoneda('PEN')
+    ->setCompany($company)
+    ->setClient($client)
+    ->setMtoOperGravadas(100)
+    ->setMtoIGV(18)
+    ->setMtoImpVenta(118)
+    ->setDetails([$detail])
+    ->setLegends([(new Legend())->setCode('1000')->setValue('SON CIENTO DIECIOCHO CON 00/100 SOLES')]);
+```
+
+_Ahora_
+```php
+$invoice->setMoneda('PEN')
+    ->setEmisor($company)
+    ->setCliente($client)
+    ->setTotalGravadas(100)
+    ->setIgv(18)
+    ->setTotal(118)
+    ->setItems([$detail])
+    ->setLeyendas([(new Legend())->setCodigo('1000')->setValor('SON CIENTO DIECIOCHO CON 00/100 SOLES')]);
+```
+
+Los campos de `BaseSale` aplican a `Invoice` y `Note`, y los de `Voided` a `Reversion`. Los de los validadores de
+`greenter/validator` (rutas de los errores, ejm: `details[0].pago` => `items[0].pago`) y de los modelos que leen los
+parsers de `greenter/xml-parser` cambian igual.
+### Factura, boleta y notas
+
+| Modelo | Antes | Ahora |
+|---|---|---|
+| `BaseSale` | `company` | `emisor` |
+| `BaseSale` | `client` | `cliente` |
+| `BaseSale` | `tipoMoneda` | `moneda` |
+| `BaseSale` | `sumOtrosCargos` | `otrosCargos` |
+| `BaseSale` | `mtoOperGravadas` | `totalGravadas` |
+| `BaseSale` | `mtoOperInafectas` | `totalInafectas` |
+| `BaseSale` | `mtoOperExoneradas` | `totalExoneradas` |
+| `BaseSale` | `mtoOperExportacion` | `totalExportacion` |
+| `BaseSale` | `mtoOperGratuitas` | `totalGratuitas` |
+| `BaseSale` | `mtoIGVGratuitas` | `igvGratuitas` |
+| `BaseSale` | `mtoIGV` | `igv` |
+| `BaseSale` | `mtoBaseIvap` | `baseIvap` |
+| `BaseSale` | `mtoIvap` | `ivap` |
+| `BaseSale` | `mtoBaseIsc` | `baseIsc` |
+| `BaseSale` | `mtoISC` | `isc` |
+| `BaseSale` | `mtoBaseOth` | `baseOtros` |
+| `BaseSale` | `mtoOtrosTributos` | `otrosTributos` |
+| `BaseSale` | `mtoImpVenta` | `total` |
+| `BaseSale` | `details` | `items` |
+| `BaseSale` | `legends` | `leyendas` |
+| `BaseSale` | `relDocs` | `docsRelacionados` |
+| `BaseSale` | `compra` | `ordenCompra` |
+| `Invoice` | `fecVencimiento` | `fechaVencimiento` |
+| `Invoice` | `sumOtrosDescuentos` | `otrosDescuentos` |
+| `Invoice` | `perception` | `percepcion` |
+| `Invoice` | `seller` | `vendedor` |
+| `Invoice` | `subTotal` | `precioVenta` |
+| `Note` | `desMotivo` | `motivo` |
+| `Note` | `perception` | `percepcion` |
+| `Note` | `subTotal` | `precioVenta` |
+| `SaleDetail` | `codProducto` | `codigo` |
+| `SaleDetail` | `codProdSunat` | `codSunat` |
+| `SaleDetail` | `codProdGS1` | `gtin` |
+| `SaleDetail` | `mtoValorUnitario` | `valorUnitario` |
+| `SaleDetail` | `mtoPrecioUnitario` | `precioUnitario` |
+| `SaleDetail` | `mtoValorVenta` | `valorVenta` |
+| `SaleDetail` | `mtoValorGratuito` | `valorGratuito` |
+| `SaleDetail` | `mtoBaseIgv` | `baseIgv` |
+| `SaleDetail` | `mtoBaseIsc` | `baseIsc` |
+| `SaleDetail` | `mtoBaseOth` | `baseOtros` |
+| `SaleDetail` | `tipAfeIgv` | `afectacionIgv` |
+| `SaleDetail` | `tipSisIsc` | `sistemaIsc` |
+| `SaleDetail` | `porcentajeOth` | `porcentajeOtros` |
+| `SaleDetail` | `otroTributo` | `otrosTributos` |
+| `Charge` | `codTipo` | `codigo` |
+| `Charge` | `montoBase` | `base` |
+| `Legend` | `code` | `codigo` |
+| `Legend` | `value` | `valor` |
+| `DetailAttribute` | `code` | `codigo` |
+| `DetailAttribute` | `name` | `nombre` |
+| `DetailAttribute` | `value` | `valor` |
+| `DetailAttribute` | `fecInicio` | `fechaInicio` |
+| `DetailAttribute` | `fecFin` | `fechaFin` |
+| `Prepayment` | `tipoDocRel` | `tipoDoc` |
+| `Prepayment` | `nroDocRel` | `numDoc` |
+| `Detraction` | `percent` | `porcentaje` |
+| `Detraction` | `mount` | `monto` |
+| `Detraction` | `ctaBanco` | `cuenta` |
+| `Detraction` | `codMedioPago` | `medioPago` |
+| `Detraction` | `codBienDetraccion` | `codBien` |
+| `SalePerception` | `codReg` | `regimen` |
+| `SalePerception` | `porcentaje` | `tasa` |
+| `SalePerception` | `mtoBase` | `base` |
+| `SalePerception` | `mto` | `monto` |
+| `SalePerception` | `mtoTotal` | `total` |
+| `Document` | `tipoDoc` | `tipo` |
+| `Document` | `nroDoc` | `numero` |
+
+### Emisor, cliente y dirección
+
+| Modelo | Antes | Ahora |
+|---|---|---|
+| `Client` | `rznSocial` | `razonSocial` |
+| `Client` | `telephone` | `telefono` |
+| `Client` | `address` | `domicilio` |
+| `Company` | `telephone` | `telefono` |
+| `Company` | `address` | `domicilio` |
+| `Address` | `ubigueo` | `ubigeo` |
+| `Address` | `codigoPais` | `pais` |
+
+### Resumen diario y comunicación de baja
+
+| Modelo | Antes | Ahora |
+|---|---|---|
+| `Summary` | `fecGeneracion` | `fechaDocumentos` |
+| `Summary` | `fecResumen` | `fechaEmision` |
+| `Summary` | `company` | `emisor` |
+| `Summary` | `details` | `items` |
+| `SummaryDetail` | `serieNro` | `numero` |
+| `SummaryDetail` | `docReferencia` | `docAfectado` |
+| `SummaryDetail` | `estado` | `operacion` |
+| `SummaryDetail` | `mtoOperGravadas` | `totalGravadas` |
+| `SummaryDetail` | `mtoOperInafectas` | `totalInafectas` |
+| `SummaryDetail` | `mtoOperExoneradas` | `totalExoneradas` |
+| `SummaryDetail` | `mtoOperExportacion` | `totalExportacion` |
+| `SummaryDetail` | `mtoOperGratuitas` | `totalGratuitas` |
+| `SummaryDetail` | `mtoOtrosCargos` | `otrosCargos` |
+| `SummaryDetail` | `mtoIGV` | `igv` |
+| `SummaryDetail` | `mtoIvap` | `ivap` |
+| `SummaryDetail` | `mtoISC` | `isc` |
+| `SummaryDetail` | `mtoOtrosTributos` | `otrosTributos` |
+| `SummaryDetail` | `mtoIcbper` | `icbper` |
+| `SummaryGratuitas` | `mtoGravadas` | `gravadas` |
+| `SummaryGratuitas` | `mtoExoneradas` | `exoneradas` |
+| `SummaryGratuitas` | `mtoInafectas` | `inafectas` |
+| `SummaryGratuitas` | `mtoExportacion` | `exportacion` |
+| `SummaryGratuitas` | `mtoIgv` | `igv` |
+| `SummaryPerception` | `codReg` | `regimen` |
+| `SummaryPerception` | `mtoBase` | `base` |
+| `SummaryPerception` | `mto` | `monto` |
+| `SummaryPerception` | `mtoTotal` | `total` |
+| `Voided` | `fecGeneracion` | `fechaDocumentos` |
+| `Voided` | `fecComunicacion` | `fechaEmision` |
+| `Voided` | `company` | `emisor` |
+| `Voided` | `details` | `items` |
+| `VoidedDetail` | `desMotivoBaja` | `motivo` |
+
+### Retención y percepción
+
+| Modelo | Antes | Ahora |
+|---|---|---|
+| `Retention` | `company` | `emisor` |
+| `Retention` | `impRetenido` | `totalRetenido` |
+| `Retention` | `impPagado` | `totalPagado` |
+| `Retention` | `details` | `items` |
+| `RetentionDetail` | `impTotal` | `total` |
+| `RetentionDetail` | `impRetenido` | `retenido` |
+| `RetentionDetail` | `impPagar` | `netoPagar` |
+| `Perception` | `company` | `emisor` |
+| `Perception` | `proveedor` | `cliente` |
+| `Perception` | `impPercibido` | `totalPercibido` |
+| `Perception` | `impCobrado` | `totalCobrado` |
+| `Perception` | `details` | `items` |
+| `PerceptionDetail` | `impTotal` | `total` |
+| `PerceptionDetail` | `impPercibido` | `percibido` |
+| `PerceptionDetail` | `impCobrar` | `netoCobrar` |
+| `ExchangeRate` | `monedaRef` | `monedaOrigen` |
+| `ExchangeRate` | `monedaObj` | `monedaDestino` |
+| `Payment` | `importe` | `monto` |
+
+### Guía de remisión
+
+| Modelo | Antes | Ahora |
+|---|---|---|
+| `Despatch` | `company` | `emisor` |
+| `Despatch` | `tercero` | `proveedor` |
+| `Despatch` | `addDocs` | `docsRelacionados` |
+| `Despatch` | `details` | `items` |
+| `Shipment` | `codTraslado` | `codMotivo` |
+| `Shipment` | `desTraslado` | `motivo` |
+| `Shipment` | `modTraslado` | `modalidad` |
+| `Shipment` | `fecTraslado` | `fechaTraslado` |
+| `Shipment` | `fecEntregaBienes` | `fechaEntrega` |
+| `Shipment` | `undPesoTotal` | `unidadPeso` |
+| `Shipment` | `numBultos` | `bultos` |
+| `Shipment` | `choferes` | `conductores` |
+| `Shipment` | `autorizacion` | `autorizacionRemitente` |
+| `Transportist` | `rznSocial` | `razonSocial` |
+| `Transportist` | `nroMtc` | `registroMtc` |
+| `Vehicle` | `nroCirculacion` | `tarjetaCirculacion` |
+| `Autorizacion` | `codEmisor` | `entidad` |
+| `Driver` | `nroDoc` | `numDoc` |
+| `Location` | `ubigueo` | `ubigeo` |
+| `AdditionalDoc` | `nro` | `numero` |
+| `AdditionalDoc` | `emisor` | `rucEmisor` |
+| `DespatchDetail` | `codProdSunat` | `codSunat` |
+| `DespatchDetail` | `codProdGS1` | `gtin` |
+
+### Clases
+
+| Antes | Ahora |
+|---|---|
+| `Greenter\Model\Despatch\Direction` | `Greenter\Model\Despatch\Location` |
+| `Greenter\Model\Retention\Exchange` | `Greenter\Model\Retention\ExchangeRate` |
+| `Greenter\Validator\Loader\DirectionLoader` | `Greenter\Validator\Loader\LocationLoader` |
+| `Greenter\Validator\Loader\ExchangeLoader` | `Greenter\Validator\Loader\ExchangeRateLoader` |
+
+### Campos que pasan a un objeto
+
+| Modelo | Antes | Ahora |
+|---|---|---|
+| `Note` | `tipDocAfectado`, `numDocfectado` | `docAfectado` (`Document`: `tipo`, `numero`) |
+| `SummaryDetail` | `clienteTipo`, `clienteNro`, `clienteNombre` | `cliente` (`Client`: `tipoDoc`, `numDoc`, `razonSocial`) |
+| `Vehicle` | `codEmisor`, `nroAutorizacion` | `autorizacion` (`Autorizacion`: `entidad`, `numero`) |
+
+_Antes_
+```php
+$note->setTipDocAfectado('01')->setNumDocfectado('F001-111');
+
+$detail->setClienteTipo('1')->setClienteNro('00000000')->setClienteNombre('CLIENTE');
+
+$vehicle->setNroAutorizacion('2222')->setCodEmisor('000001');
+```
+
+_Ahora_
+```php
+$note->setDocAfectado((new Document())->setTipo('01')->setNumero('F001-111'));
+
+$detail->setCliente((new Client())->setTipoDoc('1')->setNumDoc('00000000')->setRazonSocial('CLIENTE'));
+
+$vehicle->setAutorizacion((new Autorizacion())->setNumero('2222')->setEntidad('000001'));
+```
+
+En el resumen diario, el adquirente se valida con las reglas del resumen (tipo de documento de hasta 1 carácter,
+número de hasta 20 y razón social de 3 a 250, todos opcionales), no con las de `ClientLoader`. Sin adquirente,
+`setCliente(null)`.
+
 ## Propiedades tipadas en los modelos
 
 Las propiedades de los modelos de `greenter/core` tienen tipo, el mismo que el parámetro de su setter
@@ -373,15 +629,16 @@ _Ahora_
 ```php
 class MiFactura extends Invoice
 {
-    protected ?float $mtoImpVenta = null;
+    protected ?float $total = null;
 }
 ```
 
 ### Fechas
 
 Todas las fechas de los modelos son `DateTimeInterface` (aceptan `DateTime` y `DateTimeImmutable`).
-Cambian `Shipment::getFecTraslado()`, `Shipment::getFecEntregaBienes()`, `DetailAttribute::getFecInicio()`,
-`DetailAttribute::getHoraInicio()` y `DetailAttribute::getFecFin()`, que antes declaraban `DateTime`: el código
+Cambian `Shipment::getFechaTraslado()`, `Shipment::getFechaEntrega()`, `DetailAttribute::getFechaInicio()`,
+`DetailAttribute::getHoraInicio()` y `DetailAttribute::getFechaFin()` (antes `getFecTraslado()`, `getFecEntregaBienes()`,
+`getFecInicio()` y `getFecFin()`, ver [Nombres de los modelos](#nombres-de-los-modelos)), que antes declaraban `DateTime`: el código
 que modifique la fecha devuelta (`modify()`, `setTime()`, etc.) debe usar el valor que retornan esos métodos,
 ya que con `DateTimeImmutable` no se modifica el original.
 
@@ -404,7 +661,7 @@ $detail->getPagos()[0]->getImporte();
 _Ahora_
 ```php
 $detail->setPago($pago);
-$detail->getPago()->getImporte();
+$detail->getPago()->getMonto();
 ```
 
 Si una factura tiene varios pagos/cobros, agregar un documento relacionado (detalle) por cada uno, como ya exigía

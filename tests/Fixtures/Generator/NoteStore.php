@@ -36,51 +36,50 @@ class NoteStore implements DocumentGeneratorInterface
     {
         $note = new Note();
         $note
-            ->setTipDocAfectado('01')
-            ->setNumDocfectado('F001-111')
+            ->setDocAfectado((new Document())->setTipo('01')->setNumero('F001-111'))
             ->setCodMotivo('07')
-            ->setDesMotivo('DEVOLUCION POR ITEM')
+            ->setMotivo('DEVOLUCION POR ITEM')
             ->setTipoDoc('07')
             ->setSerie('FF01')
             ->setFechaEmision(new DateTime())
             ->setCorrelativo('123')
-            ->setTipoMoneda('PEN')
-            ->setClient($this->shared->getClient())
-            ->setMtoOperGravadas(200)
-            ->setMtoOperExoneradas(0)
-            ->setMtoOperInafectas(0)
-            ->setMtoIGV(36)
+            ->setMoneda('PEN')
+            ->setCliente($this->shared->getClient())
+            ->setTotalGravadas(200)
+            ->setTotalExoneradas(0)
+            ->setTotalInafectas(0)
+            ->setIgv(36)
             ->setTotalImpuestos(36)
             ->setValorVenta(200)
-            ->setSubTotal(236)
-            ->setMtoImpVenta(236)
-            ->setCompany($this->shared->getCompany())
+            ->setPrecioVenta(236)
+            ->setTotal(236)
+            ->setEmisor($this->shared->getCompany())
             ->setFormaPago(new FormaPagoContado())
             ->setGuias([(new Document())
-                ->setTipoDoc('09')
-                ->setNroDoc('T001-213')
+                ->setTipo('09')
+                ->setNumero('T001-213')
             ]);
 
         $detail1 = new SaleDetail();
-        $detail1->setCodProducto('C023')
+        $detail1->setCodigo('C023')
             ->setUnidad('NIU')
             ->setCantidad(2)
             ->setDescripcion('PROD 1')
-            ->setMtoBaseIgv(100.00)
+            ->setBaseIgv(100.00)
             ->setPorcentajeIgv(18.0)
             ->setIgv(18)
-            ->setTipAfeIgv('10')
+            ->setAfectacionIgv('10')
             ->setTotalImpuestos(18)
-            ->setMtoValorVenta(100)
-            ->setMtoValorUnitario(50.2211133332222)
-            ->setMtoPrecioUnitario(56);
+            ->setValorVenta(100)
+            ->setValorUnitario(50.2211133332222)
+            ->setPrecioUnitario(56);
 
         $legend = new Legend();
-        $legend->setCode('1000')
-            ->setValue('SON DOSCIENTOS TREINTA Y SEIS CON 00/100 SOLES');
+        $legend->setCodigo('1000')
+            ->setValor('SON DOSCIENTOS TREINTA Y SEIS CON 00/100 SOLES');
 
-        $note->setDetails([$detail1])
-            ->setLegends([$legend]);
+        $note->setItems([$detail1])
+            ->setLeyendas([$legend]);
 
         return $note;
     }

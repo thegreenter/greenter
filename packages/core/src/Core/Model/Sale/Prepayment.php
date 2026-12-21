@@ -18,12 +18,12 @@ class Prepayment
     /**
      * @var string
      */
-    private ?string $tipoDocRel = null;
+    private ?string $tipoDoc = null;
 
     /**
      * @var string
      */
-    private ?string $nroDocRel = null;
+    private ?string $numDoc = null;
 
     /**
      * @var float
@@ -33,19 +33,19 @@ class Prepayment
     /**
      * @return string
      */
-    public function getTipoDocRel(): ?string
+    public function getTipoDoc(): ?string
     {
-        return $this->tipoDocRel;
+        return $this->tipoDoc;
     }
 
     /**
-     * @param string $tipoDocRel
+     * @param string $tipoDoc
      *
      * @return Prepayment
      */
-    public function setTipoDocRel(?string $tipoDocRel): Prepayment
+    public function setTipoDoc(?string $tipoDoc): Prepayment
     {
-        $this->tipoDocRel = $tipoDocRel;
+        $this->tipoDoc = $tipoDoc;
 
         return $this;
     }
@@ -53,19 +53,19 @@ class Prepayment
     /**
      * @return string
      */
-    public function getNroDocRel(): ?string
+    public function getNumDoc(): ?string
     {
-        return $this->nroDocRel;
+        return $this->numDoc;
     }
 
     /**
-     * @param string $nroDocRel
+     * @param string $numDoc
      *
      * @return Prepayment
      */
-    public function setNroDocRel(?string $nroDocRel): Prepayment
+    public function setNumDoc(?string $numDoc): Prepayment
     {
-        $this->nroDocRel = $nroDocRel;
+        $this->numDoc = $numDoc;
 
         return $this;
     }

@@ -51,15 +51,15 @@ abstract class AbstractSaleParser implements DocumentParserInterface
      * @var array<int, array{0: string|null, 1: string|null}>
      */
     private const TAX_TOTALS = [
-        '1000' => ['setMtoOperGravadas', 'setMtoIGV'],
-        '1016' => ['setMtoBaseIvap', 'setMtoIvap'],
-        '2000' => ['setMtoBaseIsc', 'setMtoISC'],
+        '1000' => ['setTotalGravadas', 'setIgv'],
+        '1016' => ['setBaseIvap', 'setIvap'],
+        '2000' => ['setBaseIsc', 'setIsc'],
         '7152' => [null, 'setIcbper'],
-        '9995' => ['setMtoOperExportacion', null],
-        '9996' => ['setMtoOperGratuitas', 'setMtoIGVGratuitas'],
-        '9997' => ['setMtoOperExoneradas', null],
-        '9998' => ['setMtoOperInafectas', null],
-        '9999' => ['setMtoBaseOth', 'setMtoOtrosTributos'],
+        '9995' => ['setTotalExportacion', null],
+        '9996' => ['setTotalGratuitas', 'setIgvGratuitas'],
+        '9997' => ['setTotalExoneradas', null],
+        '9998' => ['setTotalInafectas', null],
+        '9999' => ['setBaseOtros', 'setOtrosTributos'],
     ];
 
     protected XPathReader $reader;
@@ -101,18 +101,18 @@ abstract class AbstractSaleParser implements DocumentParserInterface
         $sale->setSerie($serie)
             ->setCorrelativo($correlativo)
             ->setFechaEmision($this->getDate('cbc:IssueDate', null, 'cbc:IssueTime'))
-            ->setTipoMoneda($xml->getValue('cbc:DocumentCurrencyCode'))
-            ->setLegends($this->getLegends())
-            ->setCompra($xml->getValue('cac:OrderReference/cbc:ID'))
+            ->setMoneda($xml->getValue('cbc:DocumentCurrencyCode'))
+            ->setLeyendas($this->getLegends())
+            ->setOrdenCompra($xml->getValue('cac:OrderReference/cbc:ID'))
             ->setGuias($this->getDocuments('cac:DespatchDocumentReference'))
-            ->setRelDocs($this->getDocuments('cac:AdditionalDocumentReference[not(cbc:DocumentStatusCode)]'))
-            ->setCompany($this->getCompany())
-            ->setClient($this->getCustomer())
+            ->setDocsRelacionados($this->getDocuments('cac:AdditionalDocumentReference[not(cbc:DocumentStatusCode)]'))
+            ->setEmisor($this->getCompany())
+            ->setCliente($this->getCustomer())
             ->setParticipantes($this->getParticipantes())
             ->setContrato($this->getContrato())
             ->setFormaPago($this->getFormaPago())
             ->setCuotas($this->getCuotas())
-            ->setDetails($this->getDetails($lineName, $quantityName));
+            ->setItems($this->getDetails($lineName, $quantityName));
 
         $this->loadTaxTotal($sale);
     }
@@ -126,9 +126,9 @@ abstract class AbstractSaleParser implements DocumentParserInterface
             return;
         }
 
-        $sale->setSumOtrosCargos($this->getFloat('cbc:ChargeTotalAmount', $total))
+        $sale->setOtrosCargos($this->getFloat('cbc:ChargeTotalAmount', $total))
             ->setRedondeo($this->getFloat('cbc:PayableRoundingAmount', $total))
-            ->setMtoImpVenta($this->getFloat('cbc:PayableAmount', $total));
+            ->setTotal($this->getFloat('cbc:PayableAmount', $total));
     }
 
     /**
@@ -144,11 +144,11 @@ abstract class AbstractSaleParser implements DocumentParserInterface
         }
 
         return (new Detraction())
-            ->setCodMedioPago($means !== null ? $xml->getValue('cbc:PaymentMeansCode', $means) : null)
-            ->setCtaBanco($means !== null ? $xml->getValue('cac:PayeeFinancialAccount/cbc:ID', $means) : null)
-            ->setCodBienDetraccion($terms !== null ? $xml->getValue('cbc:PaymentMeansID', $terms) : null)
-            ->setPercent($this->getFloat('cbc:PaymentPercent', $terms))
-            ->setMount($this->getFloat('cbc:Amount', $terms));
+            ->setMedioPago($means !== null ? $xml->getValue('cbc:PaymentMeansCode', $means) : null)
+            ->setCuenta($means !== null ? $xml->getValue('cac:PayeeFinancialAccount/cbc:ID', $means) : null)
+            ->setCodBien($terms !== null ? $xml->getValue('cbc:PaymentMeansID', $terms) : null)
+            ->setPorcentaje($this->getFloat('cbc:PaymentPercent', $terms))
+            ->setMonto($this->getFloat('cbc:Amount', $terms));
     }
 
     /**
@@ -162,7 +162,7 @@ abstract class AbstractSaleParser implements DocumentParserInterface
 
         $xml = $this->reader;
         $address = (new Address())
-            ->setUbigueo($xml->getValue('cbc:ID', $node))
+            ->setUbigeo($xml->getValue('cbc:ID', $node))
             ->setUrbanizacion($xml->getValue('cbc:CitySubdivisionName', $node))
             ->setProvincia($xml->getValue('cbc:CityName', $node))
             ->setDepartamento($xml->getValue('cbc:CountrySubentity', $node))
@@ -175,7 +175,7 @@ abstract class AbstractSaleParser implements DocumentParserInterface
         }
         $country = $xml->getValue('cac:Country/cbc:IdentificationCode', $node);
         if ($country !== null) {
-            $address->setCodigoPais($country);
+            $address->setPais($country);
         }
 
         return $address;
@@ -196,9 +196,9 @@ abstract class AbstractSaleParser implements DocumentParserInterface
         return (new Client())
             ->setTipoDoc($id !== null ? $id->getAttribute('schemeID') : null)
             ->setNumDoc($id !== null ? $id->nodeValue : null)
-            ->setRznSocial($xml->getValue('cac:PartyLegalEntity/cbc:RegistrationName', $party))
-            ->setAddress($this->getAddress($xml->getNode('cac:PartyLegalEntity/cac:RegistrationAddress', $party)))
-            ->setTelephone($xml->getValue('cac:Contact/cbc:Telephone', $party))
+            ->setRazonSocial($xml->getValue('cac:PartyLegalEntity/cbc:RegistrationName', $party))
+            ->setDomicilio($this->getAddress($xml->getNode('cac:PartyLegalEntity/cac:RegistrationAddress', $party)))
+            ->setTelefono($xml->getValue('cac:Contact/cbc:Telephone', $party))
             ->setEmail($xml->getValue('cac:Contact/cbc:ElectronicMail', $party));
     }
 
@@ -219,10 +219,10 @@ abstract class AbstractSaleParser implements DocumentParserInterface
             }
 
             $items[] = (new Charge())
-                ->setCodTipo($xml->getValue('cbc:AllowanceChargeReasonCode', $node))
+                ->setCodigo($xml->getValue('cbc:AllowanceChargeReasonCode', $node))
                 ->setFactor($this->getFloat('cbc:MultiplierFactorNumeric', $node))
                 ->setMonto($this->getFloat('cbc:Amount', $node))
-                ->setMontoBase($this->getFloat('cbc:BaseAmount', $node));
+                ->setBase($this->getFloat('cbc:BaseAmount', $node));
         }
 
         return $items !== [] ? $items : null;
@@ -240,12 +240,12 @@ abstract class AbstractSaleParser implements DocumentParserInterface
         $detail = (new SaleDetail())
             ->setCantidad($quantity !== null ? (float)$quantity->nodeValue : null)
             ->setUnidad($quantity !== null ? $quantity->getAttribute('unitCode') : null)
-            ->setMtoValorVenta($this->getFloat('cbc:LineExtensionAmount', $line))
-            ->setMtoValorUnitario($this->getFloat('cac:Price/cbc:PriceAmount', $line))
+            ->setValorVenta($this->getFloat('cbc:LineExtensionAmount', $line))
+            ->setValorUnitario($this->getFloat('cac:Price/cbc:PriceAmount', $line))
             ->setDescripcion($xml->getValue('cbc:Description', $item))
-            ->setCodProducto($xml->getValue('cac:SellersItemIdentification/cbc:ID', $item))
-            ->setCodProdGS1($xml->getValue('cac:StandardItemIdentification/cbc:ID', $item))
-            ->setCodProdSunat($xml->getValue('cac:CommodityClassification/cbc:ItemClassificationCode', $item))
+            ->setCodigo($xml->getValue('cac:SellersItemIdentification/cbc:ID', $item))
+            ->setGtin($xml->getValue('cac:StandardItemIdentification/cbc:ID', $item))
+            ->setCodSunat($xml->getValue('cac:CommodityClassification/cbc:ItemClassificationCode', $item))
             ->setAtributos($this->getAttributes($item));
 
         $charges = $xml->getNodes('cac:AllowanceCharge', $line);
@@ -256,10 +256,10 @@ abstract class AbstractSaleParser implements DocumentParserInterface
             $value = $this->getFloat('cbc:PriceAmount', $price);
             switch (trim((string)$xml->getValue('cbc:PriceTypeCode', $price))) {
                 case '01':
-                    $detail->setMtoPrecioUnitario($value);
+                    $detail->setPrecioUnitario($value);
                     break;
                 case '02':
-                    $detail->setMtoValorGratuito($value);
+                    $detail->setValorGratuito($value);
                     break;
             }
         }
@@ -294,8 +294,8 @@ abstract class AbstractSaleParser implements DocumentParserInterface
         foreach ($this->reader->getNodes('cbc:Note[@languageLocaleID]') as $note) {
             /** @var DOMElement $note */
             $legends[] = (new Legend())
-                ->setCode($note->getAttribute('languageLocaleID'))
-                ->setValue($note->nodeValue);
+                ->setCodigo($note->getAttribute('languageLocaleID'))
+                ->setValor($note->nodeValue);
         }
 
         return $legends !== [] ? $legends : null;
@@ -310,8 +310,8 @@ abstract class AbstractSaleParser implements DocumentParserInterface
         $docs = [];
         foreach ($xml->getNodes($query) as $node) {
             $docs[] = (new Document())
-                ->setTipoDoc($xml->getValue('cbc:DocumentTypeCode', $node))
-                ->setNroDoc($xml->getValue('cbc:ID', $node));
+                ->setTipo($xml->getValue('cbc:DocumentTypeCode', $node))
+                ->setNumero($xml->getValue('cbc:ID', $node));
         }
 
         return $docs !== [] ? $docs : null;
@@ -326,8 +326,8 @@ abstract class AbstractSaleParser implements DocumentParserInterface
             ->setRuc($xml->getValue('cac:PartyIdentification/cbc:ID', $party))
             ->setNombreComercial($xml->getValue('cac:PartyName/cbc:Name', $party))
             ->setRazonSocial($xml->getValue('cac:PartyLegalEntity/cbc:RegistrationName', $party))
-            ->setAddress($this->getAddress($party !== null ? $xml->getNode('cac:PartyLegalEntity/cac:RegistrationAddress', $party) : null))
-            ->setTelephone($xml->getValue('cac:Contact/cbc:Telephone', $party))
+            ->setDomicilio($this->getAddress($party !== null ? $xml->getNode('cac:PartyLegalEntity/cac:RegistrationAddress', $party) : null))
+            ->setTelefono($xml->getValue('cac:Contact/cbc:Telephone', $party))
             ->setEmail($xml->getValue('cac:Contact/cbc:ElectronicMail', $party));
     }
 
@@ -350,7 +350,7 @@ abstract class AbstractSaleParser implements DocumentParserInterface
             $participantes[] = (new Client())
                 ->setTipoDoc($id !== null ? $id->getAttribute('schemeID') : null)
                 ->setNumDoc($id !== null ? $id->nodeValue : null)
-                ->setRznSocial($xml->getValue('cac:PartyLegalEntity/cbc:RegistrationName', $party));
+                ->setRazonSocial($xml->getValue('cac:PartyLegalEntity/cbc:RegistrationName', $party));
         }
 
         return $participantes !== [] ? $participantes : null;
@@ -473,28 +473,28 @@ abstract class AbstractSaleParser implements DocumentParserInterface
             $percent = $this->getFloat('cbc:Percent', $category);
             $afectacion = $xml->getValue('cbc:TaxExemptionReasonCode', $category);
             if ($afectacion !== null) {
-                $detail->setMtoBaseIgv($base)
+                $detail->setBaseIgv($base)
                     ->setIgv($amount)
                     ->setPorcentajeIgv($percent)
-                    ->setTipAfeIgv($afectacion);
+                    ->setAfectacionIgv($afectacion);
                 continue;
             }
 
             switch (trim((string)$xml->getValue('cac:TaxScheme/cbc:ID', $category))) {
                 case '2000':
-                    $detail->setMtoBaseIsc($base)
+                    $detail->setBaseIsc($base)
                         ->setIsc($amount)
                         ->setPorcentajeIsc($percent)
-                        ->setTipSisIsc($xml->getValue('cbc:TierRange', $category));
+                        ->setSistemaIsc($xml->getValue('cbc:TierRange', $category));
                     break;
                 case '7152':
                     $detail->setIcbper($amount)
                         ->setFactorIcbper($this->getFloat('cbc:PerUnitAmount', $category));
                     break;
                 case '9999':
-                    $detail->setMtoBaseOth($base)
-                        ->setOtroTributo($amount)
-                        ->setPorcentajeOth($percent);
+                    $detail->setBaseOtros($base)
+                        ->setOtrosTributos($amount)
+                        ->setPorcentajeOtros($percent);
                     break;
             }
         }
@@ -518,14 +518,14 @@ abstract class AbstractSaleParser implements DocumentParserInterface
             $period = $xml->getNode('cac:UsabilityPeriod', $node);
             $duration = $period !== null ? $xml->getValue('cbc:DurationMeasure', $period) : null;
             $attributes[] = (new DetailAttribute())
-                ->setName($xml->getValue('cbc:Name', $node))
-                ->setCode($xml->getValue('cbc:NameCode', $node))
-                ->setValue($xml->getValue('cbc:Value', $node))
+                ->setNombre($xml->getValue('cbc:Name', $node))
+                ->setCodigo($xml->getValue('cbc:NameCode', $node))
+                ->setValor($xml->getValue('cbc:Value', $node))
                 ->setCantidad($quantity !== null ? (float)$quantity->nodeValue : null)
                 ->setUnidad($quantity !== null && $quantity->hasAttribute('unitCode') ? $quantity->getAttribute('unitCode') : null)
-                ->setFecInicio($period !== null ? $this->getDate('cbc:StartDate', $period) : null)
+                ->setFechaInicio($period !== null ? $this->getDate('cbc:StartDate', $period) : null)
                 ->setHoraInicio($period !== null ? $this->getDate('cbc:StartTime', $period) : null)
-                ->setFecFin($period !== null ? $this->getDate('cbc:EndDate', $period) : null)
+                ->setFechaFin($period !== null ? $this->getDate('cbc:EndDate', $period) : null)
                 ->setDuracion($duration !== null && trim($duration) !== '' ? (int)$duration : null);
         }
 

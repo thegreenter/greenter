@@ -7,8 +7,8 @@
     </style>
 </head>
 <body class="white-bg">
-{% set cp = doc.company %}
-{% set fecGen = doc.fecGeneracion|date('d/m/Y') %}
+{% set cp = doc.emisor %}
+{% set fecGen = doc.fechaDocumentos|date('d/m/Y') %}
 <table width="100%">
     <tbody><tr>
         <td style="padding:30px; !important">
@@ -58,7 +58,7 @@
                                 </tr>
                                 <tr>
                                     <td align="left">
-                                        <strong>Dirección: </strong>{{ cp.address.direccion }}
+                                        <strong>Dirección: </strong>{{ cp.domicilio.direccion }}
                                     </td>
                                 </tr>
                                 <tr>
@@ -74,7 +74,7 @@
             <div class="tabla_borde">
                 <table width="100%" border="0" cellpadding="5" cellspacing="0">
                     <tbody><tr>
-                        <td width="60%" height="15" align="left"><strong>Fecha de Emisión del Resumen:</strong>  {{ doc.fecResumen|date('d/m/Y') }}</td>
+                        <td width="60%" height="15" align="left"><strong>Fecha de Emisión del Resumen:</strong>  {{ doc.fechaEmision|date('d/m/Y') }}</td>
                         <td width="40%" height="15" align="left"><strong>Fecha de Generación:</strong>  {{ fecGen }}</td>
                     </tr>
                     <tr>
@@ -93,50 +93,50 @@
                         <td align="center" class="bold">Totales</td>
                         <td align="center" class="bold">Imp. Total</td>
                     </tr>
-                    {% for det in doc.details %}
+                    {% for det in doc.items %}
                         <tr class="border_top">
                             <td>
-                                <p class="nmarg"><strong>{{ det.tipoDoc|catalog('01') }}</strong>  {{ det.serieNro }}</p>
-                                {% if det.docReferencia %}
-                                {% set ref = det.docReferencia %}
-                                <p class="nmarg"><strong>DOC. REF.</strong>  {{ ref.tipoDoc|catalog('01') }}  {{ ref.nroDoc }}</p>
+                                <p class="nmarg"><strong>{{ det.tipoDoc|catalog('01') }}</strong>  {{ det.numero }}</p>
+                                {% if det.docAfectado %}
+                                {% set ref = det.docAfectado %}
+                                <p class="nmarg"><strong>DOC. REF.</strong>  {{ ref.tipo|catalog('01') }}  {{ ref.numero }}</p>
                                 {% endif %}
                             </td>
-                            <td align="center">{{ det.estado|catalog('19') }}</td>
+                            <td align="center">{{ det.operacion|catalog('19') }}</td>
                             <td>
-                                <p class="nmarg"><strong>IGV</strong>  {{ det.mtoIGV|n_format }}</p>
-                                {% if det.mtoISC %}
-                                <p class="nmarg"><strong>ISC</strong>  {{ det.mtoISC|n_format }}</p>
+                                <p class="nmarg"><strong>IGV</strong>  {{ det.igv|n_format }}</p>
+                                {% if det.isc %}
+                                <p class="nmarg"><strong>ISC</strong>  {{ det.isc|n_format }}</p>
                                 {% endif %}
-                                {% if det.mtoIcbper %}
-                                <p class="nmarg"><strong>ICBPER</strong>  {{ det.mtoIcbper|n_format }}</p>
+                                {% if det.icbper %}
+                                <p class="nmarg"><strong>ICBPER</strong>  {{ det.icbper|n_format }}</p>
                                 {% endif %}
-                                {% if det.mtoOtrosTributos %}
-                                <p class="nmarg"><strong>Otros Tributos</strong>  {{ det.mtoOtrosTributos|n_format }}</p>
+                                {% if det.otrosTributos %}
+                                <p class="nmarg"><strong>Otros Tributos</strong>  {{ det.otrosTributos|n_format }}</p>
                                 {% endif %}
-                                {% if det.mtoOtrosCargos %}
-                                <p class="nmarg"><strong>Otros Cargos</strong>  {{ det.mtoOtrosCargos|n_format }}</p>
+                                {% if det.otrosCargos %}
+                                <p class="nmarg"><strong>Otros Cargos</strong>  {{ det.otrosCargos|n_format }}</p>
                                 {% endif %}
                             </td>
                             <td>
-                                {% if det.mtoOperGravadas %}
-                                <p class="nmarg"><strong>Gravadas</strong>  {{ det.mtoOperGravadas|n_format }}</p>
+                                {% if det.totalGravadas %}
+                                <p class="nmarg"><strong>Gravadas</strong>  {{ det.totalGravadas|n_format }}</p>
                                 {% endif %}
-                                {% if det.mtoOperInafectas %}
-                                <p class="nmarg"><strong>Inafectas</strong>  {{ det.mtoOperInafectas|n_format }}</p>
+                                {% if det.totalInafectas %}
+                                <p class="nmarg"><strong>Inafectas</strong>  {{ det.totalInafectas|n_format }}</p>
                                 {% endif %}
-                                {% if det.mtoOperExoneradas %}
-                                <p class="nmarg"><strong>Exoneradas</strong>  {{ det.mtoOperExoneradas|n_format }}</p>
+                                {% if det.totalExoneradas %}
+                                <p class="nmarg"><strong>Exoneradas</strong>  {{ det.totalExoneradas|n_format }}</p>
                                 {% endif %}
-                                {% if det.mtoOperGratuitas %}
-                                <p class="nmarg"><strong>Gratuitas</strong>  {{ det.mtoOperGratuitas|n_format }}</p>
+                                {% if det.totalGratuitas %}
+                                <p class="nmarg"><strong>Gratuitas</strong>  {{ det.totalGratuitas|n_format }}</p>
                                 {% endif %}
                             </td>
                             <td align="center">{{ det.total|n_format }}
-                                {% if det.percepcion and det.percepcion.mto %}
+                                {% if det.percepcion and det.percepcion.monto %}
                                     {% set perc = det.percepcion %}<br>
-                                    <p class="nmarg"><strong>Percepción</strong>  {{ perc.mto|n_format }}</p>
-                                    <p class="nmarg"><strong>Total Pagar</strong>  {{ perc.mtoTotal|n_format }}</p>
+                                    <p class="nmarg"><strong>Percepción</strong>  {{ perc.monto|n_format }}</p>
+                                    <p class="nmarg"><strong>Total Pagar</strong>  {{ perc.total|n_format }}</p>
                                 {% endif %}
                             </td>
                         </tr>
@@ -144,7 +144,7 @@
                     </tbody>
                 </table></div>
             <br>
-            {% if max_items is defined and doc.details|length > max_items %}
+            {% if max_items is defined and doc.items|length > max_items %}
                 <div style="page-break-after:always;"></div>
             {% endif %}
             {% if params.system.hash is defined and params.system.hash%}

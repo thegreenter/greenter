@@ -38,7 +38,7 @@ class CeReversionBuilderTest extends TestCase
     {
         /**@var $reversion Reversion */
         $reversion = $this->createDocument(ReversionStore::class);
-        $reversion->setFecComunicacion(new DateTime('2021-03-05 00:00:00-05:00'));
+        $reversion->setFechaEmision(new DateTime('2021-03-05 00:00:00-05:00'));
         $filename = $reversion->getName();
 
         $this->assertEquals('20123456789-RR-20210305-001', $filename);

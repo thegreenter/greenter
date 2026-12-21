@@ -53,7 +53,7 @@ class TypedPropertiesTest extends TestCase
 
     public function testDefaults(): void
     {
-        $this->assertSame('PE', (new Address())->getCodigoPais());
+        $this->assertSame('PE', (new Address())->getPais());
         $this->assertSame('0000', (new Address())->getCodLocal());
         $this->assertSame(0.5, (new SaleDetail())->getFactorIcbper());
         $this->assertSame('PEN', (new Summary())->getMoneda());
@@ -88,9 +88,9 @@ class TypedPropertiesTest extends TestCase
 
     public function testFloatAcceptsInt(): void
     {
-        $detail = (new SaleDetail())->setMtoValorVenta(100);
+        $detail = (new SaleDetail())->setValorVenta(100);
 
-        $this->assertSame(100.0, $detail->getMtoValorVenta());
+        $this->assertSame(100.0, $detail->getValorVenta());
     }
 
     public static function modelProvider(): array

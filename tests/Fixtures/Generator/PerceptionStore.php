@@ -15,7 +15,7 @@ use Tests\Fixtures\SharedStore;
 use Greenter\Model\DocumentInterface;
 use Greenter\Model\Perception\Perception;
 use Greenter\Model\Perception\PerceptionDetail;
-use Greenter\Model\Retention\Exchange;
+use Greenter\Model\Retention\ExchangeRate;
 use Greenter\Model\Retention\Payment;
 
 class PerceptionStore implements DocumentGeneratorInterface
@@ -38,23 +38,23 @@ class PerceptionStore implements DocumentGeneratorInterface
             ->setCorrelativo('123')
             ->setFechaEmision(new \DateTime())
             ->setObservacion('NOTA EXTRA')
-            ->setCompany($this->shared->getCompany())
-            ->setProveedor($this->shared->getClient())
-            ->setImpPercibido(10)
-            ->setImpCobrado(210)
+            ->setEmisor($this->shared->getCompany())
+            ->setCliente($this->shared->getClient())
+            ->setTotalPercibido(10)
+            ->setTotalCobrado(210)
             ->setRegimen('01')
             ->setTasa(2);
 
         $pay = new Payment();
         $pay->setMoneda('PEN')
             ->setFecha(new \DateTime())
-            ->setImporte(100);
+            ->setMonto(100);
 
-        $cambio = new Exchange();
+        $cambio = new ExchangeRate();
         $cambio->setFecha(new \DateTime())
             ->setFactor(1)
-            ->setMonedaObj('PEN')
-            ->setMonedaRef('PEN');
+            ->setMonedaDestino('PEN')
+            ->setMonedaOrigen('PEN');
 
         $detail = new PerceptionDetail();
         $detail->setTipoDoc('01')
@@ -62,9 +62,9 @@ class PerceptionStore implements DocumentGeneratorInterface
             ->setFechaEmision(new \DateTime())
             ->setFechaPercepcion(new \DateTime())
             ->setMoneda('PEN')
-            ->setImpTotal(200)
-            ->setImpCobrar(210)
-            ->setImpPercibido(10)
+            ->setTotal(200)
+            ->setNetoCobrar(210)
+            ->setPercibido(10)
             ->setCobro($pay)
             ->setTipoCambio($cambio);
 
@@ -74,11 +74,11 @@ class PerceptionStore implements DocumentGeneratorInterface
             ->setFechaEmision(new \DateTime())
             ->setFechaPercepcion(new \DateTime())
             ->setMoneda('PEN')
-            ->setImpTotal(20)
-            ->setImpCobrar(21)
-            ->setImpPercibido(1);
+            ->setTotal(20)
+            ->setNetoCobrar(21)
+            ->setPercibido(1);
 
-        $perception->setDetails([$detail, $detail2]);
+        $perception->setItems([$detail, $detail2]);
 
         return $perception;
     }

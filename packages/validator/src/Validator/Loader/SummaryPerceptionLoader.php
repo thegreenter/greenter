@@ -21,15 +21,15 @@ class SummaryPerceptionLoader implements LoaderMetadataInterface
 {
     public function load(ClassMetadata $metadata)
     {
-        $metadata->addPropertyConstraints('codReg', [
+        $metadata->addPropertyConstraints('regimen', [
             new Assert\NotBlank(),
             new Assert\Choice(
                 choices: ['01', '02', '03'],
             ),
         ]);
         $metadata->addPropertyConstraint('tasa', new Assert\NotNull());
-        $metadata->addPropertyConstraint('mtoBase', new Assert\NotNull());
-        $metadata->addPropertyConstraint('mto', new Assert\NotNull());
-        $metadata->addPropertyConstraint('mtoTotal', new Assert\NotNull());
+        $metadata->addPropertyConstraint('base', new Assert\NotNull());
+        $metadata->addPropertyConstraint('monto', new Assert\NotNull());
+        $metadata->addPropertyConstraint('total', new Assert\NotNull());
     }
 }

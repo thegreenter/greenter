@@ -19,7 +19,7 @@ class Driver
     /**
      * @var string
      */
-    private ?string $nroDoc = null;
+    private ?string $numDoc = null;
     /**
      * @var string
      */
@@ -72,18 +72,18 @@ class Driver
     /**
      * @return string
      */
-    public function getNroDoc(): ?string
+    public function getNumDoc(): ?string
     {
-        return $this->nroDoc;
+        return $this->numDoc;
     }
 
     /**
-     * @param string|null $nroDoc
+     * @param string|null $numDoc
      * @return Driver
      */
-    public function setNroDoc(?string $nroDoc): Driver
+    public function setNumDoc(?string $numDoc): Driver
     {
-        $this->nroDoc = $nroDoc;
+        $this->numDoc = $numDoc;
         return $this;
     }
 

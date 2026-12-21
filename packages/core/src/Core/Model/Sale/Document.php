@@ -18,29 +18,29 @@ class Document
     /**
      * @var string
      */
-    private ?string $tipoDoc = null;
+    private ?string $tipo = null;
 
     /**
      * @var string
      */
-    private ?string $nroDoc = null;
+    private ?string $numero = null;
 
     /**
      * @return string
      */
-    public function getTipoDoc(): ?string
+    public function getTipo(): ?string
     {
-        return $this->tipoDoc;
+        return $this->tipo;
     }
 
     /**
-     * @param string $tipoDoc
+     * @param string $tipo
      *
      * @return Document
      */
-    public function setTipoDoc(?string $tipoDoc): Document
+    public function setTipo(?string $tipo): Document
     {
-        $this->tipoDoc = $tipoDoc;
+        $this->tipo = $tipo;
 
         return $this;
     }
@@ -48,19 +48,19 @@ class Document
     /**
      * @return string
      */
-    public function getNroDoc(): ?string
+    public function getNumero(): ?string
     {
-        return $this->nroDoc;
+        return $this->numero;
     }
 
     /**
-     * @param string $nroDoc
+     * @param string $numero
      *
      * @return Document
      */
-    public function setNroDoc(?string $nroDoc): Document
+    public function setNumero(?string $numero): Document
     {
-        $this->nroDoc = $nroDoc;
+        $this->numero = $numero;
 
         return $this;
     }

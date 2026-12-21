@@ -19,6 +19,7 @@ use Greenter\Model\Sale\PaymentTerms;
 use Greenter\Model\Sale\SaleDetail;
 use Greenter\Model\Sale\SalePerception;
 use PHPUnit\Framework\TestCase;
+use Greenter\Model\Sale\Document;
 
 class FeNoteValidatorTest extends TestCase
 {
@@ -41,7 +42,7 @@ class FeNoteValidatorTest extends TestCase
     {
         $note = $this->getCreditNote();
         $note->setCodMotivo('');
-        $note->setDesMotivo('');
+        $note->setMotivo('');
 
         $validator = $this->getValidator();
         $errors = $validator->validate($note);
@@ -54,55 +55,54 @@ class FeNoteValidatorTest extends TestCase
         $client = new Client();
         $client->setTipoDoc('6')
             ->setNumDoc('20000000001')
-            ->setRznSocial('EMPRESA 1');
+            ->setRazonSocial('EMPRESA 1');
 
         $perc = new SalePerception();
-        $perc->setCodReg('01')
-            ->setMto(2)
-            ->setMtoBase(3)
-            ->setPorcentaje(2)
-            ->setMtoTotal(4);
+        $perc->setRegimen('01')
+            ->setMonto(2)
+            ->setBase(3)
+            ->setTasa(2)
+            ->setTotal(4);
 
         $note = new Note();
         $note
-            ->setTipDocAfectado('01')
-            ->setNumDocfectado('F001-111')
+            ->setDocAfectado((new Document())->setTipo('01')->setNumero('F001-111'))
             ->setCodMotivo('01')
-            ->setDesMotivo('ANULACION DE LA OPERACION')
-            ->setMtoOperGratuitas(1)
-            ->setPerception($perc)
+            ->setMotivo('ANULACION DE LA OPERACION')
+            ->setTotalGratuitas(1)
+            ->setPercepcion($perc)
             ->setTipoDoc('07')
             ->setSerie('FF01')
             ->setCorrelativo('123')
             ->setFechaEmision(new DateTime())
-            ->setTipoMoneda('PEN')
-            ->setClient($client)
-            ->setMtoOperGravadas(200)
+            ->setMoneda('PEN')
+            ->setCliente($client)
+            ->setTotalGravadas(200)
             ->setTotalImpuestos(18)
-            ->setMtoIGV(36)
-            ->setMtoImpVenta(236)
-            ->setCompany($this->getCompany());
+            ->setIgv(36)
+            ->setTotal(236)
+            ->setEmisor($this->getCompany());
 
         $detail1 = new SaleDetail();
-        $detail1->setCodProducto('C023')
+        $detail1->setCodigo('C023')
             ->setUnidad('NIU')
             ->setCantidad(2)
             ->setDescripcion('PROD 2')
-            ->setMtoBaseIgv(100)
+            ->setBaseIgv(100)
             ->setPorcentajeIgv(18)
             ->setIgv(18)
             ->setTotalImpuestos(18)
-            ->setTipAfeIgv('10')
-            ->setMtoValorVenta(100)
-            ->setMtoValorUnitario(50)
-            ->setMtoPrecioUnitario(56);
+            ->setAfectacionIgv('10')
+            ->setValorVenta(100)
+            ->setValorUnitario(50)
+            ->setPrecioUnitario(56);
 
         $legend = new Legend();
-        $legend->setCode('1000')
-            ->setValue('SON N SOLES');
+        $legend->setCodigo('1000')
+            ->setValor('SON N SOLES');
 
-        $note->setDetails([$detail1])
-            ->setLegends([$legend]);
+        $note->setItems([$detail1])
+            ->setLeyendas([$legend]);
 
         return $note;
     }

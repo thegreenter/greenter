@@ -13,23 +13,23 @@ namespace Greenter\Model\Retention;
 use DateTimeInterface;
 
 /**
- * Class Exchange.
+ * Class ExchangeRate.
  */
-class Exchange
+class ExchangeRate
 {
     /**
      * La moneda de referencia para el Tipo de Cambio.
      *
      * @var string
      */
-    private ?string $monedaRef = null;
+    private ?string $monedaOrigen = null;
 
     /**
      * La moneda objetivo para la Tasa de Cambio.
      *
      * @var string
      */
-    private ?string $monedaObj = null;
+    private ?string $monedaDestino = null;
 
     /**
      * Tipo de Cambio.
@@ -48,19 +48,19 @@ class Exchange
     /**
      * @return string
      */
-    public function getMonedaRef(): ?string
+    public function getMonedaOrigen(): ?string
     {
-        return $this->monedaRef;
+        return $this->monedaOrigen;
     }
 
     /**
-     * @param string $monedaRef
+     * @param string $monedaOrigen
      *
-     * @return Exchange
+     * @return ExchangeRate
      */
-    public function setMonedaRef(?string $monedaRef): Exchange
+    public function setMonedaOrigen(?string $monedaOrigen): ExchangeRate
     {
-        $this->monedaRef = $monedaRef;
+        $this->monedaOrigen = $monedaOrigen;
 
         return $this;
     }
@@ -68,19 +68,19 @@ class Exchange
     /**
      * @return string
      */
-    public function getMonedaObj(): ?string
+    public function getMonedaDestino(): ?string
     {
-        return $this->monedaObj;
+        return $this->monedaDestino;
     }
 
     /**
-     * @param string $monedaObj
+     * @param string $monedaDestino
      *
-     * @return Exchange
+     * @return ExchangeRate
      */
-    public function setMonedaObj(?string $monedaObj): Exchange
+    public function setMonedaDestino(?string $monedaDestino): ExchangeRate
     {
-        $this->monedaObj = $monedaObj;
+        $this->monedaDestino = $monedaDestino;
 
         return $this;
     }
@@ -96,9 +96,9 @@ class Exchange
     /**
      * @param float $factor
      *
-     * @return Exchange
+     * @return ExchangeRate
      */
-    public function setFactor(?float $factor): Exchange
+    public function setFactor(?float $factor): ExchangeRate
     {
         $this->factor = $factor;
 
@@ -116,9 +116,9 @@ class Exchange
     /**
      * @param DateTimeInterface $fecha
      *
-     * @return Exchange
+     * @return ExchangeRate
      */
-    public function setFecha(?DateTimeInterface $fecha): Exchange
+    public function setFecha(?DateTimeInterface $fecha): ExchangeRate
     {
         $this->fecha = $fecha;
 

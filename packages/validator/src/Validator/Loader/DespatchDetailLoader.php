@@ -31,6 +31,6 @@ class DespatchDetailLoader implements LoaderMetadataInterface
         $metadata->addPropertyConstraints('cantidad', [
             new Assert\NotNull(),
         ]);
-        $metadata->addPropertyConstraint('codProdSunat', new Assert\Length(max: 20));
+        $metadata->addPropertyConstraint('codSunat', new Assert\Length(max: 20));
     }
 }

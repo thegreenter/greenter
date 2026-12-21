@@ -30,10 +30,10 @@ class FeTemplateFormatTest extends TestCase
     public function testDetalleFormatoNumerico()
     {
         $invoice = $this->createInvoice();
-        $detail = $invoice->getDetails()[1];
+        $detail = $invoice->getItems()[1];
         $detail->setPorcentajeIgv(18.123456)
-            ->setCargos([(new Charge())->setCodTipo('47')->setMonto(5.123456)->setMontoBase(100.1)])
-            ->setDescuentos([(new Charge())->setCodTipo('00')->setFactor(0.05)->setMonto(5.005)->setMontoBase(100)]);
+            ->setCargos([(new Charge())->setCodigo('47')->setMonto(5.123456)->setBase(100.1)])
+            ->setDescuentos([(new Charge())->setCodigo('00')->setFactor(0.05)->setMonto(5.005)->setBase(100)]);
 
         $xml = $this->build($invoice);
         $xpath = $this->xpath($xml);
@@ -55,7 +55,7 @@ class FeTemplateFormatTest extends TestCase
     public function testCargoGlobalSinFactor()
     {
         $invoice = $this->createInvoice();
-        $invoice->setCargos([(new Charge())->setCodTipo('50')->setMonto(10)->setMontoBase(100)]);
+        $invoice->setCargos([(new Charge())->setCodigo('50')->setMonto(10)->setBase(100)]);
 
         $xpath = $this->xpath($this->build($invoice));
 
@@ -68,7 +68,7 @@ class FeTemplateFormatTest extends TestCase
     public function testGtinSchemeId(string $code, ?string $scheme)
     {
         $invoice = $this->createInvoice();
-        $invoice->getDetails()[1]->setCodProdGS1($code);
+        $invoice->getItems()[1]->setGtin($code);
 
         $xpath = $this->xpath($this->build($invoice));
         $node = $xpath->query('/*/cac:InvoiceLine[2]/cac:Item/cac:StandardItemIdentification/cbc:ID')->item(0);
@@ -91,16 +91,16 @@ class FeTemplateFormatTest extends TestCase
     public function testAtributoCantidadYHoraInicio()
     {
         $invoice = $this->createInvoice();
-        $invoice->getDetails()[1]->setAtributos([
+        $invoice->getItems()[1]->setAtributos([
             (new DetailAttribute())
-                ->setCode('3006')
-                ->setName('Cantidad de la Especie vendida')
+                ->setCodigo('3006')
+                ->setNombre('Cantidad de la Especie vendida')
                 ->setCantidad(12.5)
                 ->setUnidad('TNE'),
             (new DetailAttribute())
-                ->setCode('3060')
-                ->setName('Hora de inicio programado')
-                ->setFecInicio(new DateTime('2026-11-10 08:30:00', new DateTimeZone('America/Lima')))
+                ->setCodigo('3060')
+                ->setNombre('Hora de inicio programado')
+                ->setFechaInicio(new DateTime('2026-11-10 08:30:00', new DateTimeZone('America/Lima')))
                 ->setHoraInicio(new DateTime('2026-11-10 08:30:00', new DateTimeZone('America/Lima'))),
         ]);
 
@@ -121,8 +121,8 @@ class FeTemplateFormatTest extends TestCase
     public function testAfectacionGratuitaExportacion()
     {
         $invoice = $this->createInvoice();
-        $invoice->getDetails()[1]->setTipAfeIgv('40')->setMtoValorGratuito(10);
-        $invoice->getDetails()[0]->setTipAfeIgv('40');
+        $invoice->getItems()[1]->setAfectacionIgv('40')->setValorGratuito(10);
+        $invoice->getItems()[0]->setAfectacionIgv('40');
 
         $xpath = $this->xpath($this->build($invoice));
         $scheme = 'cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory[cbc:TaxExemptionReasonCode]/cac:TaxScheme';
@@ -135,9 +135,9 @@ class FeTemplateFormatTest extends TestCase
     public function testDireccionesSinTagsVacios()
     {
         $invoice = $this->createInvoice();
-        $invoice->getCompany()->setAddress((new Address())->setDireccion('AV LIMA 123'));
-        $invoice->getClient()->setAddress((new Address())
-            ->setUbigueo('150101')
+        $invoice->getEmisor()->setDomicilio((new Address())->setDireccion('AV LIMA 123'));
+        $invoice->getCliente()->setDomicilio((new Address())
+            ->setUbigeo('150101')
             ->setUrbanizacion('URB 1')
             ->setProvincia('LIMA PROV')
             ->setDepartamento('LIMA DEP')
@@ -172,9 +172,9 @@ class FeTemplateFormatTest extends TestCase
     public function testNotaCreditoTextoLibreEIcbper()
     {
         $note = $this->createNote();
-        $note->setDesMotivo('DEVOLUCION <PARCIAL> & DESCUENTO');
-        $note->getCompany()->setNombreComercial(null);
-        $note->getDetails()[0]
+        $note->setMotivo('DEVOLUCION <PARCIAL> & DESCUENTO');
+        $note->getEmisor()->setNombreComercial(null);
+        $note->getItems()[0]
             ->setUnidad('ZZ')
             ->setIcbper(1)
             ->setFactorIcbper(0.5);
@@ -196,11 +196,11 @@ class FeTemplateFormatTest extends TestCase
         $note->setTipoDoc('08')
             ->setCodMotivo('02')
             ->setDetraccion((new Detraction())
-                ->setCodBienDetraccion('037')
-                ->setCodMedioPago('001')
-                ->setCtaBanco('0004-3342343243')
-                ->setPercent(12)
-                ->setMount(28.32));
+                ->setCodBien('037')
+                ->setMedioPago('001')
+                ->setCuenta('0004-3342343243')
+                ->setPorcentaje(12)
+                ->setMonto(28.32));
 
         $xml = $this->build($note);
         $xpath = $this->xpath($xml);

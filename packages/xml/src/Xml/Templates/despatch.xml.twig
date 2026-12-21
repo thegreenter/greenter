@@ -14,21 +14,21 @@
     {% if doc.observacion %}
 	<cbc:Note><![CDATA[{{ doc.observacion|raw }}]]></cbc:Note>
     {% endif %}
-	{% for rel in doc.addDocs  %}
+	{% for rel in doc.docsRelacionados  %}
 	<cac:AdditionalDocumentReference>
-		<cbc:ID>{{ rel.nro }}</cbc:ID>
+		<cbc:ID>{{ rel.numero }}</cbc:ID>
 		<cbc:DocumentTypeCode listAgencyName="PE:SUNAT" listName="Documento relacionado al transporte" listURI="urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo61">{{ rel.tipo }}</cbc:DocumentTypeCode>
 		<cbc:DocumentType>{{ rel.tipoDesc }}</cbc:DocumentType>
-		{% if rel.emisor %}
+		{% if rel.rucEmisor %}
 		<cac:IssuerParty>
 			<cac:PartyIdentification>
-				<cbc:ID schemeID="6" schemeName="Documento de Identidad" schemeAgencyName="PE:SUNAT" schemeURI="urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo06">{{ rel.emisor }}</cbc:ID>
+				<cbc:ID schemeID="6" schemeName="Documento de Identidad" schemeAgencyName="PE:SUNAT" schemeURI="urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo06">{{ rel.rucEmisor }}</cbc:ID>
 			</cac:PartyIdentification>
 		</cac:IssuerParty>
 		{% endif %}
 	</cac:AdditionalDocumentReference>
     {% endfor %}
-    {% set emp = doc.company %}
+    {% set emp = doc.emisor %}
 	{% include 'partials/signature.xml.twig' %}
 	<cac:DespatchSupplierParty>
 		<cac:Party>
@@ -46,7 +46,7 @@
 				<cbc:ID schemeID="{{ doc.destinatario.tipoDoc }}" schemeName="Documento de Identidad" schemeAgencyName="PE:SUNAT" schemeURI="urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo06">{{ doc.destinatario.numDoc }}</cbc:ID>
 			</cac:PartyIdentification>
 			<cac:PartyLegalEntity>
-				<cbc:RegistrationName><![CDATA[{{ doc.destinatario.rznSocial|raw }}]]></cbc:RegistrationName>
+				<cbc:RegistrationName><![CDATA[{{ doc.destinatario.razonSocial|raw }}]]></cbc:RegistrationName>
 			</cac:PartyLegalEntity>
 		</cac:Party>
 	</cac:DeliveryCustomerParty>
@@ -57,19 +57,19 @@
 				<cbc:ID schemeID="{{ doc.comprador.tipoDoc }}" schemeName="Documento de Identidad" schemeAgencyName="PE:SUNAT" schemeURI="urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo06">{{ doc.comprador.numDoc }}</cbc:ID>
 			</cac:PartyIdentification>
 			<cac:PartyLegalEntity>
-				<cbc:RegistrationName><![CDATA[{{ doc.comprador.rznSocial|raw }}]]></cbc:RegistrationName>
+				<cbc:RegistrationName><![CDATA[{{ doc.comprador.razonSocial|raw }}]]></cbc:RegistrationName>
 			</cac:PartyLegalEntity>
 		</cac:Party>
 	</cac:BuyerCustomerParty>
 	{% endif %}
-	{% if doc.tercero %}
+	{% if doc.proveedor %}
 	<cac:SellerSupplierParty>
 		<cac:Party>
 			<cac:PartyIdentification>
-				<cbc:ID schemeID="{{ doc.tercero.tipoDoc }}" schemeName="Documento de Identidad" schemeAgencyName="PE:SUNAT" schemeURI="urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo06">{{ doc.tercero.numDoc }}</cbc:ID>
+				<cbc:ID schemeID="{{ doc.proveedor.tipoDoc }}" schemeName="Documento de Identidad" schemeAgencyName="PE:SUNAT" schemeURI="urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo06">{{ doc.proveedor.numDoc }}</cbc:ID>
 			</cac:PartyIdentification>
 			<cac:PartyLegalEntity>
-				<cbc:RegistrationName><![CDATA[{{ doc.tercero.rznSocial|raw }}]]></cbc:RegistrationName>
+				<cbc:RegistrationName><![CDATA[{{ doc.proveedor.razonSocial|raw }}]]></cbc:RegistrationName>
 			</cac:PartyLegalEntity>
 		</cac:Party>
 	</cac:SellerSupplierParty>
@@ -77,28 +77,28 @@
     {% set envio = doc.envio %}
 	<cac:Shipment>
 		<cbc:ID>SUNAT_Envio</cbc:ID>
-		<cbc:HandlingCode listAgencyName="PE:SUNAT" listName="Motivo de traslado" listURI="urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo20">{{ envio.codTraslado }}</cbc:HandlingCode>
-        {% if envio.desTraslado %}
-		<cbc:HandlingInstructions>{{ envio.desTraslado }}</cbc:HandlingInstructions>
+		<cbc:HandlingCode listAgencyName="PE:SUNAT" listName="Motivo de traslado" listURI="urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo20">{{ envio.codMotivo }}</cbc:HandlingCode>
+        {% if envio.motivo %}
+		<cbc:HandlingInstructions>{{ envio.motivo }}</cbc:HandlingInstructions>
 		{% endif %}
 		{% if envio.sustentoPeso %}
 		<cbc:Information>{{ envio.sustentoPeso }}</cbc:Information>
 		{% endif %}
-		<cbc:GrossWeightMeasure unitCode="{{ envio.undPesoTotal }}">{{ envio.pesoTotal|n_format(3) }}</cbc:GrossWeightMeasure>
+		<cbc:GrossWeightMeasure unitCode="{{ envio.unidadPeso }}">{{ envio.pesoTotal|n_format(3) }}</cbc:GrossWeightMeasure>
 		{% if envio.pesoItems %}
 		<cbc:NetWeightMeasure unitCode="KGM">{{ envio.pesoItems|n_format(3) }}</cbc:NetWeightMeasure>
 		{% endif %}
-        {% if envio.numBultos %}
-		<cbc:TotalTransportHandlingUnitQuantity>{{ envio.numBultos }}</cbc:TotalTransportHandlingUnitQuantity>
+        {% if envio.bultos %}
+		<cbc:TotalTransportHandlingUnitQuantity>{{ envio.bultos }}</cbc:TotalTransportHandlingUnitQuantity>
 		{% endif %}
 		{% for indicador in envio.indicadores %}
 		<cbc:SpecialInstructions>{{ indicador }}</cbc:SpecialInstructions>
 		{% endfor %}
 		<cac:ShipmentStage>
-			<cbc:TransportModeCode listName="Modalidad de traslado" listAgencyName="PE:SUNAT" listURI="urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo18">{{ envio.modTraslado }}</cbc:TransportModeCode>
-			{% if envio.fecTraslado %}
+			<cbc:TransportModeCode listName="Modalidad de traslado" listAgencyName="PE:SUNAT" listURI="urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo18">{{ envio.modalidad }}</cbc:TransportModeCode>
+			{% if envio.fechaTraslado %}
 			<cac:TransitPeriod>
-				<cbc:StartDate>{{ envio.fecTraslado|date('Y-m-d') }}</cbc:StartDate>
+				<cbc:StartDate>{{ envio.fechaTraslado|date('Y-m-d') }}</cbc:StartDate>
 			</cac:TransitPeriod>
 			{% endif %}
             {% if envio.transportista %}
@@ -107,22 +107,22 @@
 					<cbc:ID schemeID="{{ envio.transportista.tipoDoc }}">{{ envio.transportista.numDoc }}</cbc:ID>
 				</cac:PartyIdentification>
 				<cac:PartyLegalEntity>
-					<cbc:RegistrationName><![CDATA[{{ envio.transportista.rznSocial|raw }}]]></cbc:RegistrationName>
-					{% if envio.transportista.nroMtc %}
-					<cbc:CompanyID>{{ envio.transportista.nroMtc }}</cbc:CompanyID>
+					<cbc:RegistrationName><![CDATA[{{ envio.transportista.razonSocial|raw }}]]></cbc:RegistrationName>
+					{% if envio.transportista.registroMtc %}
+					<cbc:CompanyID>{{ envio.transportista.registroMtc }}</cbc:CompanyID>
 					{% endif %}
 				</cac:PartyLegalEntity>
 				{% include 'partials/agentParty.xml.twig' with {'autorizacion': envio.transportista.autorizacion} only %}
 			</cac:CarrierParty>
             {% endif %}
-			{% if envio.fecEntregaBienes %}
+			{% if envio.fechaEntrega %}
             <cac:LoadingTransportEvent>
-                <cbc:OccurrenceDate>{{ envio.fecEntregaBienes|date('Y-m-d') }}</cbc:OccurrenceDate>
+                <cbc:OccurrenceDate>{{ envio.fechaEntrega|date('Y-m-d') }}</cbc:OccurrenceDate>
             </cac:LoadingTransportEvent>
 			{% endif %}
-			{% for chofer in envio.choferes %}
+			{% for chofer in envio.conductores %}
 			<cac:DriverPerson>
-				<cbc:ID schemeID="{{ chofer.tipoDoc }}" schemeName="Documento de Identidad" schemeAgencyName="PE:SUNAT" schemeURI="urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo06">{{ chofer.nroDoc }}</cbc:ID>
+				<cbc:ID schemeID="{{ chofer.tipoDoc }}" schemeName="Documento de Identidad" schemeAgencyName="PE:SUNAT" schemeURI="urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo06">{{ chofer.numDoc }}</cbc:ID>
 				<cbc:FirstName>{{ chofer.nombres }}</cbc:FirstName>
 				<cbc:FamilyName>{{ chofer.apellidos }}</cbc:FamilyName>
 				<cbc:JobTitle>{{ chofer.tipo }}</cbc:JobTitle>
@@ -134,7 +134,7 @@
 		</cac:ShipmentStage>
 		<cac:Delivery>
 			<cac:DeliveryAddress>
-				<cbc:ID schemeAgencyName="PE:INEI" schemeName="Ubigeos">{{ envio.llegada.ubigueo }}</cbc:ID>
+				<cbc:ID schemeAgencyName="PE:INEI" schemeName="Ubigeos">{{ envio.llegada.ubigeo }}</cbc:ID>
 				{% if envio.llegada.codLocal %}
 				<cbc:AddressTypeCode listID="{{ envio.llegada.ruc }}">{{ envio.llegada.codLocal }}</cbc:AddressTypeCode>
 				{% endif %}
@@ -145,7 +145,7 @@
 			</cac:DeliveryAddress>
 			<cac:Despatch>
 				<cac:DespatchAddress>
-					<cbc:ID schemeAgencyName="PE:INEI" schemeName="Ubigeos">{{ envio.partida.ubigueo }}</cbc:ID>
+					<cbc:ID schemeAgencyName="PE:INEI" schemeName="Ubigeos">{{ envio.partida.ubigeo }}</cbc:ID>
 					{% if envio.partida.codLocal %}
 					<cbc:AddressTypeCode listID="{{ envio.partida.ruc }}">{{ envio.partida.codLocal }}</cbc:AddressTypeCode>
 					{% endif %}
@@ -154,9 +154,9 @@
 					</cac:AddressLine>
 					{% include 'partials/coordinate.xml.twig' with {'direccion': envio.partida} only %}
 				</cac:DespatchAddress>
-				{% if envio.autorizacion %}
+				{% if envio.autorizacionRemitente %}
 				<cac:DespatchParty>
-					{% include 'partials/agentParty.xml.twig' with {'autorizacion': envio.autorizacion} only %}
+					{% include 'partials/agentParty.xml.twig' with {'autorizacion': envio.autorizacionRemitente} only %}
 				</cac:DespatchParty>
 				{% endif %}
 			</cac:Despatch>
@@ -180,29 +180,29 @@
 		<cac:TransportHandlingUnit>
 			<cac:TransportEquipment>
 				<cbc:ID>{{ envio.vehiculo.placa }}</cbc:ID>
-				{% if envio.vehiculo.nroCirculacion %}
+				{% if envio.vehiculo.tarjetaCirculacion %}
 				<cac:ApplicableTransportMeans>
-					<cbc:RegistrationNationalityID>{{ envio.vehiculo.nroCirculacion }}</cbc:RegistrationNationalityID>
+					<cbc:RegistrationNationalityID>{{ envio.vehiculo.tarjetaCirculacion }}</cbc:RegistrationNationalityID>
 				</cac:ApplicableTransportMeans>
 				{% endif %}
 				{% for sec in envio.vehiculo.secundarios %}
 				<cac:AttachedTransportEquipment>
 					<cbc:ID>{{ sec.placa }}</cbc:ID>
-					{% if sec.nroCirculacion %}
+					{% if sec.tarjetaCirculacion %}
 					<cac:ApplicableTransportMeans>
-						<cbc:RegistrationNationalityID>{{ sec.nroCirculacion }}</cbc:RegistrationNationalityID>
+						<cbc:RegistrationNationalityID>{{ sec.tarjetaCirculacion }}</cbc:RegistrationNationalityID>
 					</cac:ApplicableTransportMeans>
 					{% endif %}
-					{% if sec.nroAutorizacion %}
+					{% if sec.autorizacion and sec.autorizacion.numero %}
 					<cac:ShipmentDocumentReference>
-						<cbc:ID schemeID="{{ sec.codEmisor }}" schemeName="Entidad Autorizadora" schemeAgencyName="PE:SUNAT">{{ sec.nroAutorizacion }}</cbc:ID>
+						<cbc:ID schemeID="{{ sec.autorizacion.entidad }}" schemeName="Entidad Autorizadora" schemeAgencyName="PE:SUNAT">{{ sec.autorizacion.numero }}</cbc:ID>
 					</cac:ShipmentDocumentReference>
 					{% endif %}
 				</cac:AttachedTransportEquipment>
 				{% endfor %}
-				{% if envio.vehiculo.nroAutorizacion %}
+				{% if envio.vehiculo.autorizacion and envio.vehiculo.autorizacion.numero %}
 				<cac:ShipmentDocumentReference>
-					<cbc:ID schemeID="{{ envio.vehiculo.codEmisor }}" schemeName="Entidad Autorizadora" schemeAgencyName="PE:SUNAT">{{ envio.vehiculo.nroAutorizacion }}</cbc:ID>
+					<cbc:ID schemeID="{{ envio.vehiculo.autorizacion.entidad }}" schemeName="Entidad Autorizadora" schemeAgencyName="PE:SUNAT">{{ envio.vehiculo.autorizacion.numero }}</cbc:ID>
 				</cac:ShipmentDocumentReference>
 				{% endif %}
 			</cac:TransportEquipment>
@@ -222,7 +222,7 @@
 		</cac:FirstArrivalPortLocation>
 		{% endif %}
 	</cac:Shipment>
-    {% for det in doc.details %}
+    {% for det in doc.items %}
 	<cac:DespatchLine>
 		<cbc:ID>{{ loop.index }}</cbc:ID>
 		<cbc:DeliveredQuantity unitCode="{{ det.unidad }}">{{ det.cantidad|n_format_limit(10) }}</cbc:DeliveredQuantity>
@@ -234,23 +234,23 @@
 			<cac:SellersItemIdentification>
 				<cbc:ID>{{ det.codigo }}</cbc:ID>
 			</cac:SellersItemIdentification>
-			{% if det.codProdGS1 %}
-			{% set gtinLen = det.codProdGS1|length %}
+			{% if det.gtin %}
+			{% set gtinLen = det.gtin|length %}
 			<cac:StandardItemIdentification>
-				<cbc:ID{% if gtinLen in [8, 12, 13, 14] %} schemeID="GTIN-{{ gtinLen }}"{% endif %}>{{ det.codProdGS1 }}</cbc:ID>
+				<cbc:ID{% if gtinLen in [8, 12, 13, 14] %} schemeID="GTIN-{{ gtinLen }}"{% endif %}>{{ det.gtin }}</cbc:ID>
 			</cac:StandardItemIdentification>
 			{% endif %}
-			{% if det.codProdSunat %}
+			{% if det.codSunat %}
 			<cac:CommodityClassification>
-				<cbc:ItemClassificationCode listID="UNSPSC" listAgencyName="GS1 US" listName="Item Classification">{{ det.codProdSunat }}</cbc:ItemClassificationCode>
+				<cbc:ItemClassificationCode listID="UNSPSC" listAgencyName="GS1 US" listName="Item Classification">{{ det.codSunat }}</cbc:ItemClassificationCode>
 			</cac:CommodityClassification>
 			{% endif %}
 			{% for atr in det.atributos %}
 			<cac:AdditionalItemProperty >
-				<cbc:Name>{{ atr.name }}</cbc:Name>
-				<cbc:NameCode>{{ atr.code }}</cbc:NameCode>
-				{% if atr.value is not null %}
-					<cbc:Value>{{ atr.value }}</cbc:Value>
+				<cbc:Name>{{ atr.nombre }}</cbc:Name>
+				<cbc:NameCode>{{ atr.codigo }}</cbc:NameCode>
+				{% if atr.valor is not null %}
+					<cbc:Value>{{ atr.valor }}</cbc:Value>
 				{% endif %}
 			</cac:AdditionalItemProperty>
 			{% endfor %}

@@ -6,8 +6,8 @@
     </style>
 </head>
 <body class="white-bg">
-{% set cp = doc.company %}
-{% set fecGen = doc.fecGeneracion|date('d/m/Y') %}
+{% set cp = doc.emisor %}
+{% set fecGen = doc.fechaDocumentos|date('d/m/Y') %}
 <table width="100%">
     <tbody><tr>
         <td style="padding:30px; !important">
@@ -62,7 +62,7 @@
                                 </tr>
                                 <tr>
                                     <td align="left">
-                                        <strong>Dirección: </strong>{{ cp.address.direccion }}
+                                        <strong>Dirección: </strong>{{ cp.domicilio.direccion }}
                                     </td>
                                 </tr>
                                 <tr>
@@ -78,7 +78,7 @@
             <div class="tabla_borde">
                 <table width="100%" border="0" cellpadding="5" cellspacing="0">
                     <tbody><tr>
-                        <td width="60%" height="15" align="left"><strong>Fecha de Comunicación:</strong>  {{ doc.fecComunicacion|date('d/m/Y') }}</td>
+                        <td width="60%" height="15" align="left"><strong>Fecha de Comunicación:</strong>  {{ doc.fechaEmision|date('d/m/Y') }}</td>
                         <td width="40%" height="15" align="left"><strong>Fecha de Generación:</strong>  {{ fecGen }}</td>
                     </tr>
                     </tbody></table>
@@ -92,18 +92,18 @@
                         <td align="center" class="bold">Nro. de Documento</td>
                         <td align="center" class="bold">Motivo</td>
                     </tr>
-                    {% for det in doc.details %}
+                    {% for det in doc.items %}
                         <tr class="border_top">
                             <td align="center">{{ fecGen }}</td>
                             <td align="center">{{ det.tipoDoc|catalog('01') }}</td>
                             <td align="center">{{ det.serie }}-{{ det.correlativo }}</td>
-                            <td align="center" width="300px">{{ det.desMotivoBaja }}</td>
+                            <td align="center" width="300px">{{ det.motivo }}</td>
                         </tr>
                     {% endfor %}
                     </tbody>
                 </table></div>
             <br>
-            {% if max_items is defined and doc.details|length > max_items %}
+            {% if max_items is defined and doc.items|length > max_items %}
                 <div style="page-break-after:always;"></div>
             {% endif %}
             {% if params.system.hash is defined and params.system.hash %}

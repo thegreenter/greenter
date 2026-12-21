@@ -27,7 +27,7 @@ class PerceptionDetailLoader implements LoaderMetadataInterface
         $metadata->addPropertyConstraints('fechaEmision', [
             new Assert\NotNull(),
         ]);
-        $metadata->addPropertyConstraint('impTotal', new Assert\NotNull());
+        $metadata->addPropertyConstraint('total', new Assert\NotNull());
         $metadata->addPropertyConstraints('moneda', [
             new Assert\NotBlank(),
         ]);
@@ -36,11 +36,11 @@ class PerceptionDetailLoader implements LoaderMetadataInterface
             new Assert\NotNull(),
             new Assert\Valid(),
         ]);
-        $metadata->addPropertyConstraint('impCobrar', new Assert\NotNull());
+        $metadata->addPropertyConstraint('netoCobrar', new Assert\NotNull());
         $metadata->addPropertyConstraints('fechaPercepcion', [
             new Assert\NotNull(),
         ]);
-        $metadata->addPropertyConstraint('impPercibido', new Assert\NotNull());
+        $metadata->addPropertyConstraint('percibido', new Assert\NotNull());
         $metadata->addPropertyConstraint('tipoCambio', new Assert\Valid());
     }
 }

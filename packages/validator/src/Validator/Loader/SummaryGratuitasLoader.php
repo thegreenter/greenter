@@ -12,7 +12,7 @@ class SummaryGratuitasLoader implements LoaderMetadataInterface
 {
     public function load(ClassMetadata $metadata)
     {
-        foreach (['mtoGravadas', 'mtoExoneradas', 'mtoInafectas', 'mtoExportacion', 'mtoIgv'] as $field) {
+        foreach (['gravadas', 'exoneradas', 'inafectas', 'exportacion', 'igv'] as $field) {
             $metadata->addPropertyConstraint($field, new Assert\PositiveOrZero());
         }
     }

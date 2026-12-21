@@ -42,35 +42,35 @@ class DocumentNameTest extends TestCase
 
         return [
             'factura' => [
-                (new Invoice())->setCompany($company)->setTipoDoc('01')->setSerie('F001')->setCorrelativo('123'),
+                (new Invoice())->setEmisor($company)->setTipoDoc('01')->setSerie('F001')->setCorrelativo('123'),
                 '20123456789-01-F001-123',
             ],
             'nota de crédito' => [
-                (new Note())->setCompany($company)->setTipoDoc('07')->setSerie('FC01')->setCorrelativo('1'),
+                (new Note())->setEmisor($company)->setTipoDoc('07')->setSerie('FC01')->setCorrelativo('1'),
                 '20123456789-07-FC01-1',
             ],
             'guía de remisión' => [
-                (new Despatch())->setCompany($company)->setTipoDoc('09')->setSerie('T001')->setCorrelativo('22'),
+                (new Despatch())->setEmisor($company)->setTipoDoc('09')->setSerie('T001')->setCorrelativo('22'),
                 '20123456789-09-T001-22',
             ],
             'percepción' => [
-                (new Perception())->setCompany($company)->setSerie('P001')->setCorrelativo('5'),
+                (new Perception())->setEmisor($company)->setSerie('P001')->setCorrelativo('5'),
                 '20123456789-40-P001-5',
             ],
             'retención' => [
-                (new Retention())->setCompany($company)->setSerie('R001')->setCorrelativo('7'),
+                (new Retention())->setEmisor($company)->setSerie('R001')->setCorrelativo('7'),
                 '20123456789-20-R001-7',
             ],
             'resumen diario' => [
-                (new Summary())->setCompany($company)->setFecResumen($date)->setCorrelativo('001'),
+                (new Summary())->setEmisor($company)->setFechaEmision($date)->setCorrelativo('001'),
                 '20123456789-RC-20240315-001',
             ],
             'comunicación de baja' => [
-                (new Voided())->setCompany($company)->setFecComunicacion($date)->setCorrelativo('002'),
+                (new Voided())->setEmisor($company)->setFechaEmision($date)->setCorrelativo('002'),
                 '20123456789-RA-20240315-002',
             ],
             'reversión' => [
-                (new Reversion())->setCompany($company)->setFecComunicacion($date)->setCorrelativo('003'),
+                (new Reversion())->setEmisor($company)->setFechaEmision($date)->setCorrelativo('003'),
                 '20123456789-RR-20240315-003',
             ],
             'recibo por honorarios' => [
@@ -88,8 +88,8 @@ class DocumentNameTest extends TestCase
         // 2024-03-16 02:00 UTC = 2024-03-15 21:00 en Lima
         $utc = new DateTime('2024-03-16 02:00:00', new DateTimeZone('UTC'));
 
-        $summary = (new Summary())->setFecResumen($utc)->setCorrelativo('1');
-        $voided = (new Voided())->setFecComunicacion(DateTimeImmutable::createFromMutable($utc))->setCorrelativo('1');
+        $summary = (new Summary())->setFechaEmision($utc)->setCorrelativo('1');
+        $voided = (new Voided())->setFechaEmision(DateTimeImmutable::createFromMutable($utc))->setCorrelativo('1');
 
         $this->assertSame('RC-20240315-1', $summary->getXmlId());
         $this->assertSame('RA-20240315-1', $voided->getXmlId());

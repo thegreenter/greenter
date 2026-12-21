@@ -85,7 +85,7 @@ class FeProcessorXmlTest extends FeProcessorBase
         $tipo = $xpt->query('//sac:SummaryDocumentsLine');
 
         $this->assertEquals(1, $nodes->length);
-        $this->assertEquals(count($resumen->getDetails()), $tipo->length);
+        $this->assertEquals(count($resumen->getItems()), $tipo->length);
     }
 
     public function testBajaXml()
@@ -102,7 +102,7 @@ class FeProcessorXmlTest extends FeProcessorBase
         $tipo = $xpt->query('//sac:VoidedDocumentsLine');
 
         $this->assertEquals(1, $nodes->length);
-        $this->assertEquals(count($baja->getDetails()), $tipo->length);
+        $this->assertEquals(count($baja->getItems()), $tipo->length);
     }
 
     /**

@@ -20,19 +20,19 @@ class DetailAttribute
     /**
      * @var string
      */
-    private ?string $code = null;
+    private ?string $codigo = null;
     /**
      * @var string
      */
-    private ?string $name = null;
+    private ?string $nombre = null;
     /**
      * @var string
      */
-    private ?string $value = null;
+    private ?string $valor = null;
     /**
      * @var DateTimeInterface|null
      */
-    private ?DateTimeInterface $fecInicio = null;
+    private ?DateTimeInterface $fechaInicio = null;
     /**
      * @var DateTimeInterface|null
      */
@@ -40,7 +40,7 @@ class DetailAttribute
     /**
      * @var DateTimeInterface|null
      */
-    private ?DateTimeInterface $fecFin = null;
+    private ?DateTimeInterface $fechaFin = null;
     /**
      * @var int
      */
@@ -57,19 +57,19 @@ class DetailAttribute
     /**
      * @return string
      */
-    public function getCode(): ?string
+    public function getCodigo(): ?string
     {
-        return $this->code;
+        return $this->codigo;
     }
 
     /**
-     * @param string $code
+     * @param string $codigo
      *
      * @return DetailAttribute
      */
-    public function setCode(?string $code): DetailAttribute
+    public function setCodigo(?string $codigo): DetailAttribute
     {
-        $this->code = $code;
+        $this->codigo = $codigo;
 
         return $this;
     }
@@ -77,19 +77,19 @@ class DetailAttribute
     /**
      * @return string
      */
-    public function getName(): ?string
+    public function getNombre(): ?string
     {
-        return $this->name;
+        return $this->nombre;
     }
 
     /**
-     * @param string $name
+     * @param string $nombre
      *
      * @return DetailAttribute
      */
-    public function setName(?string $name): DetailAttribute
+    public function setNombre(?string $nombre): DetailAttribute
     {
-        $this->name = $name;
+        $this->nombre = $nombre;
 
         return $this;
     }
@@ -97,19 +97,19 @@ class DetailAttribute
     /**
      * @return string
      */
-    public function getValue(): ?string
+    public function getValor(): ?string
     {
-        return $this->value;
+        return $this->valor;
     }
 
     /**
-     * @param string $value
+     * @param string $valor
      *
      * @return DetailAttribute
      */
-    public function setValue(?string $value): DetailAttribute
+    public function setValor(?string $valor): DetailAttribute
     {
-        $this->value = $value;
+        $this->valor = $valor;
 
         return $this;
     }
@@ -117,19 +117,19 @@ class DetailAttribute
     /**
      * @return DateTimeInterface|null
      */
-    public function getFecInicio(): ?DateTimeInterface
+    public function getFechaInicio(): ?DateTimeInterface
     {
-        return $this->fecInicio;
+        return $this->fechaInicio;
     }
 
     /**
-     * @param DateTimeInterface|null $fecInicio
+     * @param DateTimeInterface|null $fechaInicio
      *
      * @return DetailAttribute
      */
-    public function setFecInicio(?DateTimeInterface $fecInicio): DetailAttribute
+    public function setFechaInicio(?DateTimeInterface $fechaInicio): DetailAttribute
     {
-        $this->fecInicio = $fecInicio;
+        $this->fechaInicio = $fechaInicio;
 
         return $this;
     }
@@ -137,19 +137,19 @@ class DetailAttribute
     /**
      * @return DateTimeInterface|null
      */
-    public function getFecFin(): ?DateTimeInterface
+    public function getFechaFin(): ?DateTimeInterface
     {
-        return $this->fecFin;
+        return $this->fechaFin;
     }
 
     /**
-     * @param DateTimeInterface|null $fecFin
+     * @param DateTimeInterface|null $fechaFin
      *
      * @return DetailAttribute
      */
-    public function setFecFin(?DateTimeInterface $fecFin): DetailAttribute
+    public function setFechaFin(?DateTimeInterface $fechaFin): DetailAttribute
     {
-        $this->fecFin = $fecFin;
+        $this->fechaFin = $fechaFin;
 
         return $this;
     }

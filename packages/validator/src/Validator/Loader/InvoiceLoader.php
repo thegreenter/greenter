@@ -29,7 +29,7 @@ class InvoiceLoader implements LoaderMetadataInterface
         $metadata->addPropertyConstraints('fechaEmision', [
             new Assert\NotNull(),
         ]);
-        $metadata->addPropertyConstraints('tipoMoneda', [
+        $metadata->addPropertyConstraints('moneda', [
             new Assert\NotBlank(),
         ]);
         $metadata->addPropertyConstraints('totalImpuestos', [
@@ -38,14 +38,14 @@ class InvoiceLoader implements LoaderMetadataInterface
         $metadata->addPropertyConstraints('valorVenta', [
             new Assert\NotNull(),
         ]);
-        $metadata->addPropertyConstraints('mtoImpVenta', [
+        $metadata->addPropertyConstraints('total', [
             new Assert\NotNull(),
         ]);
-        $metadata->addPropertyConstraints('client', [
+        $metadata->addPropertyConstraints('cliente', [
             new Assert\NotNull(),
             new Assert\Valid(),
         ]);
-        $metadata->addPropertyConstraints('company', [
+        $metadata->addPropertyConstraints('emisor', [
             new Assert\NotNull(),
             new Assert\Valid(),
         ]);
@@ -54,14 +54,14 @@ class InvoiceLoader implements LoaderMetadataInterface
             new Assert\Valid(),
         ]);
         $metadata->addPropertyConstraint('cuotas', new Assert\Valid());
-        $metadata->addPropertyConstraint('seller', new Assert\Valid());
-        $metadata->addPropertyConstraint('details', new Assert\Valid());
-        $metadata->addPropertyConstraint('legends', new Assert\Valid());
+        $metadata->addPropertyConstraint('vendedor', new Assert\Valid());
+        $metadata->addPropertyConstraint('items', new Assert\Valid());
+        $metadata->addPropertyConstraint('leyendas', new Assert\Valid());
         $metadata->addPropertyConstraint('guias', new Assert\Valid());
         $metadata->addPropertyConstraint('anticipos', new Assert\Valid());
         $metadata->addPropertyConstraint('detraccion', new Assert\Valid());
-        $metadata->addPropertyConstraint('relDocs', new Assert\Valid());
-        $metadata->addPropertyConstraint('perception', new Assert\Valid());
+        $metadata->addPropertyConstraint('docsRelacionados', new Assert\Valid());
+        $metadata->addPropertyConstraint('percepcion', new Assert\Valid());
         $metadata->addPropertyConstraint('cargos', new Assert\Valid());
         $metadata->addPropertyConstraint('descuentos', new Assert\Valid());
     }

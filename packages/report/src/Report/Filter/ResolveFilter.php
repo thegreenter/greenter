@@ -26,8 +26,8 @@ class ResolveFilter
     public function getValueLegend($legends, $code): ?string
     {
         foreach ($legends as $legend) {
-            if ($legend->getCode() == $code) {
-                return $legend->getValue();
+            if ($legend->getCodigo() == $code) {
+                return $legend->getValor();
             }
         }
 

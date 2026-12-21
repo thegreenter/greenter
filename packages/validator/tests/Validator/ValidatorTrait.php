@@ -33,7 +33,7 @@ trait ValidatorTrait
     {
         $company = new Company();
         $address = new Address();
-        $address->setUbigueo('150101')
+        $address->setUbigeo('150101')
             ->setDepartamento('LIMA')
             ->setProvincia('LIMA')
             ->setDistrito('LIMA')
@@ -42,7 +42,7 @@ trait ValidatorTrait
         $company->setRuc('20000000001')
             ->setRazonSocial('EMPRESA SAC')
             ->setNombreComercial('EMPRESA')
-            ->setAddress($address);
+            ->setDomicilio($address);
 
         return $company;
     }

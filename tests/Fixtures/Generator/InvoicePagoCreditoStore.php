@@ -34,7 +34,7 @@ class InvoicePagoCreditoStore implements DocumentGeneratorInterface
             ->setTipoDoc('01')
             ->setSerie('F001')
             ->setCorrelativo('123')
-            ->setCompany($this->shared->getCompany())
+            ->setEmisor($this->shared->getCompany())
             ->setFechaEmision(new DateTime('2021-02-06 17:11:20-05:00'))
             ->setFormaPago(new FormaPagoCredito(236))
             ->setCuotas([
@@ -45,35 +45,35 @@ class InvoicePagoCreditoStore implements DocumentGeneratorInterface
                     ->setMonto(135.87)
                     ->setFechaPago(new DateTime('2021-02-20 00:00:00-05:00'))
             ])
-            ->setTipoMoneda('PEN')
-            ->setClient($this->shared->getClient())
-            ->setMtoOperGravadas(200)
-            ->setMtoIGV(36)
+            ->setMoneda('PEN')
+            ->setCliente($this->shared->getClient())
+            ->setTotalGravadas(200)
+            ->setIgv(36)
             ->setTotalImpuestos(36)
             ->setValorVenta(200)
-            ->setSubTotal(236)
-            ->setMtoImpVenta(236);
+            ->setPrecioVenta(236)
+            ->setTotal(236);
 
         $detail1 = new SaleDetail();
-        $detail1->setCodProducto('P001')
+        $detail1->setCodigo('P001')
             ->setUnidad('NIU')
             ->setCantidad(2)
             ->setDescripcion('PRODUCTO 1')
-            ->setMtoBaseIgv(200.00)
+            ->setBaseIgv(200.00)
             ->setPorcentajeIgv(18.0)
             ->setIgv(36)
             ->setTotalImpuestos(36)
-            ->setTipAfeIgv('10')
-            ->setMtoValorVenta(200)
-            ->setMtoValorUnitario(100)
-            ->setMtoPrecioUnitario(118);
+            ->setAfectacionIgv('10')
+            ->setValorVenta(200)
+            ->setValorUnitario(100)
+            ->setPrecioUnitario(118);
 
         $legend = new Legend();
-        $legend->setCode('1000')
-            ->setValue('SON DOSCIENTOS TREINTA Y SEIS CON 00/100 SOLES');
+        $legend->setCodigo('1000')
+            ->setValor('SON DOSCIENTOS TREINTA Y SEIS CON 00/100 SOLES');
 
-        $invoice->setDetails([$detail1])
-            ->setLegends([$legend]);
+        $invoice->setItems([$detail1])
+            ->setLeyendas([$legend]);
 
         return $invoice;
     }

@@ -28,8 +28,8 @@ class FeNoteBuilderTest extends TestCase
     {
         /**@var $note Note*/
         $note = $this->createDocument(NoteStore::class);
-        $note->setMtoOperExoneradas(100)
-            ->setMtoOperInafectas(50);
+        $note->setTotalExoneradas(100)
+            ->setTotalInafectas(50);
 
         $xml = $this->build($note);
 
@@ -44,8 +44,8 @@ class FeNoteBuilderTest extends TestCase
         /**@var $note Note*/
         $note = $this->createDocument(NoteStore::class);
         $note->setTipoDoc('08');
-        $note->setMtoOperExoneradas(100)
-            ->setMtoOperInafectas(50);
+        $note->setTotalExoneradas(100)
+            ->setTotalInafectas(50);
 
         $xml = $this->build($note);
 
@@ -78,9 +78,9 @@ class FeNoteBuilderTest extends TestCase
         /**@var $note Note*/
         $note = $this->createDocument(NoteStore::class);
         $note->setTipoDoc($tipo);
-        $note->getDetails()[0]->setAtributos([
-            (new DetailAttribute())->setCode('7022')->setName('Indicador de bien normalizado')->setValue('0'),
-            (new DetailAttribute())->setCode('7020')->setName('Partida arancelaria'),
+        $note->getItems()[0]->setAtributos([
+            (new DetailAttribute())->setCodigo('7022')->setNombre('Indicador de bien normalizado')->setValor('0'),
+            (new DetailAttribute())->setCodigo('7020')->setNombre('Partida arancelaria'),
         ]);
 
         $xml = $this->build($note);
@@ -106,7 +106,7 @@ class FeNoteBuilderTest extends TestCase
     private function getFilename(Note $note)
     {
         $parts = [
-            $note->getCompany()->getRuc(),
+            $note->getEmisor()->getRuc(),
             $note->getTipoDoc(),
             $note->getSerie(),
             $note->getCorrelativo(),

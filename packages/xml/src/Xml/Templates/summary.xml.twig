@@ -8,9 +8,9 @@
     <cbc:UBLVersionID>2.0</cbc:UBLVersionID>
     <cbc:CustomizationID>1.1</cbc:CustomizationID>
     <cbc:ID>{{ doc.xmlId }}</cbc:ID>
-    <cbc:ReferenceDate>{{ doc.fecGeneracion|date('Y-m-d') }}</cbc:ReferenceDate>
-    <cbc:IssueDate>{{ doc.fecResumen|date('Y-m-d') }}</cbc:IssueDate>
-    {% set emp = doc.company %}
+    <cbc:ReferenceDate>{{ doc.fechaDocumentos|date('Y-m-d') }}</cbc:ReferenceDate>
+    <cbc:IssueDate>{{ doc.fechaEmision|date('Y-m-d') }}</cbc:IssueDate>
+    {% set emp = doc.emisor %}
     {% include 'partials/signature.xml.twig' %}
     <cac:AccountingSupplierParty>
         <cbc:CustomerAssignedAccountID>{{ emp.ruc }}</cbc:CustomerAssignedAccountID>
@@ -21,80 +21,81 @@
             </cac:PartyLegalEntity>
         </cac:Party>
     </cac:AccountingSupplierParty>
-    {% for det in doc.details %}
+    {% for det in doc.items %}
     <sac:SummaryDocumentsLine>
         <cbc:LineID>{{ loop.index }}</cbc:LineID>
         <cbc:DocumentTypeCode>{{ det.tipoDoc }}</cbc:DocumentTypeCode>
-        <cbc:ID>{{ det.serieNro }}</cbc:ID>
-        {% if det.clienteNro or det.clienteTipo %}
+        <cbc:ID>{{ det.numero }}</cbc:ID>
+        {% set cli = det.cliente %}
+        {% if cli and (cli.numDoc or cli.tipoDoc) %}
         <cac:AccountingCustomerParty>
-            <cbc:CustomerAssignedAccountID>{{ det.clienteNro }}</cbc:CustomerAssignedAccountID>
-            <cbc:AdditionalAccountID>{{ det.clienteTipo }}</cbc:AdditionalAccountID>
-            {% if det.clienteNombre %}
+            <cbc:CustomerAssignedAccountID>{{ cli.numDoc }}</cbc:CustomerAssignedAccountID>
+            <cbc:AdditionalAccountID>{{ cli.tipoDoc }}</cbc:AdditionalAccountID>
+            {% if cli.razonSocial %}
             <cac:Party>
                 <cac:PartyLegalEntity>
-                    <cbc:RegistrationName><![CDATA[{{ det.clienteNombre|raw }}]]></cbc:RegistrationName>
+                    <cbc:RegistrationName><![CDATA[{{ cli.razonSocial|raw }}]]></cbc:RegistrationName>
                 </cac:PartyLegalEntity>
             </cac:Party>
             {% endif %}
         </cac:AccountingCustomerParty>
         {% endif %}
-        {% if det.docReferencia %}
+        {% if det.docAfectado %}
         <cac:BillingReference>
             <cac:InvoiceDocumentReference>
-                <cbc:ID>{{ det.docReferencia.nroDoc }}</cbc:ID>
-                <cbc:DocumentTypeCode>{{ det.docReferencia.tipoDoc }}</cbc:DocumentTypeCode>
+                <cbc:ID>{{ det.docAfectado.numero }}</cbc:ID>
+                <cbc:DocumentTypeCode>{{ det.docAfectado.tipo }}</cbc:DocumentTypeCode>
             </cac:InvoiceDocumentReference>
         </cac:BillingReference>
         {% endif %}
         {% if det.percepcion %}
         {% set perc = det.percepcion %}
         <sac:SUNATPerceptionSummaryDocumentReference>
-            <sac:SUNATPerceptionSystemCode>{{ perc.codReg }}</sac:SUNATPerceptionSystemCode>
+            <sac:SUNATPerceptionSystemCode>{{ perc.regimen }}</sac:SUNATPerceptionSystemCode>
             <sac:SUNATPerceptionPercent>{{ perc.tasa|n_format }}</sac:SUNATPerceptionPercent>
-            <cbc:TotalInvoiceAmount currencyID="PEN">{{ perc.mto|n_format }}</cbc:TotalInvoiceAmount>
-            <sac:SUNATTotalCashed currencyID="PEN">{{ perc.mtoTotal|n_format }}</sac:SUNATTotalCashed>
-            <cbc:TaxableAmount currencyID="PEN">{{ perc.mtoBase|n_format }}</cbc:TaxableAmount>
+            <cbc:TotalInvoiceAmount currencyID="PEN">{{ perc.monto|n_format }}</cbc:TotalInvoiceAmount>
+            <sac:SUNATTotalCashed currencyID="PEN">{{ perc.total|n_format }}</sac:SUNATTotalCashed>
+            <cbc:TaxableAmount currencyID="PEN">{{ perc.base|n_format }}</cbc:TaxableAmount>
         </sac:SUNATPerceptionSummaryDocumentReference>
         {% endif %}
         <cac:Status>
-            <cbc:ConditionCode>{{ det.estado }}</cbc:ConditionCode>
+            <cbc:ConditionCode>{{ det.operacion }}</cbc:ConditionCode>
         </cac:Status>
         <sac:TotalAmount currencyID="{{ doc.moneda }}">{{ det.total|n_format }}</sac:TotalAmount>
-        {% if det.mtoOperGravadas is not null  %}
+        {% if det.totalGravadas is not null  %}
         <sac:BillingPayment>
-            <cbc:PaidAmount currencyID="{{ doc.moneda }}">{{ det.mtoOperGravadas|n_format }}</cbc:PaidAmount>
+            <cbc:PaidAmount currencyID="{{ doc.moneda }}">{{ det.totalGravadas|n_format }}</cbc:PaidAmount>
             <cbc:InstructionID>01</cbc:InstructionID>
         </sac:BillingPayment>
         {% endif %}
-        {% if det.mtoOperExoneradas  %}
+        {% if det.totalExoneradas  %}
         <sac:BillingPayment>
-            <cbc:PaidAmount currencyID="{{ doc.moneda }}">{{ det.mtoOperExoneradas|n_format }}</cbc:PaidAmount>
+            <cbc:PaidAmount currencyID="{{ doc.moneda }}">{{ det.totalExoneradas|n_format }}</cbc:PaidAmount>
             <cbc:InstructionID>02</cbc:InstructionID>
         </sac:BillingPayment>
         {% endif %}
-        {% if det.mtoOperInafectas %}
+        {% if det.totalInafectas %}
         <sac:BillingPayment>
-            <cbc:PaidAmount currencyID="{{ doc.moneda }}">{{ det.mtoOperInafectas|n_format }}</cbc:PaidAmount>
+            <cbc:PaidAmount currencyID="{{ doc.moneda }}">{{ det.totalInafectas|n_format }}</cbc:PaidAmount>
             <cbc:InstructionID>03</cbc:InstructionID>
         </sac:BillingPayment>
         {% endif %}
-        {% if det.mtoOperExportacion %}
+        {% if det.totalExportacion %}
         <sac:BillingPayment>
-            <cbc:PaidAmount currencyID="{{ doc.moneda }}">{{ det.mtoOperExportacion|n_format }}</cbc:PaidAmount>
+            <cbc:PaidAmount currencyID="{{ doc.moneda }}">{{ det.totalExportacion|n_format }}</cbc:PaidAmount>
             <cbc:InstructionID>04</cbc:InstructionID>
         </sac:BillingPayment>
         {% endif %}
         {# 05-Gratuitas: desactivado por SUNAT desde 2027-01-01, reemplazado por 06, 07, 08 y 09 #}
-        {% if det.mtoOperGratuitas %}
+        {% if det.totalGratuitas %}
         <sac:BillingPayment>
-            <cbc:PaidAmount currencyID="{{ doc.moneda }}">{{ det.mtoOperGratuitas|n_format }}</cbc:PaidAmount>
+            <cbc:PaidAmount currencyID="{{ doc.moneda }}">{{ det.totalGratuitas|n_format }}</cbc:PaidAmount>
             <cbc:InstructionID>05</cbc:InstructionID>
         </sac:BillingPayment>
         {% endif %}
         {% set gra = det.gratuitas %}
         {% if gra %}
-        {% for code, mto in {'06': gra.mtoGravadas, '07': gra.mtoExoneradas, '08': gra.mtoInafectas, '09': gra.mtoExportacion} %}
+        {% for code, mto in {'06': gra.gravadas, '07': gra.exoneradas, '08': gra.inafectas, '09': gra.exportacion} %}
         {% if mto %}
         <sac:BillingPayment>
             <cbc:PaidAmount currencyID="{{ doc.moneda }}">{{ mto|n_format }}</cbc:PaidAmount>
@@ -103,14 +104,14 @@
         {% endif %}
         {% endfor %}
         {% endif %}
-        {% if det.mtoOtrosCargos %}
+        {% if det.otrosCargos %}
         <cac:AllowanceCharge>
             <cbc:ChargeIndicator>true</cbc:ChargeIndicator>
-            <cbc:Amount currencyID="{{ doc.moneda }}">{{ det.mtoOtrosCargos|n_format }}</cbc:Amount>
+            <cbc:Amount currencyID="{{ doc.moneda }}">{{ det.otrosCargos|n_format }}</cbc:Amount>
         </cac:AllowanceCharge>
         {% endif %}
-        {% if det.mtoIvap %}
-        {% set ivap = det.mtoIvap|n_format %}
+        {% if det.ivap %}
+        {% set ivap = det.ivap|n_format %}
         <cac:TaxTotal>
             <cbc:TaxAmount currencyID="{{ doc.moneda }}">{{ ivap }}</cbc:TaxAmount>
             <cac:TaxSubtotal>
@@ -125,7 +126,7 @@
             </cac:TaxSubtotal>
         </cac:TaxTotal>
         {% else %}
-        {% set igv = det.mtoIGV|n_format %}
+        {% set igv = det.igv|n_format %}
         <cac:TaxTotal>
             <cbc:TaxAmount currencyID="{{ doc.moneda }}">{{ igv }}</cbc:TaxAmount>
             <cac:TaxSubtotal>
@@ -143,8 +144,8 @@
             </cac:TaxSubtotal>
         </cac:TaxTotal>
         {% endif %}
-        {% if gra and gra.mtoIgv %}
-        {% set igvGra = gra.mtoIgv|n_format %}
+        {% if gra and gra.igv %}
+        {% set igvGra = gra.igv|n_format %}
         <cac:TaxTotal>
             <cbc:TaxAmount currencyID="{{ doc.moneda }}">{{ igvGra }}</cbc:TaxAmount>
             <cac:TaxSubtotal>
@@ -162,8 +163,8 @@
             </cac:TaxSubtotal>
         </cac:TaxTotal>
         {% endif %}
-        {% if det.mtoISC %}
-        {% set isc = det.mtoISC|n_format %}
+        {% if det.isc %}
+        {% set isc = det.isc|n_format %}
         <cac:TaxTotal>
             <cbc:TaxAmount currencyID="{{ doc.moneda }}">{{ isc }}</cbc:TaxAmount>
             <cac:TaxSubtotal>
@@ -178,8 +179,8 @@
             </cac:TaxSubtotal>
         </cac:TaxTotal>
         {% endif %}
-        {% if det.mtoOtrosTributos %}
-        {% set oth = det.mtoOtrosTributos|n_format %}
+        {% if det.otrosTributos %}
+        {% set oth = det.otrosTributos|n_format %}
         <cac:TaxTotal>
             <cbc:TaxAmount currencyID="{{ doc.moneda }}">{{ oth }}</cbc:TaxAmount>
             <cac:TaxSubtotal>
@@ -194,8 +195,8 @@
             </cac:TaxSubtotal>
         </cac:TaxTotal>
         {% endif %}
-        {% if det.mtoIcbper %}
-            {% set icbper = det.mtoIcbper|n_format %}
+        {% if det.icbper %}
+            {% set icbper = det.icbper|n_format %}
             <cac:TaxTotal>
                 <cbc:TaxAmount currencyID="{{ doc.moneda }}">{{ icbper }}</cbc:TaxAmount>
                 <cac:TaxSubtotal>

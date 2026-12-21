@@ -44,32 +44,32 @@ class DespatchParserTest extends TestCase
             }],
             'autorizaciones, contenedores, georreferencia y GTIN' => [function (Despatch $despatch) {
                 $envio = $despatch->getEnvio();
-                $envio->setAutorizacion((new Autorizacion())->setNumero('AUT-REM-2026-01')->setCodEmisor('06'))
+                $envio->setAutorizacionRemitente((new Autorizacion())->setNumero('AUT-REM-2026-01')->setEntidad('06'))
                     ->setContenedores([
                         (new Contenedor())->setNumero('MSKU1234567')->setPrecinto('PE45879'),
                         (new Contenedor())->setNumero('TGHU7654321'),
                     ]);
-                $envio->getTransportista()->setAutorizacion((new Autorizacion())->setNumero('AUT-TRA-77')->setCodEmisor('10'));
+                $envio->getTransportista()->setAutorizacion((new Autorizacion())->setNumero('AUT-TRA-77')->setEntidad('10'));
                 $envio->getPartida()->setLatitud(-12.04637)->setLongitud(-77.04279412);
                 $envio->getLlegada()->setLatitud(-16.409047)->setLongitud(-71.537451);
-                $despatch->getDetails()[0]->setCodProdGS1('7750182000014');
+                $despatch->getItems()[0]->setGtin('7750182000014');
             }],
             'transportista con puerto' => [function (Despatch $despatch) {
                 $despatch->setTipoDoc('31')
                     ->setSerie('V001')
-                    ->setTercero(null)
+                    ->setProveedor(null)
                     ->setComprador(null)
-                    ->setAddDocs(null)
+                    ->setDocsRelacionados(null)
                     ->setObservacion(null);
                 $despatch->getEnvio()
                     ->setAeropuerto(null)
                     ->setPuerto((new Puerto())->setCodigo('CLL')->setNombre('Callao'))
-                    ->setFecEntregaBienes(new DateTime('2026-11-30'))
+                    ->setFechaEntrega(new DateTime('2026-11-30'))
                     ->setIndicadores(null)
                     ->setPesoItems(null)
                     ->setSustentoPeso(null)
-                    ->setNumBultos(null)
-                    ->setDesTraslado(null)
+                    ->setBultos(null)
+                    ->setMotivo(null)
                     ->setContenedores(null);
             }],
         ];
@@ -87,33 +87,33 @@ class DespatchParserTest extends TestCase
         $this->assertSame(['09', 'T001', '123'], [$parsed->getTipoDoc(), $parsed->getSerie(), $parsed->getCorrelativo()]);
         // greenter/xml escribe las fechas en la hora de Perú; el parser las lee en esa misma zona.
         $this->assertSame('2026-11-30 10:15:30 America/Lima', $parsed->getFechaEmision()->format('Y-m-d H:i:s e'));
-        $this->assertSame($despatch->getCompany()->getRuc(), $parsed->getCompany()->getRuc());
+        $this->assertSame($despatch->getEmisor()->getRuc(), $parsed->getEmisor()->getRuc());
         $this->assertSame(['6', '20000000004', 'EMPRESA SAC'], [
-            $parsed->getComprador()->getTipoDoc(), $parsed->getComprador()->getNumDoc(), $parsed->getComprador()->getRznSocial(),
+            $parsed->getComprador()->getTipoDoc(), $parsed->getComprador()->getNumDoc(), $parsed->getComprador()->getRazonSocial(),
         ]);
         $this->assertSame(['F001-1', '01', 'Factura', '20111111110'], [
-            $parsed->getAddDocs()[0]->getNro(), $parsed->getAddDocs()[0]->getTipo(),
-            $parsed->getAddDocs()[0]->getTipoDesc(), $parsed->getAddDocs()[0]->getEmisor(),
+            $parsed->getDocsRelacionados()[0]->getNumero(), $parsed->getDocsRelacionados()[0]->getTipo(),
+            $parsed->getDocsRelacionados()[0]->getTipoDesc(), $parsed->getDocsRelacionados()[0]->getRucEmisor(),
         ]);
 
         $this->assertSame(['01', '01', 'VENTA ÚX', 12.5, 'KGM', 10.23, 2], [
-            $envio->getModTraslado(), $envio->getCodTraslado(), $envio->getDesTraslado(), $envio->getPesoTotal(),
-            $envio->getUndPesoTotal(), $envio->getPesoItems(), $envio->getNumBultos(),
+            $envio->getModalidad(), $envio->getCodMotivo(), $envio->getMotivo(), $envio->getPesoTotal(),
+            $envio->getUnidadPeso(), $envio->getPesoItems(), $envio->getBultos(),
         ]);
         $this->assertSame(['SUNAT_Envio_IndicadorTrasladoVehiculoM1L'], $envio->getIndicadores());
         $this->assertSame(['150101', 'AV LIMA', '00001', '20000000001'], [
-            $envio->getLlegada()->getUbigueo(), $envio->getLlegada()->getDireccion(),
+            $envio->getLlegada()->getUbigeo(), $envio->getLlegada()->getDireccion(),
             $envio->getLlegada()->getCodLocal(), $envio->getLlegada()->getRuc(),
         ]);
-        $this->assertSame('150203', $envio->getPartida()->getUbigueo());
-        $this->assertSame(['20000000002', '100101'], [$envio->getTransportista()->getNumDoc(), $envio->getTransportista()->getNroMtc()]);
+        $this->assertSame('150203', $envio->getPartida()->getUbigeo());
+        $this->assertSame(['20000000002', '100101'], [$envio->getTransportista()->getNumDoc(), $envio->getTransportista()->getRegistroMtc()]);
         $this->assertSame(['Principal', '01', '00000011', 'Juan', 'Perez', 'AAAAA'], [
-            $envio->getChoferes()[0]->getTipo(), $envio->getChoferes()[0]->getTipoDoc(), $envio->getChoferes()[0]->getNroDoc(),
-            $envio->getChoferes()[0]->getNombres(), $envio->getChoferes()[0]->getApellidos(), $envio->getChoferes()[0]->getLicencia(),
+            $envio->getConductores()[0]->getTipo(), $envio->getConductores()[0]->getTipoDoc(), $envio->getConductores()[0]->getNumDoc(),
+            $envio->getConductores()[0]->getNombres(), $envio->getConductores()[0]->getApellidos(), $envio->getConductores()[0]->getLicencia(),
         ]);
         $this->assertSame(['AAA-111', '1111', '2222', '000001'], [
-            $envio->getVehiculo()->getPlaca(), $envio->getVehiculo()->getNroCirculacion(),
-            $envio->getVehiculo()->getNroAutorizacion(), $envio->getVehiculo()->getCodEmisor(),
+            $envio->getVehiculo()->getPlaca(), $envio->getVehiculo()->getTarjetaCirculacion(),
+            $envio->getVehiculo()->getAutorizacion()->getNumero(), $envio->getVehiculo()->getAutorizacion()->getEntidad(),
         ]);
         $this->assertSame('BBB-111', $envio->getVehiculo()->getSecundarios()[0]->getPlaca());
         $this->assertNull($envio->getVehiculo()->getSecundarios()[0]->getSecundarios());
@@ -124,12 +124,12 @@ class DespatchParserTest extends TestCase
         $this->assertContainsOnlyInstancesOf(Contenedor::class, $envio->getContenedores());
         $this->assertSame(['1', '0000001'], [$envio->getContenedores()[0]->getNumero(), $envio->getContenedores()[0]->getPrecinto()]);
 
-        $detail = $parsed->getDetails()[1];
+        $detail = $parsed->getItems()[1];
         $this->assertSame([0.1234567891, 'KGM', 'PROD 2', 'PROD2', 'P002'], [
-            $detail->getCantidad(), $detail->getUnidad(), $detail->getDescripcion(), $detail->getCodigo(), $detail->getCodProdSunat(),
+            $detail->getCantidad(), $detail->getUnidad(), $detail->getDescripcion(), $detail->getCodigo(), $detail->getCodSunat(),
         ]);
         $this->assertSame(['CONCEPTO', '01', 'TEST'], [
-            $detail->getAtributos()[0]->getName(), $detail->getAtributos()[0]->getCode(), $detail->getAtributos()[0]->getValue(),
+            $detail->getAtributos()[0]->getNombre(), $detail->getAtributos()[0]->getCodigo(), $detail->getAtributos()[0]->getValor(),
         ]);
     }
 
@@ -169,9 +169,9 @@ class DespatchParserTest extends TestCase
         $this->assertSame('2026-11-30 00:00:00', $minimal->getFechaEmision()->format('Y-m-d H:i:s'));
         $this->assertNull($minimal->getEnvio());
         $this->assertNull($minimal->getDestinatario());
-        $this->assertNull($minimal->getAddDocs());
-        $this->assertNull($minimal->getDetails()[0]->getCantidad());
-        $this->assertNull($minimal->getDetails()[0]->getAtributos());
+        $this->assertNull($minimal->getDocsRelacionados());
+        $this->assertNull($minimal->getItems()[0]->getCantidad());
+        $this->assertNull($minimal->getItems()[0]->getAtributos());
 
         /** @var Despatch $partial */
         $partial = $parser->parse($this->minimalXml(
@@ -179,11 +179,11 @@ class DespatchParserTest extends TestCase
         ));
         $envio = $partial->getEnvio();
         $this->assertNull($envio->getTransportista());
-        $this->assertNull($envio->getFecTraslado());
-        $this->assertNull($envio->getChoferes()[0]->getNroDoc());
+        $this->assertNull($envio->getFechaTraslado());
+        $this->assertNull($envio->getConductores()[0]->getNumDoc());
         $this->assertNull($envio->getLlegada());
         $this->assertNull($envio->getPartida());
-        $this->assertNull($envio->getAutorizacion());
+        $this->assertNull($envio->getAutorizacionRemitente());
         $this->assertNull($envio->getVehiculo());
         $this->assertNull($envio->getPesoTotal());
 
@@ -193,7 +193,7 @@ class DespatchParserTest extends TestCase
         ));
         $this->assertNull($otherLocation->getEnvio()->getPuerto());
         $this->assertNull($otherLocation->getEnvio()->getAeropuerto());
-        $this->assertNull($otherLocation->getEnvio()->getModTraslado());
+        $this->assertNull($otherLocation->getEnvio()->getModalidad());
     }
 
     public function testFromDocument(): void

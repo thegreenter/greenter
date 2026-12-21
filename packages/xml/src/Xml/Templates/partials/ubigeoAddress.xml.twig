@@ -1,7 +1,7 @@
 {# Dirección con ubigeo (cac:Address) de la variable addr: entrega y ubicación del adquirente. #}
 <cac:Address>
-    {% if addr.ubigueo %}
-        <cbc:ID>{{ addr.ubigueo }}</cbc:ID>
+    {% if addr.ubigeo %}
+        <cbc:ID>{{ addr.ubigeo }}</cbc:ID>
     {% endif %}
     {% if addr.urbanizacion %}
         <cbc:CitySubdivisionName>{{ addr.urbanizacion }}</cbc:CitySubdivisionName>
@@ -21,6 +21,6 @@
         </cac:AddressLine>
     {% endif %}
     <cac:Country>
-        <cbc:IdentificationCode listID="ISO 3166-1" listAgencyName="United Nations Economic Commission for Europe" listName="Country">{{ addr.codigoPais }}</cbc:IdentificationCode>
+        <cbc:IdentificationCode listID="ISO 3166-1" listAgencyName="United Nations Economic Commission for Europe" listName="Country">{{ addr.pais }}</cbc:IdentificationCode>
     </cac:Country>
 </cac:Address>

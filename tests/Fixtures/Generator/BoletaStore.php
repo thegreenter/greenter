@@ -36,37 +36,37 @@ class BoletaStore implements DocumentGeneratorInterface
             ->setSerie('B001')
             ->setCorrelativo('1')
             ->setFechaEmision(new DateTime())
-            ->setTipoMoneda('PEN')
-            ->setCompany($this->shared->getCompany())
-            ->setClient($this->shared->getClientPerson())
-            ->setMtoOperGravadas(100)
-            ->setMtoIGV(18)
+            ->setMoneda('PEN')
+            ->setEmisor($this->shared->getCompany())
+            ->setCliente($this->shared->getClientPerson())
+            ->setTotalGravadas(100)
+            ->setIgv(18)
             ->setTotalImpuestos(18)
             ->setValorVenta(100)
-            ->setSubTotal(118)
-            ->setMtoImpVenta(118)
+            ->setPrecioVenta(118)
+            ->setTotal(118)
         ;
 
         $item1 = new SaleDetail();
-        $item1->setCodProducto('C023')
+        $item1->setCodigo('C023')
             ->setUnidad('NIU')
             ->setCantidad(2)
             ->setDescripcion('PROD 1')
-            ->setMtoBaseIgv(100)
+            ->setBaseIgv(100)
             ->setPorcentajeIgv(18)
             ->setIgv(18)
-            ->setTipAfeIgv('10')
+            ->setAfectacionIgv('10')
             ->setTotalImpuestos(18)
-            ->setMtoValorVenta(100)
-            ->setMtoValorUnitario(50)
-            ->setMtoPrecioUnitario(59);
+            ->setValorVenta(100)
+            ->setValorUnitario(50)
+            ->setPrecioUnitario(59);
 
         $legend = (new Legend())
-            ->setCode('1000')
-            ->setValue('SON CIENTO DIECIOCHO CON 00/100 SOLES');
+            ->setCodigo('1000')
+            ->setValor('SON CIENTO DIECIOCHO CON 00/100 SOLES');
 
         return $invoice
-            ->setDetails([$item1])
-            ->setLegends([$legend]);
+            ->setItems([$item1])
+            ->setLeyendas([$legend]);
     }
 }

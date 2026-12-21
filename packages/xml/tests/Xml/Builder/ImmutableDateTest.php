@@ -27,8 +27,8 @@ class ImmutableDateTest extends TestCase
         /** @var Despatch $despatch */
         $despatch = $this->createDocument(DespatchStore::class);
         $despatch->getEnvio()
-            ->setFecTraslado($this->date('2026-11-30'))
-            ->setFecEntregaBienes($this->date('2026-12-01'));
+            ->setFechaTraslado($this->date('2026-11-30'))
+            ->setFechaEntrega($this->date('2026-12-01'));
 
         $xml = (string)(new DespatchBuilder(['cache' => false]))->build($despatch);
 
@@ -39,13 +39,13 @@ class ImmutableDateTest extends TestCase
     {
         /** @var Invoice $invoice */
         $invoice = $this->createDocument(InvoiceFullStore::class);
-        $invoice->getDetails()[0]->setAtributos([
+        $invoice->getItems()[0]->setAtributos([
             (new DetailAttribute())
-                ->setCode('3050')
-                ->setName('Fecha de inicio')
-                ->setFecInicio($this->date('2026-11-29'))
+                ->setCodigo('3050')
+                ->setNombre('Fecha de inicio')
+                ->setFechaInicio($this->date('2026-11-29'))
                 ->setHoraInicio($this->date('2026-11-29 10:30:00'))
-                ->setFecFin($this->date('2026-12-29')),
+                ->setFechaFin($this->date('2026-12-29')),
         ]);
 
         $xml = (string)(new InvoiceBuilder(['cache' => false]))->build($invoice);

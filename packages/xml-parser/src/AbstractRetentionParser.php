@@ -9,7 +9,7 @@ use DOMElement;
 use Greenter\Model\Client\Client;
 use Greenter\Model\Company\Address;
 use Greenter\Model\Company\Company;
-use Greenter\Model\Retention\Exchange;
+use Greenter\Model\Retention\ExchangeRate;
 use Greenter\Model\Retention\Payment;
 use Greenter\Parser\DocumentParserInterface;
 use Greenter\XmlUtils\XPathReader;
@@ -70,7 +70,7 @@ abstract class AbstractRetentionParser implements DocumentParserInterface
             ->setRuc($xml->getValue('cac:PartyIdentification/cbc:ID', $party))
             ->setNombreComercial($xml->getValue('cac:PartyName/cbc:Name', $party))
             ->setRazonSocial($xml->getValue('cac:PartyLegalEntity/cbc:RegistrationName', $party))
-            ->setAddress($this->getAddress($party));
+            ->setDomicilio($this->getAddress($party));
     }
 
     protected function getProveedor(): Client
@@ -83,8 +83,8 @@ abstract class AbstractRetentionParser implements DocumentParserInterface
             ->setTipoDoc($id !== null ? $id->getAttribute('schemeID') : null)
             ->setNumDoc($id !== null ? $id->nodeValue : null)
             ->setNombreComercial($xml->getValue('cac:PartyName/cbc:Name', $party))
-            ->setRznSocial($xml->getValue('cac:PartyLegalEntity/cbc:RegistrationName', $party))
-            ->setAddress($this->getAddress($party));
+            ->setRazonSocial($xml->getValue('cac:PartyLegalEntity/cbc:RegistrationName', $party))
+            ->setDomicilio($this->getAddress($party));
     }
 
     protected function getAmount(string $query, ?DOMElement $context = null): ?float
@@ -95,7 +95,7 @@ abstract class AbstractRetentionParser implements DocumentParserInterface
     /**
      * Documento relacionado: tipo, número, fecha de emisión, importe total y moneda.
      *
-     * @return array{tipoDoc: string|null, numDoc: string|null, fechaEmision: DateTime|null, impTotal: float|null, moneda: string|null}
+     * @return array{tipoDoc: string|null, numDoc: string|null, fechaEmision: DateTime|null, total: float|null, moneda: string|null}
      */
     protected function getReference(DOMElement $node): array
     {
@@ -107,7 +107,7 @@ abstract class AbstractRetentionParser implements DocumentParserInterface
             'tipoDoc' => $id !== null ? $id->getAttribute('schemeID') : null,
             'numDoc' => $id !== null ? $id->nodeValue : null,
             'fechaEmision' => $this->toDate($xml->getValue('cbc:IssueDate', $node)),
-            'impTotal' => $total !== null ? $this->toFloat($total->nodeValue) : null,
+            'total' => $total !== null ? $this->toFloat($total->nodeValue) : null,
             'moneda' => $total !== null ? $total->getAttribute('currencyID') : null,
         ];
     }
@@ -129,11 +129,11 @@ abstract class AbstractRetentionParser implements DocumentParserInterface
         return (new Payment())
             ->setNumero($this->toInt($xml->getValue('cbc:ID', $pay)))
             ->setMoneda($amount !== null ? $amount->getAttribute('currencyID') : null)
-            ->setImporte($amount !== null ? $this->toFloat($amount->nodeValue) : null)
+            ->setMonto($amount !== null ? $this->toFloat($amount->nodeValue) : null)
             ->setFecha($this->toDate($xml->getValue('cbc:PaidDate', $pay)));
     }
 
-    protected function getTipoCambio(DOMElement $information): ?Exchange
+    protected function getTipoCambio(DOMElement $information): ?ExchangeRate
     {
         $xml = $this->reader;
         $node = $xml->getNode('cac:ExchangeRate', $information);
@@ -141,9 +141,9 @@ abstract class AbstractRetentionParser implements DocumentParserInterface
             return null;
         }
 
-        return (new Exchange())
-            ->setMonedaRef($xml->getValue('cbc:SourceCurrencyCode', $node))
-            ->setMonedaObj($xml->getValue('cbc:TargetCurrencyCode', $node))
+        return (new ExchangeRate())
+            ->setMonedaOrigen($xml->getValue('cbc:SourceCurrencyCode', $node))
+            ->setMonedaDestino($xml->getValue('cbc:TargetCurrencyCode', $node))
             ->setFactor($this->toFloat($xml->getValue('cbc:CalculationRate', $node)))
             ->setFecha($this->toDate($xml->getValue('cbc:Date', $node)));
     }
@@ -162,12 +162,12 @@ abstract class AbstractRetentionParser implements DocumentParserInterface
         }
 
         return (new Address())
-            ->setUbigueo($xml->getValue('cbc:ID', $node))
+            ->setUbigeo($xml->getValue('cbc:ID', $node))
             ->setDireccion($xml->getValue('cbc:StreetName', $node))
             ->setUrbanizacion($xml->getValue('cbc:CitySubdivisionName', $node))
             ->setProvincia($xml->getValue('cbc:CityName', $node))
             ->setDepartamento($xml->getValue('cbc:CountrySubentity', $node))
             ->setDistrito($xml->getValue('cbc:District', $node))
-            ->setCodigoPais($xml->getValue('cac:Country/cbc:IdentificationCode', $node));
+            ->setPais($xml->getValue('cac:Country/cbc:IdentificationCode', $node));
     }
 }

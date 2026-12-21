@@ -47,11 +47,11 @@ class InvoiceParser extends AbstractSaleParser
         $type = $xml->getNode('cbc:InvoiceTypeCode');
         $invoice->setTipoDoc($type !== null ? $type->nodeValue : null)
             ->setTipoOperacion($type !== null && $type->hasAttribute('listID') ? $type->getAttribute('listID') : null)
-            ->setFecVencimiento($this->getDate('cbc:DueDate'))
+            ->setFechaVencimiento($this->getDate('cbc:DueDate'))
             ->setObservacion($xml->getValue('cbc:Note[not(@languageLocaleID)]'))
             ->setAnticipos($this->getAnticipos())
             ->setAgenteVentas($this->getAgenteVentas())
-            ->setSeller($this->getParty($xml->getNode('cac:SellerSupplierParty/cac:Party')))
+            ->setVendedor($this->getParty($xml->getNode('cac:SellerSupplierParty/cac:Party')))
             ->setDireccionEntrega($this->getAddress($xml->getNode('cac:Delivery/cac:DeliveryLocation/cac:Address')))
             ->setDireccionDestino($this->getAddress($xml->getNode('cac:AccountingCustomerParty/cac:Party/cac:PhysicalLocation/cac:Address')))
             ->setIncoterm($xml->getValue('cac:DeliveryTerms/cbc:ID'))
@@ -64,8 +64,8 @@ class InvoiceParser extends AbstractSaleParser
         $total = $xml->getNode('cac:LegalMonetaryTotal');
         $this->loadMonetaryTotal($invoice, $total);
         $invoice->setValorVenta($this->getFloat('cbc:LineExtensionAmount', $total))
-            ->setSubTotal($this->getFloat('cbc:TaxInclusiveAmount', $total))
-            ->setSumOtrosDescuentos($this->getFloat('cbc:AllowanceTotalAmount', $total))
+            ->setPrecioVenta($this->getFloat('cbc:TaxInclusiveAmount', $total))
+            ->setOtrosDescuentos($this->getFloat('cbc:AllowanceTotalAmount', $total))
             ->setTotalAnticipos($this->getFloat('cbc:PrepaidAmount', $total));
 
         return $invoice;
@@ -85,8 +85,8 @@ class InvoiceParser extends AbstractSaleParser
             $status = trim((string)$xml->getValue('cbc:DocumentStatusCode', $node));
             $payment = $xml->getNode('cac:PrepaidPayment[normalize-space(cbc:ID)="'.$status.'"]') ?? $payments->item($index);
             $anticipos[] = (new Prepayment())
-                ->setNroDocRel($xml->getValue('cbc:ID', $node))
-                ->setTipoDocRel($xml->getValue('cbc:DocumentTypeCode', $node))
+                ->setNumDoc($xml->getValue('cbc:ID', $node))
+                ->setTipoDoc($xml->getValue('cbc:DocumentTypeCode', $node))
                 ->setTotal($this->getFloat('cbc:PaidAmount', $payment));
         }
 
@@ -151,12 +151,12 @@ class InvoiceParser extends AbstractSaleParser
                 $node = $nodes[$perception];
                 unset($nodes[$perception]);
             }
-            $invoice->setPerception((new SalePerception())
-                ->setCodReg($node !== null ? $xml->getValue('cbc:AllowanceChargeReasonCode', $node) : null)
-                ->setPorcentaje($this->getFloat('cbc:MultiplierFactorNumeric', $node))
-                ->setMto($this->getFloat('cbc:Amount', $node))
-                ->setMtoBase($this->getFloat('cbc:BaseAmount', $node))
-                ->setMtoTotal($this->getFloat('cbc:Amount', $perceptionTotal)));
+            $invoice->setPercepcion((new SalePerception())
+                ->setRegimen($node !== null ? $xml->getValue('cbc:AllowanceChargeReasonCode', $node) : null)
+                ->setTasa($this->getFloat('cbc:MultiplierFactorNumeric', $node))
+                ->setMonto($this->getFloat('cbc:Amount', $node))
+                ->setBase($this->getFloat('cbc:BaseAmount', $node))
+                ->setTotal($this->getFloat('cbc:Amount', $perceptionTotal)));
         }
 
         $invoice->setCargos($this->getCharges($nodes, true))
@@ -172,7 +172,7 @@ class InvoiceParser extends AbstractSaleParser
         $transporte = new TransporteCargaReader($xml);
         foreach ($xml->getNodes('cac:InvoiceLine') as $index => $line) {
             $delivery = $xml->getNode('cac:Delivery', $line);
-            $detail = $invoice->getDetails()[$index] ?? null;
+            $detail = $invoice->getItems()[$index] ?? null;
             if ($delivery !== null && $detail instanceof SaleDetail) {
                 $detail->setTransporteCarga($transporte->read($delivery));
             }
