@@ -60,11 +60,11 @@ class InvoiceFullStore implements DocumentGeneratorInterface
                 ->setPorcentaje(9)
             )->setAnticipos([(new Prepayment())
                 ->setTotal(100)
-                ->setTipoDoc('02')
-                ->setNumDoc('F001-21'),
+                ->setTipo('02')
+                ->setNumero('F001-21'),
                 (new Prepayment())->setTotal(200)
-                    ->setTipoDoc('02')
-                    ->setNumDoc('F001-23')
+                    ->setTipo('02')
+                    ->setNumero('F001-23')
             ])->setTotalAnticipos(300)
             ->setDocsRelacionados([(new Document())
                 ->setTipo('01')

@@ -47,8 +47,8 @@
     {% if doc.anticipos %}
     {% for ant in doc.anticipos %}
     <cac:AdditionalDocumentReference>
-        <cbc:ID>{{ ant.numDoc }}</cbc:ID>
-        <cbc:DocumentTypeCode>{{ ant.tipoDoc }}</cbc:DocumentTypeCode>
+        <cbc:ID>{{ ant.numero }}</cbc:ID>
+        <cbc:DocumentTypeCode>{{ ant.tipo }}</cbc:DocumentTypeCode>
         <cbc:DocumentStatusCode>{{ loop.index }}</cbc:DocumentStatusCode>
         <cac:IssuerParty>
             <cac:PartyIdentification>

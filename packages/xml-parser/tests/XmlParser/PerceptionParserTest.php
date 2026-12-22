@@ -68,7 +68,7 @@ class PerceptionParserTest extends TestCase
 
         // Sin sac:SUNATPerceptionInformation los datos de la percepción quedan en null.
         $nota = $parsed->getItems()[2];
-        $this->assertSame(['07', 'FC01-1'], [$nota->getTipoDoc(), $nota->getNumDoc()]);
+        $this->assertSame(['07', 'FC01-1'], [$nota->getTipoDoc(), $nota->getNumero()]);
         $this->assertNull($nota->getPercibido());
         $this->assertNull($nota->getNetoCobrar());
         $this->assertNull($nota->getFechaPercepcion());
@@ -91,7 +91,7 @@ class PerceptionParserTest extends TestCase
 
         foreach ($obj->getItems() as $detail) {
             $this->assertNotEmpty($detail->getTipoDoc());
-            $this->assertNotEmpty($detail->getNumDoc());
+            $this->assertNotEmpty($detail->getNumero());
             $this->assertNotNull($detail->getFechaEmision());
             $cobro = $detail->getCobro();
             $this->assertNotNull($cobro);
@@ -132,7 +132,7 @@ class PerceptionParserTest extends TestCase
                 ->setProvincia('CUSCO')->setDepartamento('CUSCO REGIÓN')->setDistrito('CUSCO'));
         $perception->setItems(array_merge($perception->getItems(), [(new PerceptionDetail())
             ->setTipoDoc('07')
-            ->setNumDoc('FC01-1')
+            ->setNumero('FC01-1')
             ->setFechaEmision(new DateTime('2026-11-29', $lima))
             ->setMoneda('PEN')
             ->setTotal(-50)]));

@@ -367,6 +367,11 @@ Criterios:
   `rznSocial` => `razonSocial`); `fec` pasa a `fecha`.
 - El mismo dato tiene el mismo nombre en todos los modelos (`igv`, `isc`, `baseIsc`, `razonSocial`, `moneda`, `items`).
 - Un código lleva `cod` y su texto el nombre sin prefijo (`codMotivo` y `motivo`).
+- Tipo y número de un documento: `tipo` y `numero` en los documentos referenciados (`Document`, `AdditionalDoc`,
+  `Prepayment`); `tipoDoc` en los comprobantes y en las líneas que representan un comprobante (`BaseSale`,
+  `SummaryDetail`, `VoidedDetail`, `RetentionDetail`, `PerceptionDetail`), con `numero` si el número va completo
+  (serie-correlativo) o `serie` y `correlativo` si van por separado; `tipoDoc` y `numDoc` solo para el documento de
+  identidad (catálogo 06: `Client`, `Driver`, `Transportist`).
 - Ningún nombre anterior se reutiliza con otro significado. Por ejemplo, en `Summary` la fecha del resumen
   (`cbc:IssueDate`) se llamaba `fecResumen` y pasa a `fechaEmision`; la de los documentos (`cbc:ReferenceDate`) se
   llamaba `fecGeneracion` y pasa a `fechaDocumentos`.
@@ -455,8 +460,8 @@ parsers de `greenter/xml-parser` cambian igual.
 | `DetailAttribute` | `value` | `valor` |
 | `DetailAttribute` | `fecInicio` | `fechaInicio` |
 | `DetailAttribute` | `fecFin` | `fechaFin` |
-| `Prepayment` | `tipoDocRel` | `tipoDoc` |
-| `Prepayment` | `nroDocRel` | `numDoc` |
+| `Prepayment` | `tipoDocRel` | `tipo` |
+| `Prepayment` | `nroDocRel` | `numero` |
 | `Detraction` | `percent` | `porcentaje` |
 | `Detraction` | `mount` | `monto` |
 | `Detraction` | `ctaBanco` | `cuenta` |
@@ -527,6 +532,7 @@ parsers de `greenter/xml-parser` cambian igual.
 | `Retention` | `impRetenido` | `totalRetenido` |
 | `Retention` | `impPagado` | `totalPagado` |
 | `Retention` | `details` | `items` |
+| `RetentionDetail` | `numDoc` | `numero` |
 | `RetentionDetail` | `impTotal` | `total` |
 | `RetentionDetail` | `impRetenido` | `retenido` |
 | `RetentionDetail` | `impPagar` | `netoPagar` |
@@ -535,6 +541,7 @@ parsers de `greenter/xml-parser` cambian igual.
 | `Perception` | `impPercibido` | `totalPercibido` |
 | `Perception` | `impCobrado` | `totalCobrado` |
 | `Perception` | `details` | `items` |
+| `PerceptionDetail` | `numDoc` | `numero` |
 | `PerceptionDetail` | `impTotal` | `total` |
 | `PerceptionDetail` | `impPercibido` | `percibido` |
 | `PerceptionDetail` | `impCobrar` | `netoCobrar` |
@@ -608,6 +615,9 @@ $vehicle->setAutorizacion((new Autorizacion())->setNumero('2222')->setEntidad('0
 En el resumen diario, el adquirente se valida con las reglas del resumen (tipo de documento de hasta 1 carácter,
 número de hasta 20 y razón social de 3 a 250, todos opcionales), no con las de `ClientLoader`. Sin adquirente,
 `setCliente(null)`.
+
+`NoteParser` (`greenter/xml-parser`) deja `docAfectado` en `null` si el XML no informa el tipo ni el número del
+documento que se modifica.
 
 ## Propiedades tipadas en los modelos
 

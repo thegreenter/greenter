@@ -85,8 +85,8 @@ class InvoiceParser extends AbstractSaleParser
             $status = trim((string)$xml->getValue('cbc:DocumentStatusCode', $node));
             $payment = $xml->getNode('cac:PrepaidPayment[normalize-space(cbc:ID)="'.$status.'"]') ?? $payments->item($index);
             $anticipos[] = (new Prepayment())
-                ->setNumDoc($xml->getValue('cbc:ID', $node))
-                ->setTipoDoc($xml->getValue('cbc:DocumentTypeCode', $node))
+                ->setNumero($xml->getValue('cbc:ID', $node))
+                ->setTipo($xml->getValue('cbc:DocumentTypeCode', $node))
                 ->setTotal($this->getFloat('cbc:PaidAmount', $payment));
         }
 

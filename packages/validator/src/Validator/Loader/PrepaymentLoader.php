@@ -18,14 +18,14 @@ class PrepaymentLoader implements LoaderMetadataInterface
 {
     public function load(ClassMetadata $metadata)
     {
-        $metadata->addPropertyConstraints('tipoDoc', [
+        $metadata->addPropertyConstraints('tipo', [
             new Assert\NotBlank(),
             new Assert\Length(
                 min: 2,
                 max: 2,
             ),
         ]);
-        $metadata->addPropertyConstraints('numDoc', [
+        $metadata->addPropertyConstraints('numero', [
             new Assert\NotBlank(),
             new Assert\Length(max: 30),
         ]);

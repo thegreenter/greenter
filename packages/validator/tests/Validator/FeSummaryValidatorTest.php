@@ -44,6 +44,14 @@ class FeSummaryValidatorTest extends TestCase
         $this->assertEquals(1, count($errors));
     }
 
+    public function testValidateSummarySinCliente()
+    {
+        $summary = $this->getSummary();
+        $summary->getItems()[0]->setCliente(null);
+
+        $this->assertEquals(0, count($this->getValidator()->validate($summary)));
+    }
+
     public function testValidateSummaryClienteRazonSocial()
     {
         $summary = $this->getSummary();

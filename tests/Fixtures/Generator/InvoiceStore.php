@@ -48,12 +48,12 @@ class InvoiceStore implements DocumentGeneratorInterface
         $invoice = new Invoice();
         $invoice->setAnticipos([
             (new Prepayment())
-                ->setNumDoc('0001-211')
-                ->setTipoDoc('01')
+                ->setNumero('0001-211')
+                ->setTipo('01')
                 ->setTotal(100),
             (new Prepayment())
-                ->setNumDoc('0001-213')
-                ->setTipoDoc('01')
+                ->setNumero('0001-213')
+                ->setTipo('01')
                 ->setTotal(120),
         ]);
         $invoice

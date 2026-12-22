@@ -97,7 +97,7 @@ class CeRetentionValidatorTest extends TestCase
 
         $detail = new RetentionDetail();
         $detail->setTipoDoc('01')
-            ->setNumDoc('F001-1')
+            ->setNumero('F001-1')
             ->setFechaEmision(new \DateTime())
             ->setFechaRetencion(new \DateTime())
             ->setMoneda('PEN')

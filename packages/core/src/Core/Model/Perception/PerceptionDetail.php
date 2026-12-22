@@ -31,7 +31,7 @@ class PerceptionDetail
      *
      * @var string
      */
-    private ?string $numDoc = null;
+    private ?string $numero = null;
 
     /**
      * Fecha de Emision del documento relacionado.
@@ -110,19 +110,19 @@ class PerceptionDetail
     /**
      * @return string
      */
-    public function getNumDoc(): ?string
+    public function getNumero(): ?string
     {
-        return $this->numDoc;
+        return $this->numero;
     }
 
     /**
-     * @param string $numDoc
+     * @param string $numero
      *
      * @return PerceptionDetail
      */
-    public function setNumDoc(?string $numDoc): PerceptionDetail
+    public function setNumero(?string $numero): PerceptionDetail
     {
-        $this->numDoc = $numDoc;
+        $this->numero = $numero;
 
         return $this;
     }

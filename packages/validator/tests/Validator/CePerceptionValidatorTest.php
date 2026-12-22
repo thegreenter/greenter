@@ -119,7 +119,7 @@ class CePerceptionValidatorTest extends TestCase
 
         $perception->setItems([(new PerceptionDetail())
             ->setTipoDoc('01')
-            ->setNumDoc('F001-1')
+            ->setNumero('F001-1')
             ->setFechaEmision(new DateTime())
             ->setFechaPercepcion(new DateTime())
             ->setMoneda('PEN')

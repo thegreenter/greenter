@@ -58,7 +58,7 @@ class PerceptionStore implements DocumentGeneratorInterface
 
         $detail = new PerceptionDetail();
         $detail->setTipoDoc('01')
-            ->setNumDoc('F001-1')
+            ->setNumero('F001-1')
             ->setFechaEmision(new \DateTime())
             ->setFechaPercepcion(new \DateTime())
             ->setMoneda('PEN')
@@ -70,7 +70,7 @@ class PerceptionStore implements DocumentGeneratorInterface
 
         $detail2 = new PerceptionDetail();
         $detail2->setTipoDoc('01')
-            ->setNumDoc('F001-2')
+            ->setNumero('F001-2')
             ->setFechaEmision(new \DateTime())
             ->setFechaPercepcion(new \DateTime())
             ->setMoneda('PEN')

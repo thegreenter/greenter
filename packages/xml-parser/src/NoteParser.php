@@ -10,9 +10,11 @@ declare(strict_types=1);
 
 namespace Greenter\XmlParser;
 
+use DOMElement;
 use Greenter\Model\DocumentInterface;
-use Greenter\Model\Sale\Note;
 use Greenter\Model\Sale\Document;
+use Greenter\Model\Sale\Note;
+use Greenter\XmlUtils\XPathReader;
 
 /**
  * Nota de crédito y nota de débito UBL 2.1 (cbc:UBLVersionID 2.1).
@@ -39,10 +41,7 @@ class NoteParser extends AbstractSaleParser
         $discrepancy = $xml->getNode('cac:DiscrepancyResponse');
         $note->setCodMotivo($xml->getValue('cbc:ResponseCode', $discrepancy))
             ->setMotivo($xml->getValue('cbc:Description', $discrepancy))
-            ->setDocAfectado((new Document())
-                ->setTipo($xml->getValue('cac:BillingReference/cac:InvoiceDocumentReference/cbc:DocumentTypeCode'))
-                ->setNumero($xml->getValue('cac:BillingReference/cac:InvoiceDocumentReference/cbc:ID')
-                    ?? $xml->getValue('cbc:ReferenceID', $discrepancy)))
+            ->setDocAfectado($this->getDocAfectado($xml, $discrepancy))
             ->setDetraccion($this->getDetraccion());
 
         $total = $xml->getNode($isCredit ? 'cac:LegalMonetaryTotal' : 'cac:RequestedMonetaryTotal');
@@ -51,5 +50,20 @@ class NoteParser extends AbstractSaleParser
             ->setPrecioVenta($this->getFloat('cbc:TaxInclusiveAmount', $total));
 
         return $note;
+    }
+
+    /**
+     * Documento que se modifica (cac:BillingReference); null si el XML no informa tipo ni número.
+     */
+    private function getDocAfectado(XPathReader $xml, ?DOMElement $discrepancy): ?Document
+    {
+        $ref = 'cac:BillingReference/cac:InvoiceDocumentReference/';
+        $tipo = $xml->getValue($ref.'cbc:DocumentTypeCode');
+        $numero = $xml->getValue($ref.'cbc:ID') ?? $xml->getValue('cbc:ReferenceID', $discrepancy);
+        if ($tipo === null && $numero === null) {
+            return null;
+        }
+
+        return (new Document())->setTipo($tipo)->setNumero($numero);
     }
 }

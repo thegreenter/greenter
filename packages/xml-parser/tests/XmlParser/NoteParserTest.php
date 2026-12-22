@@ -106,6 +106,22 @@ class NoteParserTest extends TestCase
     }
 
     /**
+     * Sin cac:BillingReference ni cbc:ReferenceID no hay documento afectado; con solo cbc:ReferenceID se toma el número.
+     */
+    public function testDocAfectadoOpcional(): void
+    {
+        $xml = preg_replace('#<cac:BillingReference>.*?</cac:BillingReference>#s', '', $this->build($this->createNote()));
+
+        /** @var Note $parsed */
+        $parsed = (new NoteParser())->parse($xml);
+        $this->assertSame([null, 'F001-111'], [$parsed->getDocAfectado()->getTipo(), $parsed->getDocAfectado()->getNumero()]);
+
+        /** @var Note $parsed */
+        $parsed = (new NoteParser())->parse(preg_replace('#<cbc:ReferenceID>.*?</cbc:ReferenceID>#s', '', $xml));
+        $this->assertNull($parsed->getDocAfectado());
+    }
+
+    /**
      * Solo se soporta UBL 2.1.
      *
      * @dataProvider unsupportedProvider

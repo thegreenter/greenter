@@ -77,7 +77,7 @@ class RetentionParserTest extends TestCase
             $proveedor->getRazonSocial(), $proveedor->getNombreComercial()]);
 
         [$factura, $nota] = $parsed->getItems();
-        $this->assertSame(['01', 'F001-1', 'USD', 210.0, 10.0, 200.0], [$factura->getTipoDoc(), $factura->getNumDoc(),
+        $this->assertSame(['01', 'F001-1', 'USD', 210.0, 10.0, 200.0], [$factura->getTipoDoc(), $factura->getNumero(),
             $factura->getMoneda(), $factura->getTotal(), $factura->getRetenido(), $factura->getNetoPagar()]);
         $this->assertSame('2026-12-01', $factura->getFechaRetencion()->format('Y-m-d'));
         $this->assertSame(['USD', 'PEN', 3.756, '2026-12-01'], [$factura->getTipoCambio()->getMonedaOrigen(),
@@ -87,7 +87,7 @@ class RetentionParserTest extends TestCase
             $factura->getPago()->getMonto(), $factura->getPago()->getFecha()->format('Y-m-d')]);
 
         // Sin sac:SUNATRetentionInformation los datos de la retención quedan en null.
-        $this->assertSame(['07', 'FC01-1'], [$nota->getTipoDoc(), $nota->getNumDoc()]);
+        $this->assertSame(['07', 'FC01-1'], [$nota->getTipoDoc(), $nota->getNumero()]);
         $this->assertNull($nota->getRetenido());
         $this->assertNull($nota->getNetoPagar());
         $this->assertNull($nota->getFechaRetencion());
@@ -111,7 +111,7 @@ class RetentionParserTest extends TestCase
 
         foreach ($obj->getItems() as $detail) {
             $this->assertNotEmpty($detail->getTipoDoc());
-            $this->assertNotEmpty($detail->getNumDoc());
+            $this->assertNotEmpty($detail->getNumero());
             $this->assertNotNull($detail->getFechaEmision());
             $this->assertIsFloat($detail->getTotal());
             $pago = $detail->getPago();
@@ -159,7 +159,7 @@ class RetentionParserTest extends TestCase
                 ->setFecha(new DateTime('2026-12-01', $lima)));
         $nota = (new RetentionDetail())
             ->setTipoDoc('07')
-            ->setNumDoc('FC01-1')
+            ->setNumero('FC01-1')
             ->setFechaEmision(new DateTime('2026-11-29', $lima))
             ->setMoneda('PEN')
             ->setTotal(-50);

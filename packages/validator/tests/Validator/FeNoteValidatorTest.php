@@ -18,8 +18,8 @@ use Greenter\Model\Sale\Note;
 use Greenter\Model\Sale\PaymentTerms;
 use Greenter\Model\Sale\SaleDetail;
 use Greenter\Model\Sale\SalePerception;
-use PHPUnit\Framework\TestCase;
 use Greenter\Model\Sale\Document;
+use PHPUnit\Framework\TestCase;
 
 class FeNoteValidatorTest extends TestCase
 {
@@ -48,6 +48,21 @@ class FeNoteValidatorTest extends TestCase
         $errors = $validator->validate($note);
 
         $this->assertEquals(2, $errors->count());
+    }
+
+    public function testValidateDocAfectado()
+    {
+        $note = $this->getCreditNote()->setDocAfectado(null);
+        $errors = $this->getValidator()->validate($note);
+
+        $this->assertEquals(1, $errors->count());
+        $this->assertEquals('docAfectado', $errors->get(0)->getPropertyPath());
+
+        $note->setDocAfectado((new Document())->setTipo('01')->setNumero(''));
+        $errors = $this->getValidator()->validate($note);
+
+        $this->assertEquals(1, $errors->count());
+        $this->assertEquals('docAfectado.numero', $errors->get(0)->getPropertyPath());
     }
 
     private function getCreditNote(): Note

@@ -110,7 +110,7 @@
 	{% endif %}
 	{% for det in doc.items %}
 	<sac:SUNATPerceptionDocumentReference>
-		<cbc:ID schemeID="{{ det.tipoDoc }}">{{ det.numDoc }}</cbc:ID>
+		<cbc:ID schemeID="{{ det.tipoDoc }}">{{ det.numero }}</cbc:ID>
 		<cbc:IssueDate>{{ det.fechaEmision|date('Y-m-d') }}</cbc:IssueDate>
 		<cbc:TotalInvoiceAmount currencyID="{{ det.moneda }}">{{ det.total|n_format }}</cbc:TotalInvoiceAmount>
 		{% if det.cobro %}

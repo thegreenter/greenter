@@ -162,8 +162,8 @@ class InvoiceParserTest extends TestCase
 
         $this->assertSame(['01', 2.0, 3.0, 2.0, 4.0], [$parsed->getPercepcion()->getRegimen(), $parsed->getPercepcion()->getMonto(),
             $parsed->getPercepcion()->getBase(), $parsed->getPercepcion()->getTasa(), $parsed->getPercepcion()->getTotal()]);
-        $this->assertSame([['0001-211', '01', 100.0], ['0001-213', '01', 120.0]], array_map(fn ($ant) => [$ant->getNumDoc(),
-            $ant->getTipoDoc(), $ant->getTotal()], $parsed->getAnticipos()));
+        $this->assertSame([['0001-211', '01', 100.0], ['0001-213', '01', 120.0]], array_map(fn ($ant) => [$ant->getNumero(),
+            $ant->getTipo(), $ant->getTotal()], $parsed->getAnticipos()));
         $this->assertNull($parsed->getDocsRelacionados());
         $this->assertSame([['09', 'T001-213'], ['09', '001-442']], array_map(fn ($doc) => [$doc->getTipo(), $doc->getNumero()],
             $parsed->getGuias()));

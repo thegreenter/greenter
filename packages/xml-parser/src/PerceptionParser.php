@@ -58,7 +58,7 @@ class PerceptionParser extends AbstractRetentionParser
         $ref = $this->getReference($node);
         $detail = (new PerceptionDetail())
             ->setTipoDoc($ref['tipoDoc'])
-            ->setNumDoc($ref['numDoc'])
+            ->setNumero($ref['numero'])
             ->setFechaEmision($ref['fechaEmision'])
             ->setTotal($ref['total'])
             ->setMoneda($ref['moneda'])

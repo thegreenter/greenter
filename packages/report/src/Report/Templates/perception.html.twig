@@ -108,7 +108,7 @@
                         {% for det in doc.items %}
                         <tr class="border_top">
                             <td align="center">{{ det.tipoDoc|catalog('01') }}</td>
-                            <td align="center">{{ det.numDoc }}</td>
+                            <td align="center">{{ det.numero }}</td>
                             <td align="center">{{ det.fechaEmision|date('d/m/Y') }}</td>
                             <td align="center">{{ det.moneda }}</td>
                             <td align="center">{{ det.total|n_format }}</td>

@@ -20,7 +20,7 @@ class PerceptionDetailLoader implements LoaderMetadataInterface
             new Assert\NotBlank(),
             new Assert\Length(max: 2),
         ]);
-        $metadata->addPropertyConstraints('numDoc', [
+        $metadata->addPropertyConstraints('numero', [
             new Assert\NotBlank(),
             new Assert\Length(max: 13),
         ]);

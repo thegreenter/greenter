@@ -95,7 +95,7 @@ abstract class AbstractRetentionParser implements DocumentParserInterface
     /**
      * Documento relacionado: tipo, número, fecha de emisión, importe total y moneda.
      *
-     * @return array{tipoDoc: string|null, numDoc: string|null, fechaEmision: DateTime|null, total: float|null, moneda: string|null}
+     * @return array{tipoDoc: string|null, numero: string|null, fechaEmision: DateTime|null, total: float|null, moneda: string|null}
      */
     protected function getReference(DOMElement $node): array
     {
@@ -105,7 +105,7 @@ abstract class AbstractRetentionParser implements DocumentParserInterface
 
         return [
             'tipoDoc' => $id !== null ? $id->getAttribute('schemeID') : null,
-            'numDoc' => $id !== null ? $id->nodeValue : null,
+            'numero' => $id !== null ? $id->nodeValue : null,
             'fechaEmision' => $this->toDate($xml->getValue('cbc:IssueDate', $node)),
             'total' => $total !== null ? $this->toFloat($total->nodeValue) : null,
             'moneda' => $total !== null ? $total->getAttribute('currencyID') : null,

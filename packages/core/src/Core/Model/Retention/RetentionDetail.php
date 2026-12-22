@@ -29,7 +29,7 @@ class RetentionDetail
      *
      * @var string
      */
-    private ?string $numDoc = null;
+    private ?string $numero = null;
 
     /**
      * Fecha de Emision del documento relacionado.
@@ -108,19 +108,19 @@ class RetentionDetail
     /**
      * @return string
      */
-    public function getNumDoc(): ?string
+    public function getNumero(): ?string
     {
-        return $this->numDoc;
+        return $this->numero;
     }
 
     /**
-     * @param string $numDoc
+     * @param string $numero
      *
      * @return RetentionDetail
      */
-    public function setNumDoc(?string $numDoc): RetentionDetail
+    public function setNumero(?string $numero): RetentionDetail
     {
-        $this->numDoc = $numDoc;
+        $this->numero = $numero;
 
         return $this;
     }
