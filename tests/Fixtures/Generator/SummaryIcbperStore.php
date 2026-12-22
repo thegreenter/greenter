@@ -10,6 +10,7 @@ use Tests\Fixtures\SharedStore;
 use Greenter\Model\DocumentInterface;
 use Greenter\Model\Summary\Summary;
 use Greenter\Model\Summary\SummaryDetail;
+use Greenter\Model\Client\Client;
 
 class SummaryIcbperStore implements DocumentGeneratorInterface
 {
@@ -27,24 +28,23 @@ class SummaryIcbperStore implements DocumentGeneratorInterface
     {
         $detiail = new SummaryDetail();
         $detiail->setTipoDoc('03')
-            ->setSerieNro('B001-1')
-            ->setEstado('1')
-            ->setClienteTipo('1')
-            ->setClienteNro('00000000')
+            ->setNumero('B001-1')
+            ->setOperacion('1')
+            ->setCliente((new Client())->setTipoDoc('1')->setNumDoc('00000000'))
             ->setTotal(11.9)
-            ->setMtoOperGravadas(10)
-            ->setMtoOperInafectas(0)
-            ->setMtoOperExoneradas(0)
-            ->setMtoOperExportacion(0)
-            ->setMtoIcbper(0.10)
-            ->setMtoIGV(1.8);
+            ->setTotalGravadas(10)
+            ->setTotalInafectas(0)
+            ->setTotalExoneradas(0)
+            ->setTotalExportacion(0)
+            ->setIcbper(0.10)
+            ->setIgv(1.8);
 
         $sum = new Summary();
-        $sum->setFecGeneracion(new DateTime('-1days'))
-            ->setFecResumen(new DateTime('-1days'))
+        $sum->setFechaDocumentos(new DateTime('-1days'))
+            ->setFechaEmision(new DateTime('-1days'))
             ->setCorrelativo('002')
-            ->setCompany($this->shared->getCompany())
-            ->setDetails([$detiail]);
+            ->setEmisor($this->shared->getCompany())
+            ->setItems([$detiail]);
 
         return $sum;
     }

@@ -221,9 +221,9 @@ parameters:
 			path: packages/validator/src/Validator/Loader/DetractionLoader.php
 
 		-
-			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\DirectionLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\LocationLoader\\:\\:load\\(\\) has no return type specified\\.$#"
 			count: 1
-			path: packages/validator/src/Validator/Loader/DirectionLoader.php
+			path: packages/validator/src/Validator/Loader/LocationLoader.php
 
 		-
 			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\DocumentLoader\\:\\:load\\(\\) has no return type specified\\.$#"
@@ -231,9 +231,9 @@ parameters:
 			path: packages/validator/src/Validator/Loader/DocumentLoader.php
 
 		-
-			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\ExchangeLoader\\:\\:load\\(\\) has no return type specified\\.$#"
+			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\ExchangeRateLoader\\:\\:load\\(\\) has no return type specified\\.$#"
 			count: 1
-			path: packages/validator/src/Validator/Loader/ExchangeLoader.php
+			path: packages/validator/src/Validator/Loader/ExchangeRateLoader.php
 
 		-
 			message: "#^Method Greenter\\\\Validator\\\\Loader\\\\FormaPagoContadoLoader\\:\\:load\\(\\) has no return type specified\\.$#"

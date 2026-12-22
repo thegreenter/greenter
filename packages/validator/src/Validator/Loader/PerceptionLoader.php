@@ -29,11 +29,11 @@ class PerceptionLoader implements LoaderMetadataInterface
         $metadata->addPropertyConstraints('fechaEmision', [
             new Assert\NotNull(),
         ]);
-        $metadata->addPropertyConstraints('company', [
+        $metadata->addPropertyConstraints('emisor', [
             new Assert\NotNull(),
             new Assert\Valid(),
         ]);
-        $metadata->addPropertyConstraints('proveedor', [
+        $metadata->addPropertyConstraints('cliente', [
             new Assert\NotNull(),
             new Assert\Valid(),
         ]);
@@ -42,12 +42,12 @@ class PerceptionLoader implements LoaderMetadataInterface
             new Assert\Length(min: 2, max: 2),
         ]);
         $metadata->addPropertyConstraint('tasa', new Assert\NotNull());
-        $metadata->addPropertyConstraint('impPercibido', new Assert\NotNull());
-        $metadata->addPropertyConstraint('impCobrado', new Assert\NotNull());
+        $metadata->addPropertyConstraint('totalPercibido', new Assert\NotNull());
+        $metadata->addPropertyConstraint('totalCobrado', new Assert\NotNull());
         $metadata->addPropertyConstraint('observacion', new Assert\Length(max: 250));
         $metadata->addPropertyConstraint('redondeo', new Assert\Range(min: -1, max: 1));
         $metadata->addPropertyConstraint('indExcepcional', new Assert\Length(min: 2, max: 2));
-        $metadata->addPropertyConstraints('details', [
+        $metadata->addPropertyConstraints('items', [
             new Assert\NotBlank(),
             new Assert\Valid(),
         ]);

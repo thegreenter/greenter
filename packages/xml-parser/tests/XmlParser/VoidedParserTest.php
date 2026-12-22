@@ -47,19 +47,19 @@ class VoidedParserTest extends TestCase
     {
         $voided = $this->create(VoidedStore::class);
         // 23:30 en Lima ya es el día siguiente en UTC: el parser debe conservar la fecha de Perú.
-        $voided->setFecComunicacion(new DateTime('2026-12-02 23:30:00', new DateTimeZone('America/Lima')))
-            ->setFecGeneracion(new DateTime('2026-12-01 23:30:00', new DateTimeZone('America/Lima')));
+        $voided->setFechaEmision(new DateTime('2026-12-02 23:30:00', new DateTimeZone('America/Lima')))
+            ->setFechaDocumentos(new DateTime('2026-12-01 23:30:00', new DateTimeZone('America/Lima')));
 
         /** @var Voided $parsed */
         $parsed = (new VoidedParser())->parse($this->build($voided));
 
         $this->assertNotInstanceOf(Reversion::class, $parsed);
         $this->assertSame('RA-20261202-00111', $parsed->getXmlId());
-        $this->assertSame('2026-12-01', $parsed->getFecGeneracion()->format('Y-m-d'));
-        $this->assertSame(['20123456789', 'GREENTER S.A.C.'], [$parsed->getCompany()->getRuc(), $parsed->getCompany()->getRazonSocial()]);
-        $detail = $parsed->getDetails()[0];
+        $this->assertSame('2026-12-01', $parsed->getFechaDocumentos()->format('Y-m-d'));
+        $this->assertSame(['20123456789', 'GREENTER S.A.C.'], [$parsed->getEmisor()->getRuc(), $parsed->getEmisor()->getRazonSocial()]);
+        $detail = $parsed->getItems()[0];
         $this->assertSame(['01', 'F001', '02132132', 'ERROR DE SISTEMÁ'], [$detail->getTipoDoc(), $detail->getSerie(),
-            $detail->getCorrelativo(), $detail->getDesMotivoBaja()]);
+            $detail->getCorrelativo(), $detail->getMotivo()]);
     }
 
     /**
@@ -73,8 +73,8 @@ class VoidedParserTest extends TestCase
 
         $this->assertLessThanOrEqual(5, strlen($doc->getCorrelativo()));
         $this->assertStringContainsString('<cbc:ID>'.$doc->getXmlId().'</cbc:ID>', $xml);
-        $this->assertNotNull($doc->getFecGeneracion());
-        $this->assertGreaterThanOrEqual(1, count($doc->getDetails()));
+        $this->assertNotNull($doc->getFechaDocumentos());
+        $this->assertGreaterThanOrEqual(1, count($doc->getItems()));
     }
 
     public function testParseDocReversion(): void

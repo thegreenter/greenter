@@ -18,7 +18,7 @@ class Charge
     /**
      * @var string
      */
-    private ?string $codTipo = null;
+    private ?string $codigo = null;
     /**
      * @var float
      */
@@ -30,24 +30,24 @@ class Charge
     /**
      * @var float
      */
-    private ?float $montoBase = null;
+    private ?float $base = null;
 
     /**
      * @return string
      */
-    public function getCodTipo(): ?string
+    public function getCodigo(): ?string
     {
-        return $this->codTipo;
+        return $this->codigo;
     }
 
     /**
-     * @param string $codTipo
+     * @param string $codigo
      *
      * @return Charge
      */
-    public function setCodTipo(?string $codTipo): Charge
+    public function setCodigo(?string $codigo): Charge
     {
-        $this->codTipo = $codTipo;
+        $this->codigo = $codigo;
 
         return $this;
     }
@@ -95,19 +95,19 @@ class Charge
     /**
      * @return float
      */
-    public function getMontoBase(): ?float
+    public function getBase(): ?float
     {
-        return $this->montoBase;
+        return $this->base;
     }
 
     /**
-     * @param float $montoBase
+     * @param float $base
      *
      * @return Charge
      */
-    public function setMontoBase(?float $montoBase): Charge
+    public function setBase(?float $base): Charge
     {
-        $this->montoBase = $montoBase;
+        $this->base = $base;
 
         return $this;
     }

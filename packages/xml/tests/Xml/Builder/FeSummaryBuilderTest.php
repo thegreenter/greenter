@@ -54,7 +54,7 @@ class FeSummaryBuilderTest extends TestCase
     {
         /**@var $summary Summary*/
         $summary = $this->createDocument(SummaryStore::class);
-        $summary->setFecResumen(new DateTime('2021-03-05 00:00:00-05:00'));
+        $summary->setFechaEmision(new DateTime('2021-03-05 00:00:00-05:00'));
         $filename = $summary->getName();
 
         $this->assertEquals('20123456789-RC-20210305-001', $filename);

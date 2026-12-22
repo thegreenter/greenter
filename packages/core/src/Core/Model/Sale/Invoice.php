@@ -31,12 +31,12 @@ class Invoice extends BaseSale
     /**
      * @var DateTimeInterface
      */
-    private ?DateTimeInterface $fecVencimiento = null;
+    private ?DateTimeInterface $fechaVencimiento = null;
 
     /**
      * @var float
      */
-    private ?float $sumOtrosDescuentos = null;
+    private ?float $otrosDescuentos = null;
 
     /**
      * @var Charge[]
@@ -56,7 +56,7 @@ class Invoice extends BaseSale
     /**
      * @var SalePerception
      */
-    private ?SalePerception $perception = null;
+    private ?SalePerception $percepcion = null;
 
     /**
      * @var Prepayment[]
@@ -71,7 +71,7 @@ class Invoice extends BaseSale
     /**
      * @var Client
      */
-    private ?Client $seller = null;
+    private ?Client $vendedor = null;
 
     /**
      * @var float
@@ -81,7 +81,7 @@ class Invoice extends BaseSale
     /**
      * @var float
      */
-    private ?float $subTotal = null;
+    private ?float $precioVenta = null;
 
     /**
      * @var string
@@ -146,19 +146,19 @@ class Invoice extends BaseSale
     /**
      * @return DateTimeInterface
      */
-    public function getFecVencimiento(): ?DateTimeInterface
+    public function getFechaVencimiento(): ?DateTimeInterface
     {
-        return $this->fecVencimiento;
+        return $this->fechaVencimiento;
     }
 
     /**
-     * @param DateTimeInterface $fecVencimiento
+     * @param DateTimeInterface $fechaVencimiento
      *
      * @return Invoice
      */
-    public function setFecVencimiento(?DateTimeInterface $fecVencimiento): Invoice
+    public function setFechaVencimiento(?DateTimeInterface $fechaVencimiento): Invoice
     {
-        $this->fecVencimiento = $fecVencimiento;
+        $this->fechaVencimiento = $fechaVencimiento;
 
         return $this;
     }
@@ -166,19 +166,19 @@ class Invoice extends BaseSale
     /**
      * @return float
      */
-    public function getSumOtrosDescuentos(): ?float
+    public function getOtrosDescuentos(): ?float
     {
-        return $this->sumOtrosDescuentos;
+        return $this->otrosDescuentos;
     }
 
     /**
-     * @param float $sumOtrosDescuentos
+     * @param float $otrosDescuentos
      *
      * @return Invoice
      */
-    public function setSumOtrosDescuentos(?float $sumOtrosDescuentos): Invoice
+    public function setOtrosDescuentos(?float $otrosDescuentos): Invoice
     {
-        $this->sumOtrosDescuentos = $sumOtrosDescuentos;
+        $this->otrosDescuentos = $otrosDescuentos;
 
         return $this;
     }
@@ -246,19 +246,19 @@ class Invoice extends BaseSale
     /**
      * @return SalePerception
      */
-    public function getPerception(): ?SalePerception
+    public function getPercepcion(): ?SalePerception
     {
-        return $this->perception;
+        return $this->percepcion;
     }
 
     /**
-     * @param SalePerception $perception
+     * @param SalePerception $percepcion
      *
      * @return Invoice
      */
-    public function setPerception(?SalePerception $perception): Invoice
+    public function setPercepcion(?SalePerception $percepcion): Invoice
     {
-        $this->perception = $perception;
+        $this->percepcion = $percepcion;
 
         return $this;
     }
@@ -306,19 +306,19 @@ class Invoice extends BaseSale
     /**
      * @return Client
      */
-    public function getSeller(): ?Client
+    public function getVendedor(): ?Client
     {
-        return $this->seller;
+        return $this->vendedor;
     }
 
     /**
-     * @param Client $seller
+     * @param Client $vendedor
      *
      * @return Invoice
      */
-    public function setSeller(?Client $seller): Invoice
+    public function setVendedor(?Client $vendedor): Invoice
     {
-        $this->seller = $seller;
+        $this->vendedor = $vendedor;
 
         return $this;
     }
@@ -346,19 +346,19 @@ class Invoice extends BaseSale
     /**
      * @return float
      */
-    public function getSubTotal(): ?float
+    public function getPrecioVenta(): ?float
     {
-        return $this->subTotal;
+        return $this->precioVenta;
     }
 
     /**
-     * @param float $subTotal
+     * @param float $precioVenta
      *
      * @return Invoice
      */
-    public function setSubTotal(?float $subTotal): Invoice
+    public function setPrecioVenta(?float $precioVenta): Invoice
     {
-        $this->subTotal = $subTotal;
+        $this->precioVenta = $precioVenta;
 
         return $this;
     }

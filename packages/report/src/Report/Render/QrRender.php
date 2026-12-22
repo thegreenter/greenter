@@ -28,14 +28,14 @@ class QrRender
      */
     public function getImage($sale)
     {
-        $client = $sale->getClient();
+        $client = $sale->getCliente();
         $params = [
-            $sale->getCompany()->getRuc(),
+            $sale->getEmisor()->getRuc(),
             $sale->getTipoDoc(),
             $sale->getSerie(),
             $sale->getCorrelativo(),
-            number_format($sale->getMtoIGV(), 2, '.', ''),
-            number_format($sale->getMtoImpVenta(), 2, '.', ''),
+            number_format($sale->getIgv(), 2, '.', ''),
+            number_format($sale->getTotal(), 2, '.', ''),
             $sale->getFechaEmision()->format('Y-m-d'),
             $client->getTipoDoc(),
             $client->getNumDoc(),
@@ -54,7 +54,7 @@ class QrRender
     {
         $destinatario = $despatch->getDestinatario();
         $params = [
-            $despatch->getCompany()->getRuc(),
+            $despatch->getEmisor()->getRuc(),
             $despatch->getTipoDoc(),
             $despatch->getSerie(),
             $despatch->getCorrelativo(),

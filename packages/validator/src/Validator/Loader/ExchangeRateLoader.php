@@ -1,9 +1,9 @@
 <?php
 /**
  * Created by PhpStorm.
- * User: Giansalex
- * Date: 07/08/2017
- * Time: 23:59.
+ * User: Administrador
+ * Date: 08/08/2017
+ * Time: 11:11 AM.
  */
 
 declare(strict_types=1);
@@ -14,17 +14,19 @@ use Greenter\Validator\Metadata\LoaderMetadataInterface;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Mapping\ClassMetadata;
 
-class DirectionLoader implements LoaderMetadataInterface
+class ExchangeRateLoader implements LoaderMetadataInterface
 {
     public function load(ClassMetadata $metadata)
     {
-        $metadata->addPropertyConstraints('ubigueo', [
+        $metadata->addPropertyConstraints('monedaOrigen', [
             new Assert\NotBlank(),
-            new Assert\Length(max: 8),
         ]);
-        $metadata->addPropertyConstraints('direccion', [
+        $metadata->addPropertyConstraints('monedaDestino', [
             new Assert\NotBlank(),
-            new Assert\Length(max: 100),
+        ]);
+        $metadata->addPropertyConstraint('factor', new Assert\NotNull());
+        $metadata->addPropertyConstraints('fecha', [
+            new Assert\NotNull()
         ]);
     }
 }

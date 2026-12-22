@@ -7,7 +7,7 @@ namespace Tests\Greenter\XmlParser;
 use DateTime;
 use DateTimeZone;
 use Greenter\Model\Company\Address;
-use Greenter\Model\Retention\Exchange;
+use Greenter\Model\Retention\ExchangeRate;
 use Greenter\Model\Retention\Payment;
 use Greenter\Model\Retention\Retention;
 use Greenter\Model\Retention\RetentionDetail;
@@ -48,7 +48,7 @@ class RetentionParserTest extends TestCase
             }],
             'dirección sin país ni observación' => [function (Retention $retention) {
                 $retention->setObservacion(null)
-                    ->getCompany()->setAddress((new Address())->setUbigueo('150101')->setDireccion('AV LIMA 123')->setCodigoPais(null));
+                    ->getEmisor()->setDomicilio((new Address())->setUbigeo('150101')->setDireccion('AV LIMA 123')->setPais(null));
             }],
         ];
     }
@@ -62,34 +62,34 @@ class RetentionParserTest extends TestCase
         $parsed = (new RetentionParser())->parse($this->build($retention));
 
         $this->assertSame(['R001', '123', '01', 3.0, 10.0, 200.0, 0.02, 'NOTA EXTRA'], [$parsed->getSerie(), $parsed->getCorrelativo(),
-            $parsed->getRegimen(), $parsed->getTasa(), $parsed->getImpRetenido(), $parsed->getImpPagado(), $parsed->getRedondeo(),
+            $parsed->getRegimen(), $parsed->getTasa(), $parsed->getTotalRetenido(), $parsed->getTotalPagado(), $parsed->getRedondeo(),
             $parsed->getObservacion()]);
         // greenter/xml escribe la fecha y hora en la hora de Perú; el parser las lee en esa misma zona.
         $this->assertSame('2026-12-02 23:45:10 America/Lima', $parsed->getFechaEmision()->format('Y-m-d H:i:s e'));
 
-        $address = $parsed->getCompany()->getAddress();
+        $address = $parsed->getEmisor()->getDomicilio();
         $this->assertSame(['040101', 'CALLE MERCADERES 120', 'CERCADO', 'AREQUIPA', 'AREQUIPA REGIÓN', 'YANAHUARA', 'PE'], [
-            $address->getUbigueo(), $address->getDireccion(), $address->getUrbanizacion(), $address->getProvincia(),
-            $address->getDepartamento(), $address->getDistrito(), $address->getCodigoPais(),
+            $address->getUbigeo(), $address->getDireccion(), $address->getUrbanizacion(), $address->getProvincia(),
+            $address->getDepartamento(), $address->getDistrito(), $address->getPais(),
         ]);
         $proveedor = $parsed->getProveedor();
         $this->assertSame(['6', '20000000001', 'EMPRESA 1 S.A.C.', 'EMPRESA UNO'], [$proveedor->getTipoDoc(), $proveedor->getNumDoc(),
-            $proveedor->getRznSocial(), $proveedor->getNombreComercial()]);
+            $proveedor->getRazonSocial(), $proveedor->getNombreComercial()]);
 
-        [$factura, $nota] = $parsed->getDetails();
-        $this->assertSame(['01', 'F001-1', 'USD', 210.0, 10.0, 200.0], [$factura->getTipoDoc(), $factura->getNumDoc(),
-            $factura->getMoneda(), $factura->getImpTotal(), $factura->getImpRetenido(), $factura->getImpPagar()]);
+        [$factura, $nota] = $parsed->getItems();
+        $this->assertSame(['01', 'F001-1', 'USD', 210.0, 10.0, 200.0], [$factura->getTipoDoc(), $factura->getNumero(),
+            $factura->getMoneda(), $factura->getTotal(), $factura->getRetenido(), $factura->getNetoPagar()]);
         $this->assertSame('2026-12-01', $factura->getFechaRetencion()->format('Y-m-d'));
-        $this->assertSame(['USD', 'PEN', 3.756, '2026-12-01'], [$factura->getTipoCambio()->getMonedaRef(),
-            $factura->getTipoCambio()->getMonedaObj(), $factura->getTipoCambio()->getFactor(),
+        $this->assertSame(['USD', 'PEN', 3.756, '2026-12-01'], [$factura->getTipoCambio()->getMonedaOrigen(),
+            $factura->getTipoCambio()->getMonedaDestino(), $factura->getTipoCambio()->getFactor(),
             $factura->getTipoCambio()->getFecha()->format('Y-m-d')]);
         $this->assertSame([1, 'USD', 100.0, '2026-11-30'], [$factura->getPago()->getNumero(), $factura->getPago()->getMoneda(),
-            $factura->getPago()->getImporte(), $factura->getPago()->getFecha()->format('Y-m-d')]);
+            $factura->getPago()->getMonto(), $factura->getPago()->getFecha()->format('Y-m-d')]);
 
         // Sin sac:SUNATRetentionInformation los datos de la retención quedan en null.
-        $this->assertSame(['07', 'FC01-1'], [$nota->getTipoDoc(), $nota->getNumDoc()]);
-        $this->assertNull($nota->getImpRetenido());
-        $this->assertNull($nota->getImpPagar());
+        $this->assertSame(['07', 'FC01-1'], [$nota->getTipoDoc(), $nota->getNumero()]);
+        $this->assertNull($nota->getRetenido());
+        $this->assertNull($nota->getNetoPagar());
         $this->assertNull($nota->getFechaRetencion());
         $this->assertNull($nota->getTipoCambio());
         $this->assertNull($nota->getPago());
@@ -105,26 +105,26 @@ class RetentionParserTest extends TestCase
 
         $this->assertMatchesRegularExpression('/^[R][0-9A-Z]{3}$/', $obj->getSerie());
         $this->assertMatchesRegularExpression('/^\d+$/', $obj->getCorrelativo());
-        $this->assertNotNull($obj->getCompany());
+        $this->assertNotNull($obj->getEmisor());
         $this->assertNotNull($obj->getProveedor());
-        $this->assertGreaterThan(0, count($obj->getDetails()));
+        $this->assertGreaterThan(0, count($obj->getItems()));
 
-        foreach ($obj->getDetails() as $detail) {
+        foreach ($obj->getItems() as $detail) {
             $this->assertNotEmpty($detail->getTipoDoc());
-            $this->assertNotEmpty($detail->getNumDoc());
+            $this->assertNotEmpty($detail->getNumero());
             $this->assertNotNull($detail->getFechaEmision());
-            $this->assertIsFloat($detail->getImpTotal());
+            $this->assertIsFloat($detail->getTotal());
             $pago = $detail->getPago();
             if ($pago !== null) {
                 $this->assertGreaterThan(0, $pago->getNumero());
                 $this->assertNotNull($pago->getFecha());
             }
             if ($detail->getTipoDoc() === '07') {
-                $this->assertNull($detail->getImpRetenido());
+                $this->assertNull($detail->getRetenido());
                 $this->assertNull($detail->getFechaRetencion());
             } else {
-                $this->assertIsFloat($detail->getImpRetenido());
-                $this->assertIsFloat($detail->getImpPagar());
+                $this->assertIsFloat($detail->getRetenido());
+                $this->assertIsFloat($detail->getNetoPagar());
             }
         }
     }
@@ -146,24 +146,24 @@ class RetentionParserTest extends TestCase
         $lima = new DateTimeZone('America/Lima');
         $retention->setFechaEmision(new DateTime('2026-12-02 23:45:10', $lima))
             ->setRedondeo(0.02)
-            ->getCompany()->setNombreComercial('GREENTER')
-            ->setAddress((new Address())->setUbigueo('040101')->setDireccion('CALLE MERCADERES 120')->setUrbanizacion('CERCADO')
+            ->getEmisor()->setNombreComercial('GREENTER')
+            ->setDomicilio((new Address())->setUbigeo('040101')->setDireccion('CALLE MERCADERES 120')->setUrbanizacion('CERCADO')
                 ->setProvincia('AREQUIPA')->setDepartamento('AREQUIPA REGIÓN')->setDistrito('YANAHUARA'));
         $retention->getProveedor()->setNombreComercial('EMPRESA UNO');
 
-        $factura = $retention->getDetails()[0];
+        $factura = $retention->getItems()[0];
         $factura->setMoneda('USD')
             ->setFechaRetencion(new DateTime('2026-12-01', $lima))
-            ->setPago((new Payment())->setNumero(1)->setMoneda('USD')->setImporte(100)->setFecha(new DateTime('2026-11-30', $lima)))
-            ->setTipoCambio((new Exchange())->setMonedaRef('USD')->setMonedaObj('PEN')->setFactor(3.756)
+            ->setPago((new Payment())->setNumero(1)->setMoneda('USD')->setMonto(100)->setFecha(new DateTime('2026-11-30', $lima)))
+            ->setTipoCambio((new ExchangeRate())->setMonedaOrigen('USD')->setMonedaDestino('PEN')->setFactor(3.756)
                 ->setFecha(new DateTime('2026-12-01', $lima)));
         $nota = (new RetentionDetail())
             ->setTipoDoc('07')
-            ->setNumDoc('FC01-1')
+            ->setNumero('FC01-1')
             ->setFechaEmision(new DateTime('2026-11-29', $lima))
             ->setMoneda('PEN')
-            ->setImpTotal(-50);
-        $retention->setDetails([$factura, $nota]);
+            ->setTotal(-50);
+        $retention->setItems([$factura, $nota]);
     }
 
     private function createRetention(): Retention

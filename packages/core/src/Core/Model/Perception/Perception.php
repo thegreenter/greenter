@@ -40,12 +40,12 @@ class Perception implements DocumentInterface
     /**
      * @var Company
      */
-    private ?Company $company = null;
+    private ?Company $emisor = null;
 
     /**
      * @var Client
      */
-    private ?Client $proveedor = null;
+    private ?Client $cliente = null;
 
     /**
      * @var string
@@ -62,14 +62,14 @@ class Perception implements DocumentInterface
      *
      * @var float
      */
-    private ?float $impPercibido = null;
+    private ?float $totalPercibido = null;
 
     /**
      * Importe total Cobrado.
      *
      * @var float
      */
-    private ?float $impCobrado = null;
+    private ?float $totalCobrado = null;
 
     /**
      * @var string
@@ -104,7 +104,7 @@ class Perception implements DocumentInterface
      *
      * @var PerceptionDetail[]
      */
-    private ?array $details = null;
+    private ?array $items = null;
 
     /**
      * @return string
@@ -169,19 +169,19 @@ class Perception implements DocumentInterface
     /**
      * @return Company
      */
-    public function getCompany(): ?Company
+    public function getEmisor(): ?Company
     {
-        return $this->company;
+        return $this->emisor;
     }
 
     /**
-     * @param Company $company
+     * @param Company $emisor
      *
      * @return Perception
      */
-    public function setCompany(?Company $company): Perception
+    public function setEmisor(?Company $emisor): Perception
     {
-        $this->company = $company;
+        $this->emisor = $emisor;
 
         return $this;
     }
@@ -189,19 +189,19 @@ class Perception implements DocumentInterface
     /**
      * @return Client
      */
-    public function getProveedor(): ?Client
+    public function getCliente(): ?Client
     {
-        return $this->proveedor;
+        return $this->cliente;
     }
 
     /**
-     * @param Client $proveedor
+     * @param Client $cliente
      *
      * @return Perception
      */
-    public function setProveedor(?Client $proveedor): Perception
+    public function setCliente(?Client $cliente): Perception
     {
-        $this->proveedor = $proveedor;
+        $this->cliente = $cliente;
 
         return $this;
     }
@@ -249,19 +249,19 @@ class Perception implements DocumentInterface
     /**
      * @return float
      */
-    public function getImpPercibido(): ?float
+    public function getTotalPercibido(): ?float
     {
-        return $this->impPercibido;
+        return $this->totalPercibido;
     }
 
     /**
-     * @param float $impPercibido
+     * @param float $totalPercibido
      *
      * @return Perception
      */
-    public function setImpPercibido(?float $impPercibido): Perception
+    public function setTotalPercibido(?float $totalPercibido): Perception
     {
-        $this->impPercibido = $impPercibido;
+        $this->totalPercibido = $totalPercibido;
 
         return $this;
     }
@@ -269,19 +269,19 @@ class Perception implements DocumentInterface
     /**
      * @return float
      */
-    public function getImpCobrado(): ?float
+    public function getTotalCobrado(): ?float
     {
-        return $this->impCobrado;
+        return $this->totalCobrado;
     }
 
     /**
-     * @param float $impCobrado
+     * @param float $totalCobrado
      *
      * @return Perception
      */
-    public function setImpCobrado(?float $impCobrado): Perception
+    public function setTotalCobrado(?float $totalCobrado): Perception
     {
-        $this->impCobrado = $impCobrado;
+        $this->totalCobrado = $totalCobrado;
 
         return $this;
     }
@@ -349,19 +349,19 @@ class Perception implements DocumentInterface
     /**
      * @return PerceptionDetail[]
      */
-    public function getDetails(): ?array
+    public function getItems(): ?array
     {
-        return $this->details;
+        return $this->items;
     }
 
     /**
-     * @param PerceptionDetail[] $details
+     * @param PerceptionDetail[] $items
      *
      * @return Perception
      */
-    public function setDetails(?array $details): Perception
+    public function setItems(?array $items): Perception
     {
-        $this->details = $details;
+        $this->items = $items;
 
         return $this;
     }
@@ -374,7 +374,7 @@ class Perception implements DocumentInterface
     public function getName(): string
     {
         $parts = [
-            $this->company->getRuc(),
+            $this->emisor->getRuc(),
             '40',
             $this->getSerie(),
             $this->getCorrelativo(),

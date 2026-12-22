@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Greenter\XmlParser;
 
 use DOMElement;
+use Greenter\Model\Client\Client;
 use Greenter\Model\Company\Company;
 use Greenter\Model\DocumentInterface;
 use Greenter\Model\Sale\Document;
@@ -35,15 +36,15 @@ class SummaryParser implements DocumentParserInterface
      * @var array<string, array{0: string, 1: string}>
      */
     private const TOTALS = [
-        '01' => [self::DETAIL, 'setMtoOperGravadas'],
-        '02' => [self::DETAIL, 'setMtoOperExoneradas'],
-        '03' => [self::DETAIL, 'setMtoOperInafectas'],
-        '04' => [self::DETAIL, 'setMtoOperExportacion'],
-        '05' => [self::DETAIL, 'setMtoOperGratuitas'],
-        '06' => [self::GRATUITAS, 'setMtoGravadas'],
-        '07' => [self::GRATUITAS, 'setMtoExoneradas'],
-        '08' => [self::GRATUITAS, 'setMtoInafectas'],
-        '09' => [self::GRATUITAS, 'setMtoExportacion'],
+        '01' => [self::DETAIL, 'setTotalGravadas'],
+        '02' => [self::DETAIL, 'setTotalExoneradas'],
+        '03' => [self::DETAIL, 'setTotalInafectas'],
+        '04' => [self::DETAIL, 'setTotalExportacion'],
+        '05' => [self::DETAIL, 'setTotalGratuitas'],
+        '06' => [self::GRATUITAS, 'setGravadas'],
+        '07' => [self::GRATUITAS, 'setExoneradas'],
+        '08' => [self::GRATUITAS, 'setInafectas'],
+        '09' => [self::GRATUITAS, 'setExportacion'],
     ];
 
     /**
@@ -53,12 +54,12 @@ class SummaryParser implements DocumentParserInterface
      * @var array<int, array{0: string, 1: string}>
      */
     private const TAXES = [
-        '1000' => [self::DETAIL, 'setMtoIGV'],
-        '1016' => [self::DETAIL, 'setMtoIvap'],
-        '2000' => [self::DETAIL, 'setMtoISC'],
-        '7152' => [self::DETAIL, 'setMtoIcbper'],
-        '9996' => [self::GRATUITAS, 'setMtoIgv'],
-        '9999' => [self::DETAIL, 'setMtoOtrosTributos'],
+        '1000' => [self::DETAIL, 'setIgv'],
+        '1016' => [self::DETAIL, 'setIvap'],
+        '2000' => [self::DETAIL, 'setIsc'],
+        '7152' => [self::DETAIL, 'setIcbper'],
+        '9996' => [self::GRATUITAS, 'setIgv'],
+        '9999' => [self::DETAIL, 'setOtrosTributos'],
     ];
 
     /**
@@ -90,10 +91,10 @@ class SummaryParser implements DocumentParserInterface
 
         $summary = (new Summary())
             ->setCorrelativo($correlativo)
-            ->setFecGeneracion($this->toDate($xml->getValue('cbc:ReferenceDate')))
-            ->setFecResumen($this->toDate($xml->getValue('cbc:IssueDate')))
-            ->setCompany($this->getCompany())
-            ->setDetails($details);
+            ->setFechaDocumentos($this->toDate($xml->getValue('cbc:ReferenceDate')))
+            ->setFechaEmision($this->toDate($xml->getValue('cbc:IssueDate')))
+            ->setEmisor($this->getCompany())
+            ->setItems($details);
 
         $currency = $xml->getValue('sac:SummaryDocumentsLine/sac:TotalAmount/@currencyID');
         if ($currency !== null && trim($currency) !== '') {
@@ -119,24 +120,25 @@ class SummaryParser implements DocumentParserInterface
         $xml = $this->reader;
         $detail = (new SummaryDetail())
             ->setTipoDoc($xml->getValue('cbc:DocumentTypeCode', $node))
-            ->setSerieNro($xml->getValue('cbc:ID', $node))
-            ->setEstado($this->trimmed($xml->getValue('cac:Status/cbc:ConditionCode', $node)))
+            ->setNumero($xml->getValue('cbc:ID', $node))
+            ->setOperacion($this->trimmed($xml->getValue('cac:Status/cbc:ConditionCode', $node)))
             ->setTotal($this->toFloat($xml->getValue('sac:TotalAmount', $node)))
-            ->setMtoOtrosCargos($this->toFloat($xml->getValue('cac:AllowanceCharge[normalize-space(cbc:ChargeIndicator)="true"]/cbc:Amount', $node)))
+            ->setOtrosCargos($this->toFloat($xml->getValue('cac:AllowanceCharge[normalize-space(cbc:ChargeIndicator)="true"]/cbc:Amount', $node)))
             ->setPercepcion($this->getPerception($node));
 
         $customer = $xml->getNode('cac:AccountingCustomerParty', $node);
         if ($customer !== null) {
-            $detail->setClienteNro($this->trimmed($xml->getValue('cbc:CustomerAssignedAccountID', $customer)))
-                ->setClienteTipo($this->trimmed($xml->getValue('cbc:AdditionalAccountID', $customer)))
-                ->setClienteNombre($xml->getValue('cac:Party/cac:PartyLegalEntity/cbc:RegistrationName', $customer));
+            $detail->setCliente((new Client())
+                ->setTipoDoc($this->trimmed($xml->getValue('cbc:AdditionalAccountID', $customer)))
+                ->setNumDoc($this->trimmed($xml->getValue('cbc:CustomerAssignedAccountID', $customer)))
+                ->setRazonSocial($xml->getValue('cac:Party/cac:PartyLegalEntity/cbc:RegistrationName', $customer)));
         }
 
         $ref = $xml->getNode('cac:BillingReference/cac:InvoiceDocumentReference', $node);
         if ($ref !== null) {
-            $detail->setDocReferencia((new Document())
-                ->setTipoDoc($this->trimmed($xml->getValue('cbc:DocumentTypeCode', $ref)))
-                ->setNroDoc($this->trimmed($xml->getValue('cbc:ID', $ref))));
+            $detail->setDocAfectado((new Document())
+                ->setTipo($this->trimmed($xml->getValue('cbc:DocumentTypeCode', $ref)))
+                ->setNumero($this->trimmed($xml->getValue('cbc:ID', $ref))));
         }
 
         $gratuitas = new SummaryGratuitas();
@@ -158,11 +160,11 @@ class SummaryParser implements DocumentParserInterface
         }
 
         return (new SummaryPerception())
-            ->setCodReg($this->trimmed($xml->getValue('sac:SUNATPerceptionSystemCode', $ref)))
+            ->setRegimen($this->trimmed($xml->getValue('sac:SUNATPerceptionSystemCode', $ref)))
             ->setTasa($this->toFloat($xml->getValue('sac:SUNATPerceptionPercent', $ref)))
-            ->setMto($this->toFloat($xml->getValue('cbc:TotalInvoiceAmount', $ref)))
-            ->setMtoTotal($this->toFloat($xml->getValue('sac:SUNATTotalCashed', $ref)))
-            ->setMtoBase($this->toFloat($xml->getValue('cbc:TaxableAmount', $ref)));
+            ->setMonto($this->toFloat($xml->getValue('cbc:TotalInvoiceAmount', $ref)))
+            ->setTotal($this->toFloat($xml->getValue('sac:SUNATTotalCashed', $ref)))
+            ->setBase($this->toFloat($xml->getValue('cbc:TaxableAmount', $ref)));
     }
 
     /**

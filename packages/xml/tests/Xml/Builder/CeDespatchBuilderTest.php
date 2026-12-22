@@ -40,12 +40,12 @@ class CeDespatchBuilderTest extends TestCase
         /** @var Despatch $despatch */
         $despatch = $this->createDocument(DespatchStore::class);
         $envio = $despatch->getEnvio();
-        $envio->setAutorizacion((new Autorizacion())->setNumero('AUT-REM-2026-01')->setCodEmisor('06'))
+        $envio->setAutorizacionRemitente((new Autorizacion())->setNumero('AUT-REM-2026-01')->setEntidad('06'))
             ->setContenedores([
                 (new Contenedor())->setNumero('MSKU1234567')->setPrecinto('PE45879'),
                 (new Contenedor())->setNumero('TGHU7654321'),
             ]);
-        $envio->getTransportista()->setAutorizacion((new Autorizacion())->setNumero('AUT-TRA-77')->setCodEmisor('10'));
+        $envio->getTransportista()->setAutorizacion((new Autorizacion())->setNumero('AUT-TRA-77')->setEntidad('10'));
 
         $xml = $this->build($despatch);
         $doc = new \DOMDocument();
@@ -85,9 +85,9 @@ class CeDespatchBuilderTest extends TestCase
         $envio = $despatch->getEnvio();
         $envio->getPartida()->setLatitud(-12.04637)->setLongitud(-77.04279412);
         $envio->getLlegada()->setLatitud(-16.409047)->setLongitud(-71.537451);
-        $envio->getTransportista()->setNroMtc(null);
-        $despatch->getDetails()[0]->setCodProdGS1('7750182000014');
-        $despatch->getDetails()[1]->setCodProdGS1('1234567');
+        $envio->getTransportista()->setRegistroMtc(null);
+        $despatch->getItems()[0]->setGtin('7750182000014');
+        $despatch->getItems()[1]->setGtin('1234567');
 
         $xml = $this->build($despatch);
         $doc = new \DOMDocument();
@@ -134,10 +134,10 @@ class CeDespatchBuilderTest extends TestCase
     {
         /** @var Despatch $despatch */
         $despatch = $this->createDocument(DespatchStore::class);
-        $despatch->getDetails()[0]->setAtributos([
-            (new DetailAttribute())->setCode('7028')->setName('Indicador de contenedor vacio')->setValue('0'),
-            (new DetailAttribute())->setCode('7022')->setName('Indicador de bien normalizado')->setValue('1'),
-            (new DetailAttribute())->setCode('7020')->setName('Partida arancelaria'),
+        $despatch->getItems()[0]->setAtributos([
+            (new DetailAttribute())->setCodigo('7028')->setNombre('Indicador de contenedor vacio')->setValor('0'),
+            (new DetailAttribute())->setCodigo('7022')->setNombre('Indicador de bien normalizado')->setValor('1'),
+            (new DetailAttribute())->setCodigo('7020')->setNombre('Partida arancelaria'),
         ]);
 
         $xml = $this->build($despatch);
@@ -189,7 +189,7 @@ class CeDespatchBuilderTest extends TestCase
     private function getFileName(Despatch $despatch)
     {
         $parts = [
-            $despatch->getCompany()->getRuc(),
+            $despatch->getEmisor()->getRuc(),
             '09',
             $despatch->getSerie(),
             $despatch->getCorrelativo(),

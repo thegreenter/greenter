@@ -11,7 +11,7 @@ declare(strict_types=1);
 namespace Tests\Greenter\Validator;
 
 use Greenter\Model\Client\Client;
-use Greenter\Model\Retention\Exchange;
+use Greenter\Model\Retention\ExchangeRate;
 use Greenter\Model\Retention\Payment;
 use Greenter\Model\Retention\Retention;
 use Greenter\Model\Retention\RetentionDetail;
@@ -53,18 +53,18 @@ class CeRetentionValidatorTest extends TestCase
     public function testValidateRetentionSinPago()
     {
         $retention = $this->getRetention();
-        $retention->getDetails()[0]->setPago(null);
+        $retention->getItems()[0]->setPago(null);
 
         $errors = $this->getValidator()->validate($retention);
 
         $this->assertEquals(1, $errors->count());
-        $this->assertEquals('details[0].pago', $errors->get(0)->getPropertyPath());
+        $this->assertEquals('items[0].pago', $errors->get(0)->getPropertyPath());
     }
 
     public function testValidateRetentionNumeroPagoInvalido()
     {
         $retention = $this->getRetention();
-        $retention->getDetails()[0]->getPago()->setNumero(0);
+        $retention->getItems()[0]->getPago()->setNumero(0);
 
         $errors = $this->getValidator()->validate($retention);
 
@@ -79,7 +79,7 @@ class CeRetentionValidatorTest extends TestCase
         $client = new Client();
         $client->setTipoDoc('6')
             ->setNumDoc('20000000001')
-            ->setRznSocial('EMPRESA 1');
+            ->setRazonSocial('EMPRESA 1');
 
         list($pay, $cambio) = $this->getExtras();
         $retention = new Retention();
@@ -87,27 +87,27 @@ class CeRetentionValidatorTest extends TestCase
             ->setSerie('R001')
             ->setCorrelativo('123')
             ->setFechaEmision(new \DateTime())
-            ->setCompany($this->getCompany())
+            ->setEmisor($this->getCompany())
             ->setProveedor($client)
             ->setObservacion('NOTA /><!-- HI -->')
-            ->setImpRetenido(10)
-            ->setImpPagado(210)
+            ->setTotalRetenido(10)
+            ->setTotalPagado(210)
             ->setRegimen('01')
             ->setTasa(3);
 
         $detail = new RetentionDetail();
         $detail->setTipoDoc('01')
-            ->setNumDoc('F001-1')
+            ->setNumero('F001-1')
             ->setFechaEmision(new \DateTime())
             ->setFechaRetencion(new \DateTime())
             ->setMoneda('PEN')
-            ->setImpTotal(200)
-            ->setImpPagar(200)
-            ->setImpRetenido(5)
+            ->setTotal(200)
+            ->setNetoPagar(200)
+            ->setRetenido(5)
             ->setPago($pay)
             ->setTipoCambio($cambio);
 
-        $retention->setDetails([$detail]);
+        $retention->setItems([$detail]);
 
         return $retention;
     }
@@ -121,13 +121,13 @@ class CeRetentionValidatorTest extends TestCase
         $pay->setNumero(1)
             ->setMoneda('PEN')
             ->setFecha(new \DateTime())
-            ->setImporte(100);
+            ->setMonto(100);
 
-        $cambio = new Exchange();
+        $cambio = new ExchangeRate();
         $cambio->setFecha(new \DateTime())
             ->setFactor(1)
-            ->setMonedaObj('PEN')
-            ->setMonedaRef('PEN');
+            ->setMonedaDestino('PEN')
+            ->setMonedaOrigen('PEN');
 
         return [$pay, $cambio];
     }

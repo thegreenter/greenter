@@ -34,54 +34,54 @@ class InvoiceIvapStore implements DocumentGeneratorInterface
             ->setTipoDoc('01')
             ->setSerie('F001')
             ->setCorrelativo('123')
-            ->setCompany($this->shared->getCompany())
+            ->setEmisor($this->shared->getCompany())
             ->setFechaEmision(new DateTime())
             ->setFormaPago(new FormaPagoContado())
-            ->setTipoMoneda('PEN')
-            ->setClient($this->shared->getClient())
-            ->setMtoOperGravadas(200)
-            ->setMtoIGV(36)
-            ->setMtoBaseIvap(200)
-            ->setMtoIvap(8)
+            ->setMoneda('PEN')
+            ->setCliente($this->shared->getClient())
+            ->setTotalGravadas(200)
+            ->setIgv(36)
+            ->setBaseIvap(200)
+            ->setIvap(8)
             ->setTotalImpuestos(44)
             ->setValorVenta(400)
-            ->setSubTotal(444)
-            ->setMtoImpVenta(444);
+            ->setPrecioVenta(444)
+            ->setTotal(444);
 
         $detail1 = new SaleDetail();
-        $detail1->setCodProducto('P001')
+        $detail1->setCodigo('P001')
             ->setUnidad('NIU')
             ->setCantidad(2)
             ->setDescripcion('PRODUCTO 1')
-            ->setMtoBaseIgv(200.00)
+            ->setBaseIgv(200.00)
             ->setPorcentajeIgv(18.0)
             ->setIgv(36)
             ->setTotalImpuestos(36)
-            ->setTipAfeIgv('10')
-            ->setMtoValorVenta(200)
-            ->setMtoValorUnitario(100)
-            ->setMtoPrecioUnitario(118);
+            ->setAfectacionIgv('10')
+            ->setValorVenta(200)
+            ->setValorUnitario(100)
+            ->setPrecioUnitario(118);
 
         $arroz = new SaleDetail();
-        $arroz->setCodProducto('P002')
+        $arroz->setCodigo('P002')
             ->setUnidad('NIU')
             ->setCantidad(2)
             ->setDescripcion('ARROZ PILADO')
-            ->setMtoBaseIgv(200.00)
+            ->setBaseIgv(200.00)
             ->setPorcentajeIgv(4.0)
             ->setIgv(8)
             ->setTotalImpuestos(8)
-            ->setTipAfeIgv('17') // IVAP
-            ->setMtoValorVenta(200)
-            ->setMtoValorUnitario(100)
-            ->setMtoPrecioUnitario(118);
+            ->setAfectacionIgv('17') // IVAP
+            ->setValorVenta(200)
+            ->setValorUnitario(100)
+            ->setPrecioUnitario(118);
 
         $legend = new Legend();
-        $legend->setCode('1000')
-            ->setValue('SON CUATROCIENTOS CUARENTA Y CUATRO CON 00/100 SOLES');
+        $legend->setCodigo('1000')
+            ->setValor('SON CUATROCIENTOS CUARENTA Y CUATRO CON 00/100 SOLES');
 
-        $invoice->setDetails([$detail1])
-            ->setLegends([$legend]);
+        $invoice->setItems([$detail1])
+            ->setLeyendas([$legend]);
 
         return $invoice;
     }

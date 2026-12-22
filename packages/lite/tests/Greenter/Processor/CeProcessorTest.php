@@ -56,7 +56,7 @@ class CeProcessorTest extends CeProcessorBase
     public function testPerceptionNotValidRuc()
     {
         $perception = $this->getPerception();
-        $perception->getCompany()->setRuc('2000010000');
+        $perception->getEmisor()->setRuc('2000010000');
         $result = $this->getFactoryResult($perception);
 
         $this->assertFalse($result->isSuccess());

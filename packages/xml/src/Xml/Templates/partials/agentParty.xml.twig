@@ -2,7 +2,7 @@
 {% if autorizacion and autorizacion.numero %}
 <cac:AgentParty>
 	<cac:PartyLegalEntity>
-		<cbc:CompanyID schemeID="{{ autorizacion.codEmisor }}" schemeName="Entidad Autorizadora" schemeAgencyName="PE:SUNAT">{{ autorizacion.numero }}</cbc:CompanyID>
+		<cbc:CompanyID schemeID="{{ autorizacion.entidad }}" schemeName="Entidad Autorizadora" schemeAgencyName="PE:SUNAT">{{ autorizacion.numero }}</cbc:CompanyID>
 	</cac:PartyLegalEntity>
 </cac:AgentParty>
 {% endif %}

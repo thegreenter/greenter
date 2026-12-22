@@ -18,44 +18,44 @@ class SalePerception
     /**
      * @var string
      */
-    private ?string $codReg = null;
+    private ?string $regimen = null;
 
     /**
      * @var float
      */
-    private ?float $porcentaje = null;
+    private ?float $tasa = null;
 
     /**
      * @var float
      */
-    private ?float $mtoBase = null;
+    private ?float $base = null;
 
     /**
      * @var float
      */
-    private ?float $mto = null;
+    private ?float $monto = null;
 
     /**
      * @var float
      */
-    private ?float $mtoTotal = null;
+    private ?float $total = null;
 
     /**
      * @return string
      */
-    public function getCodReg(): ?string
+    public function getRegimen(): ?string
     {
-        return $this->codReg;
+        return $this->regimen;
     }
 
     /**
-     * @param string $codReg
+     * @param string $regimen
      *
      * @return SalePerception
      */
-    public function setCodReg(?string $codReg): SalePerception
+    public function setRegimen(?string $regimen): SalePerception
     {
-        $this->codReg = $codReg;
+        $this->regimen = $regimen;
 
         return $this;
     }
@@ -63,19 +63,19 @@ class SalePerception
     /**
      * @return float
      */
-    public function getPorcentaje(): ?float
+    public function getTasa(): ?float
     {
-        return $this->porcentaje;
+        return $this->tasa;
     }
 
     /**
-     * @param float $porcentaje
+     * @param float $tasa
      *
      * @return SalePerception
      */
-    public function setPorcentaje(?float $porcentaje): SalePerception
+    public function setTasa(?float $tasa): SalePerception
     {
-        $this->porcentaje = $porcentaje;
+        $this->tasa = $tasa;
 
         return $this;
     }
@@ -83,19 +83,19 @@ class SalePerception
     /**
      * @return float
      */
-    public function getMtoBase(): ?float
+    public function getBase(): ?float
     {
-        return $this->mtoBase;
+        return $this->base;
     }
 
     /**
-     * @param float $mtoBase
+     * @param float $base
      *
      * @return SalePerception
      */
-    public function setMtoBase(?float $mtoBase): SalePerception
+    public function setBase(?float $base): SalePerception
     {
-        $this->mtoBase = $mtoBase;
+        $this->base = $base;
 
         return $this;
     }
@@ -103,19 +103,19 @@ class SalePerception
     /**
      * @return float
      */
-    public function getMto(): ?float
+    public function getMonto(): ?float
     {
-        return $this->mto;
+        return $this->monto;
     }
 
     /**
-     * @param float $mto
+     * @param float $monto
      *
      * @return SalePerception
      */
-    public function setMto(?float $mto): SalePerception
+    public function setMonto(?float $monto): SalePerception
     {
-        $this->mto = $mto;
+        $this->monto = $monto;
 
         return $this;
     }
@@ -123,19 +123,19 @@ class SalePerception
     /**
      * @return float
      */
-    public function getMtoTotal(): ?float
+    public function getTotal(): ?float
     {
-        return $this->mtoTotal;
+        return $this->total;
     }
 
     /**
-     * @param float $mtoTotal
+     * @param float $total
      *
      * @return SalePerception
      */
-    public function setMtoTotal(?float $mtoTotal): SalePerception
+    public function setTotal(?float $total): SalePerception
     {
-        $this->mtoTotal = $mtoTotal;
+        $this->total = $total;
 
         return $this;
     }

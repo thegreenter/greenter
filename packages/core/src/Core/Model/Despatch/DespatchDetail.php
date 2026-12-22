@@ -38,14 +38,14 @@ class DespatchDetail
      *
      * @var string
      */
-    private ?string $codProdSunat = null;
+    private ?string $codSunat = null;
 
     /**
      * Código GTIN del bien (cac:StandardItemIdentification/cbc:ID): de 8, 12, 13 o 14 caracteres.
      *
      * @var string|null
      */
-    private ?string $codProdGS1 = null;
+    private ?string $gtin = null;
 
     /**
      * @var DetailAttribute[]
@@ -135,19 +135,19 @@ class DespatchDetail
     /**
      * @return string
      */
-    public function getCodProdSunat(): ?string
+    public function getCodSunat(): ?string
     {
-        return $this->codProdSunat;
+        return $this->codSunat;
     }
 
     /**
-     * @param string $codProdSunat
+     * @param string $codSunat
      *
      * @return DespatchDetail
      */
-    public function setCodProdSunat(?string $codProdSunat): DespatchDetail
+    public function setCodSunat(?string $codSunat): DespatchDetail
     {
-        $this->codProdSunat = $codProdSunat;
+        $this->codSunat = $codSunat;
 
         return $this;
     }
@@ -173,19 +173,19 @@ class DespatchDetail
     /**
      * @return string|null
      */
-    public function getCodProdGS1(): ?string
+    public function getGtin(): ?string
     {
-        return $this->codProdGS1;
+        return $this->gtin;
     }
 
     /**
-     * @param string|null $codProdGS1
+     * @param string|null $gtin
      *
      * @return DespatchDetail
      */
-    public function setCodProdGS1(?string $codProdGS1): DespatchDetail
+    public function setGtin(?string $gtin): DespatchDetail
     {
-        $this->codProdGS1 = $codProdGS1;
+        $this->gtin = $gtin;
 
         return $this;
     }

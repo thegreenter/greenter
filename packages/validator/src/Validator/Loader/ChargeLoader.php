@@ -18,9 +18,9 @@ class ChargeLoader implements LoaderMetadataInterface
         $metadata->addPropertyConstraints('monto', [
             new Assert\NotNull(),
         ]);
-        $metadata->addPropertyConstraints('montoBase', [
+        $metadata->addPropertyConstraints('base', [
             new Assert\NotNull(),
         ]);
-        $metadata->addPropertyConstraint('codTipo', new Assert\NotBlank());
+        $metadata->addPropertyConstraint('codigo', new Assert\NotBlank());
     }
 }

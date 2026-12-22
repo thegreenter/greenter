@@ -86,7 +86,7 @@ final class TransporteCargaReader
         }
 
         return (new Address())
-            ->setUbigueo($this->reader->getValue('cbc:ID', $node))
+            ->setUbigeo($this->reader->getValue('cbc:ID', $node))
             ->setDireccion($this->reader->getValue('cac:AddressLine/cbc:Line', $node));
     }
 

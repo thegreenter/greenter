@@ -17,28 +17,28 @@ class SummaryGratuitas
      *
      * @var float|null
      */
-    private ?float $mtoGravadas = null;
+    private ?float $gravadas = null;
 
     /**
      * Operaciones gratuitas exoneradas (catálogo 11: 07).
      *
      * @var float|null
      */
-    private ?float $mtoExoneradas = null;
+    private ?float $exoneradas = null;
 
     /**
      * Operaciones gratuitas inafectas (catálogo 11: 08).
      *
      * @var float|null
      */
-    private ?float $mtoInafectas = null;
+    private ?float $inafectas = null;
 
     /**
      * Operaciones gratuitas de exportación (catálogo 11: 09).
      *
      * @var float|null
      */
-    private ?float $mtoExportacion = null;
+    private ?float $exportacion = null;
 
     /**
      * IGV de las operaciones gratuitas (tributo 9996 - GRA).
@@ -47,24 +47,24 @@ class SummaryGratuitas
      *
      * @var float|null
      */
-    private ?float $mtoIgv = null;
+    private ?float $igv = null;
 
     /**
      * @return float|null
      */
-    public function getMtoGravadas(): ?float
+    public function getGravadas(): ?float
     {
-        return $this->mtoGravadas;
+        return $this->gravadas;
     }
 
     /**
-     * @param float|null $mtoGravadas
+     * @param float|null $gravadas
      *
      * @return SummaryGratuitas
      */
-    public function setMtoGravadas(?float $mtoGravadas): SummaryGratuitas
+    public function setGravadas(?float $gravadas): SummaryGratuitas
     {
-        $this->mtoGravadas = $mtoGravadas;
+        $this->gravadas = $gravadas;
 
         return $this;
     }
@@ -72,19 +72,19 @@ class SummaryGratuitas
     /**
      * @return float|null
      */
-    public function getMtoExoneradas(): ?float
+    public function getExoneradas(): ?float
     {
-        return $this->mtoExoneradas;
+        return $this->exoneradas;
     }
 
     /**
-     * @param float|null $mtoExoneradas
+     * @param float|null $exoneradas
      *
      * @return SummaryGratuitas
      */
-    public function setMtoExoneradas(?float $mtoExoneradas): SummaryGratuitas
+    public function setExoneradas(?float $exoneradas): SummaryGratuitas
     {
-        $this->mtoExoneradas = $mtoExoneradas;
+        $this->exoneradas = $exoneradas;
 
         return $this;
     }
@@ -92,19 +92,19 @@ class SummaryGratuitas
     /**
      * @return float|null
      */
-    public function getMtoInafectas(): ?float
+    public function getInafectas(): ?float
     {
-        return $this->mtoInafectas;
+        return $this->inafectas;
     }
 
     /**
-     * @param float|null $mtoInafectas
+     * @param float|null $inafectas
      *
      * @return SummaryGratuitas
      */
-    public function setMtoInafectas(?float $mtoInafectas): SummaryGratuitas
+    public function setInafectas(?float $inafectas): SummaryGratuitas
     {
-        $this->mtoInafectas = $mtoInafectas;
+        $this->inafectas = $inafectas;
 
         return $this;
     }
@@ -112,19 +112,19 @@ class SummaryGratuitas
     /**
      * @return float|null
      */
-    public function getMtoExportacion(): ?float
+    public function getExportacion(): ?float
     {
-        return $this->mtoExportacion;
+        return $this->exportacion;
     }
 
     /**
-     * @param float|null $mtoExportacion
+     * @param float|null $exportacion
      *
      * @return SummaryGratuitas
      */
-    public function setMtoExportacion(?float $mtoExportacion): SummaryGratuitas
+    public function setExportacion(?float $exportacion): SummaryGratuitas
     {
-        $this->mtoExportacion = $mtoExportacion;
+        $this->exportacion = $exportacion;
 
         return $this;
     }
@@ -132,19 +132,19 @@ class SummaryGratuitas
     /**
      * @return float|null
      */
-    public function getMtoIgv(): ?float
+    public function getIgv(): ?float
     {
-        return $this->mtoIgv;
+        return $this->igv;
     }
 
     /**
-     * @param float|null $mtoIgv
+     * @param float|null $igv
      *
      * @return SummaryGratuitas
      */
-    public function setMtoIgv(?float $mtoIgv): SummaryGratuitas
+    public function setIgv(?float $igv): SummaryGratuitas
     {
-        $this->mtoIgv = $mtoIgv;
+        $this->igv = $igv;
 
         return $this;
     }

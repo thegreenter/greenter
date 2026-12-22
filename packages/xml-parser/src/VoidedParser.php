@@ -47,16 +47,16 @@ class VoidedParser implements DocumentParserInterface
                 ->setTipoDoc($xml->getValue('cbc:DocumentTypeCode', $node))
                 ->setSerie($xml->getValue('sac:DocumentSerialID', $node))
                 ->setCorrelativo($xml->getValue('sac:DocumentNumberID', $node))
-                ->setDesMotivoBaja($xml->getValue('sac:VoidReasonDescription', $node));
+                ->setMotivo($xml->getValue('sac:VoidReasonDescription', $node));
         }
 
         $voided = trim((string)$tipo) === self::REVERSION ? new Reversion() : new Voided();
 
         return $voided->setCorrelativo($correlativo)
-            ->setFecGeneracion($this->toDate($xml->getValue('cbc:ReferenceDate')))
-            ->setFecComunicacion($this->toDate($xml->getValue('cbc:IssueDate')))
-            ->setCompany($this->getCompany())
-            ->setDetails($details);
+            ->setFechaDocumentos($this->toDate($xml->getValue('cbc:ReferenceDate')))
+            ->setFechaEmision($this->toDate($xml->getValue('cbc:IssueDate')))
+            ->setEmisor($this->getCompany())
+            ->setItems($details);
     }
 
     private function getCompany(): Company

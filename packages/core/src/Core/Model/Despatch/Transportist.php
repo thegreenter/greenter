@@ -26,7 +26,7 @@ class Transportist
     /**
      * @var string
      */
-    private ?string $rznSocial = null;
+    private ?string $razonSocial = null;
     /**
      * Autorización especial del transportista (campo 45).
      *
@@ -38,7 +38,7 @@ class Transportist
      *
      * @var string
      */
-    private ?string $nroMtc = null;
+    private ?string $registroMtc = null;
     /**
      * @return string
      */
@@ -82,19 +82,19 @@ class Transportist
     /**
      * @return string
      */
-    public function getRznSocial(): ?string
+    public function getRazonSocial(): ?string
     {
-        return $this->rznSocial;
+        return $this->razonSocial;
     }
 
     /**
-     * @param string $rznSocial
+     * @param string $razonSocial
      *
      * @return Transportist
      */
-    public function setRznSocial(?string $rznSocial): Transportist
+    public function setRazonSocial(?string $razonSocial): Transportist
     {
-        $this->rznSocial = $rznSocial;
+        $this->razonSocial = $razonSocial;
 
         return $this;
     }
@@ -102,18 +102,18 @@ class Transportist
     /**
      * @return string
      */
-    public function getNroMtc(): ?string
+    public function getRegistroMtc(): ?string
     {
-        return $this->nroMtc;
+        return $this->registroMtc;
     }
 
     /**
-     * @param string|null $nroMtc
+     * @param string|null $registroMtc
      * @return Transportist
      */
-    public function setNroMtc(?string $nroMtc): Transportist
+    public function setRegistroMtc(?string $registroMtc): Transportist
     {
-        $this->nroMtc = $nroMtc;
+        $this->registroMtc = $registroMtc;
         return $this;
     }
 

@@ -30,7 +30,7 @@ class ResolverFilterTest extends TestCase
     {
         $this->filter = new ResolveFilter();
         $this->legends = [
-            (new Legend())->setCode('1000')->setValue('SON CIENT CON 00/100')
+            (new Legend())->setCodigo('1000')->setValor('SON CIENT CON 00/100')
         ];
     }
 

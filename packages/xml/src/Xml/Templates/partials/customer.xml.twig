@@ -11,12 +11,12 @@
             </cac:PhysicalLocation>
         {% endif %}
         <cac:PartyLegalEntity>
-            <cbc:RegistrationName><![CDATA[{{ client.rznSocial|raw }}]]></cbc:RegistrationName>
-            {% if client.address %}
-                {% set addr = client.address %}
+            <cbc:RegistrationName><![CDATA[{{ client.razonSocial|raw }}]]></cbc:RegistrationName>
+            {% if client.domicilio %}
+                {% set addr = client.domicilio %}
                 <cac:RegistrationAddress>
-                    {% if addr.ubigueo %}
-                        <cbc:ID>{{ addr.ubigueo }}</cbc:ID>
+                    {% if addr.ubigeo %}
+                        <cbc:ID>{{ addr.ubigeo }}</cbc:ID>
                     {% endif %}
                     {% if addr.urbanizacion %}
                         <cbc:CitySubdivisionName>{{ addr.urbanizacion }}</cbc:CitySubdivisionName>
@@ -34,16 +34,16 @@
                         <cbc:Line><![CDATA[{{ addr.direccion|raw }}]]></cbc:Line>
                     </cac:AddressLine>
                     <cac:Country>
-                        <cbc:IdentificationCode>{{ addr.codigoPais }}</cbc:IdentificationCode>
+                        <cbc:IdentificationCode>{{ addr.pais }}</cbc:IdentificationCode>
                     </cac:Country>
                 </cac:RegistrationAddress>
             {% endif %}
             {% include 'partials/shareholders.xml.twig' with {'participantes': doc.participantes} only %}
         </cac:PartyLegalEntity>
-        {% if client.email or client.telephone %}
+        {% if client.email or client.telefono %}
             <cac:Contact>
-                {% if client.telephone %}
-                    <cbc:Telephone>{{ client.telephone }}</cbc:Telephone>
+                {% if client.telefono %}
+                    <cbc:Telephone>{{ client.telefono }}</cbc:Telephone>
                 {% endif %}
                 {% if client.email %}
                     <cbc:ElectronicMail>{{ client.email }}</cbc:ElectronicMail>

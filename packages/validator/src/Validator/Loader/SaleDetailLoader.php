@@ -26,23 +26,23 @@ class SaleDetailLoader implements LoaderMetadataInterface
             new Assert\Length(max: 500),
         ]);
         $metadata->addPropertyConstraint('cantidad', new Assert\NotBlank());
-        $metadata->addPropertyConstraint('codProducto', new Assert\Length(max: 30));
-        $metadata->addPropertyConstraint('codProdSunat', new Assert\Length(max: 8));
-        $metadata->addPropertyConstraint('codProdGS1', new Assert\Length(max: 14));
-        $metadata->addPropertyConstraints('mtoValorUnitario', [
+        $metadata->addPropertyConstraint('codigo', new Assert\Length(max: 30));
+        $metadata->addPropertyConstraint('codSunat', new Assert\Length(max: 8));
+        $metadata->addPropertyConstraint('gtin', new Assert\Length(max: 14));
+        $metadata->addPropertyConstraints('valorUnitario', [
             new Assert\NotNull(),
         ]);
-        $metadata->addPropertyConstraints('mtoValorVenta', [
+        $metadata->addPropertyConstraints('valorVenta', [
             new Assert\NotNull(),
         ]);
         $metadata->addPropertyConstraints('totalImpuestos', [
             new Assert\NotNull(),
         ]);
-        $metadata->addPropertyConstraint('tipAfeIgv', new Assert\NotBlank());
+        $metadata->addPropertyConstraint('afectacionIgv', new Assert\NotBlank());
         $metadata->addPropertyConstraints('igv', [
             new Assert\NotNull(),
         ]);
-        $metadata->addPropertyConstraints('mtoBaseIgv', [
+        $metadata->addPropertyConstraints('baseIgv', [
             new Assert\NotNull(),
         ]);
         $metadata->addPropertyConstraints('porcentajeIgv', [

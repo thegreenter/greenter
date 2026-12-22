@@ -29,7 +29,7 @@ class RetentionDetail
      *
      * @var string
      */
-    private ?string $numDoc = null;
+    private ?string $numero = null;
 
     /**
      * Fecha de Emision del documento relacionado.
@@ -43,7 +43,7 @@ class RetentionDetail
      *
      * @var float
      */
-    private ?float $impTotal = null;
+    private ?float $total = null;
 
     /**
      * Moneda del docoumento relacionado.
@@ -71,19 +71,19 @@ class RetentionDetail
      *
      * @var float
      */
-    private ?float $impRetenido = null;
+    private ?float $retenido = null;
 
     /**
      * Importe total a pagar (neto).
      *
      * @var float
      */
-    private ?float $impPagar = null;
+    private ?float $netoPagar = null;
 
     /**
-     * @var Exchange
+     * @var ExchangeRate
      */
-    private ?Exchange $tipoCambio = null;
+    private ?ExchangeRate $tipoCambio = null;
 
     /**
      * @return string
@@ -108,19 +108,19 @@ class RetentionDetail
     /**
      * @return string
      */
-    public function getNumDoc(): ?string
+    public function getNumero(): ?string
     {
-        return $this->numDoc;
+        return $this->numero;
     }
 
     /**
-     * @param string $numDoc
+     * @param string $numero
      *
      * @return RetentionDetail
      */
-    public function setNumDoc(?string $numDoc): RetentionDetail
+    public function setNumero(?string $numero): RetentionDetail
     {
-        $this->numDoc = $numDoc;
+        $this->numero = $numero;
 
         return $this;
     }
@@ -148,19 +148,19 @@ class RetentionDetail
     /**
      * @return float
      */
-    public function getImpTotal(): ?float
+    public function getTotal(): ?float
     {
-        return $this->impTotal;
+        return $this->total;
     }
 
     /**
-     * @param float $impTotal
+     * @param float $total
      *
      * @return RetentionDetail
      */
-    public function setImpTotal(?float $impTotal): RetentionDetail
+    public function setTotal(?float $total): RetentionDetail
     {
-        $this->impTotal = $impTotal;
+        $this->total = $total;
 
         return $this;
     }
@@ -228,19 +228,19 @@ class RetentionDetail
     /**
      * @return float
      */
-    public function getImpRetenido(): ?float
+    public function getRetenido(): ?float
     {
-        return $this->impRetenido;
+        return $this->retenido;
     }
 
     /**
-     * @param float $impRetenido
+     * @param float $retenido
      *
      * @return RetentionDetail
      */
-    public function setImpRetenido(?float $impRetenido): RetentionDetail
+    public function setRetenido(?float $retenido): RetentionDetail
     {
-        $this->impRetenido = $impRetenido;
+        $this->retenido = $retenido;
 
         return $this;
     }
@@ -248,37 +248,37 @@ class RetentionDetail
     /**
      * @return float
      */
-    public function getImpPagar(): ?float
+    public function getNetoPagar(): ?float
     {
-        return $this->impPagar;
+        return $this->netoPagar;
     }
 
     /**
-     * @param float $impPagar
+     * @param float $netoPagar
      *
      * @return RetentionDetail
      */
-    public function setImpPagar(?float $impPagar): RetentionDetail
+    public function setNetoPagar(?float $netoPagar): RetentionDetail
     {
-        $this->impPagar = $impPagar;
+        $this->netoPagar = $netoPagar;
 
         return $this;
     }
 
     /**
-     * @return Exchange
+     * @return ExchangeRate
      */
-    public function getTipoCambio(): ?Exchange
+    public function getTipoCambio(): ?ExchangeRate
     {
         return $this->tipoCambio;
     }
 
     /**
-     * @param Exchange $tipoCambio
+     * @param ExchangeRate $tipoCambio
      *
      * @return RetentionDetail
      */
-    public function setTipoCambio(?Exchange $tipoCambio): RetentionDetail
+    public function setTipoCambio(?ExchangeRate $tipoCambio): RetentionDetail
     {
         $this->tipoCambio = $tipoCambio;
 

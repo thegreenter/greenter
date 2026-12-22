@@ -43,7 +43,7 @@ class FeProcessorTest extends FeProcessorBase
     public function testInvalidInvoice()
     {
         $invoice = $this->getInvoice();
-        $invoice->setTipoMoneda('UHT');
+        $invoice->setMoneda('UHT');
         $result = $this->getFactoryResult($invoice);
 
         $this->assertFalse($result->isSuccess());
@@ -65,7 +65,7 @@ class FeProcessorTest extends FeProcessorBase
     public function testInvoiceRechazado()
     {
         $invoice = $this->getInvoice();
-        $invoice->getClient()->setTipoDoc('1');
+        $invoice->getCliente()->setTipoDoc('1');
 
         $result = $this->getFactoryResult($invoice);
 

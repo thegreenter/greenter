@@ -25,7 +25,7 @@ trait ContratoTrait
                 ->setNumero('CCE-2026-014')
                 ->setDescripcion('CONSORCIO VIAL DEL SUR')
                 ->setPorcentaje(35.5))
-            ->setParticipantes([(new Client())->setTipoDoc('6')->setNumDoc('20601234567')->setRznSocial('CONSTRUCTORA ANDINA S.A.C.')]);
+            ->setParticipantes([(new Client())->setTipoDoc('6')->setNumDoc('20601234567')->setRazonSocial('CONSTRUCTORA ANDINA S.A.C.')]);
     }
 
     private function assertContrato(string $xml)

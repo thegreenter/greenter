@@ -40,7 +40,7 @@ class Retention implements DocumentInterface
     /**
      * @var Company
      */
-    private ?Company $company = null;
+    private ?Company $emisor = null;
 
     /**
      * @var Client
@@ -62,14 +62,14 @@ class Retention implements DocumentInterface
      *
      * @var float
      */
-    private ?float $impRetenido = null;
+    private ?float $totalRetenido = null;
 
     /**
      * Importe total Pagado.
      *
      * @var float
      */
-    private ?float $impPagado = null;
+    private ?float $totalPagado = null;
 
     /**
      * @var string
@@ -90,7 +90,7 @@ class Retention implements DocumentInterface
      *
      * @var RetentionDetail[]
      */
-    private ?array $details = null;
+    private ?array $items = null;
 
     /**
      * @return string
@@ -155,19 +155,19 @@ class Retention implements DocumentInterface
     /**
      * @return Company
      */
-    public function getCompany(): ?Company
+    public function getEmisor(): ?Company
     {
-        return $this->company;
+        return $this->emisor;
     }
 
     /**
-     * @param Company $company
+     * @param Company $emisor
      *
      * @return Retention
      */
-    public function setCompany(?Company $company): Retention
+    public function setEmisor(?Company $emisor): Retention
     {
-        $this->company = $company;
+        $this->emisor = $emisor;
 
         return $this;
     }
@@ -235,19 +235,19 @@ class Retention implements DocumentInterface
     /**
      * @return float
      */
-    public function getImpRetenido(): ?float
+    public function getTotalRetenido(): ?float
     {
-        return $this->impRetenido;
+        return $this->totalRetenido;
     }
 
     /**
-     * @param float $impRetenido
+     * @param float $totalRetenido
      *
      * @return Retention
      */
-    public function setImpRetenido(?float $impRetenido): Retention
+    public function setTotalRetenido(?float $totalRetenido): Retention
     {
-        $this->impRetenido = $impRetenido;
+        $this->totalRetenido = $totalRetenido;
 
         return $this;
     }
@@ -255,19 +255,19 @@ class Retention implements DocumentInterface
     /**
      * @return float
      */
-    public function getImpPagado(): ?float
+    public function getTotalPagado(): ?float
     {
-        return $this->impPagado;
+        return $this->totalPagado;
     }
 
     /**
-     * @param float $impPagado
+     * @param float $totalPagado
      *
      * @return Retention
      */
-    public function setImpPagado(?float $impPagado): Retention
+    public function setTotalPagado(?float $totalPagado): Retention
     {
-        $this->impPagado = $impPagado;
+        $this->totalPagado = $totalPagado;
 
         return $this;
     }
@@ -315,19 +315,19 @@ class Retention implements DocumentInterface
     /**
      * @return RetentionDetail[]
      */
-    public function getDetails(): ?array
+    public function getItems(): ?array
     {
-        return $this->details;
+        return $this->items;
     }
 
     /**
-     * @param RetentionDetail[] $details
+     * @param RetentionDetail[] $items
      *
      * @return Retention
      */
-    public function setDetails(?array $details): Retention
+    public function setItems(?array $items): Retention
     {
-        $this->details = $details;
+        $this->items = $items;
 
         return $this;
     }
@@ -340,7 +340,7 @@ class Retention implements DocumentInterface
     public function getName(): string
     {
         $parts = [
-            $this->company->getRuc(),
+            $this->emisor->getRuc(),
             '20',
             $this->getSerie(),
             $this->getCorrelativo(),

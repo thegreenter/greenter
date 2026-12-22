@@ -105,20 +105,20 @@ class GoldenXmlTest extends TestCase
                     ->setNumero('CCE-2026-014')
                     ->setDescripcion('CONSORCIO VIAL DEL SUR')
                     ->setPorcentaje(35.5))
-                ->setParticipantes([(new Client())->setTipoDoc('6')->setNumDoc('20601234567')->setRznSocial('CONSTRUCTORA ANDINA S.A.C.')]);
+                ->setParticipantes([(new Client())->setTipoDoc('6')->setNumDoc('20601234567')->setRazonSocial('CONSTRUCTORA ANDINA S.A.C.')]);
         };
         $invoiceFeatures = function (Invoice $inv) use ($contrato) {
             $contrato($inv);
             $inv->setIncoterm('FOB')
                 ->setDireccionDestino((new Address())
-                    ->setUbigueo('230101')->setUrbanizacion('ZOFRATACNA')->setProvincia('TACNA')
+                    ->setUbigeo('230101')->setUrbanizacion('ZOFRATACNA')->setProvincia('TACNA')
                     ->setDepartamento('TACNA')->setDistrito('TACNA')
-                    ->setDireccion('CARRETERA PANAMERICANA SUR KM 1308')->setCodigoPais('PE'))
+                    ->setDireccion('CARRETERA PANAMERICANA SUR KM 1308')->setPais('PE'))
                 ->setAgenteVentas((new Client())->setTipoDoc('6')->setNumDoc('20100123456'))
                 ->setMedioPago((new MedioPago())->setCodigo('006')->setAutorizacion('VISA-482913'));
-            $inv->getDetails()[0]->setTransporteCarga((new TransporteCarga())
-                ->setOrigen((new Address())->setUbigueo('150101')->setDireccion('AV. ARGENTINA 2450, LIMA'))
-                ->setDestino((new Address())->setUbigueo('040101')->setDireccion('CALLE MERCADERES 120, AREQUIPA'))
+            $inv->getItems()[0]->setTransporteCarga((new TransporteCarga())
+                ->setOrigen((new Address())->setUbigeo('150101')->setDireccion('AV. ARGENTINA 2450, LIMA'))
+                ->setDestino((new Address())->setUbigeo('040101')->setDireccion('CALLE MERCADERES 120, AREQUIPA'))
                 ->setDetalleViaje('LIMA - AREQUIPA, CARGA GENERAL')
                 ->setValorReferencial(1200.0)
                 ->setValorCargaEfectiva(1000.0)
@@ -141,23 +141,23 @@ class GoldenXmlTest extends TestCase
             $debitNote($note);
             $contrato($note);
             $note->setDetraccion((new Detraction())
-                ->setCodBienDetraccion('014')
-                ->setCodMedioPago('001')
-                ->setCtaBanco('0004-3342343243')
-                ->setPercent(4.00)
-                ->setMount(37.76));
+                ->setCodBien('014')
+                ->setMedioPago('001')
+                ->setCuenta('0004-3342343243')
+                ->setPorcentaje(4.00)
+                ->setMonto(37.76));
         };
         $despatchFeatures = function (Despatch $despatch) {
             $envio = $despatch->getEnvio();
-            $envio->setAutorizacion((new Autorizacion())->setNumero('AUT-REM-2026-01')->setCodEmisor('06'))
+            $envio->setAutorizacionRemitente((new Autorizacion())->setNumero('AUT-REM-2026-01')->setEntidad('06'))
                 ->setContenedores([
                     (new Contenedor())->setNumero('MSKU1234567')->setPrecinto('PE45879'),
                     (new Contenedor())->setNumero('TGHU7654321'),
                 ]);
-            $envio->getTransportista()->setAutorizacion((new Autorizacion())->setNumero('AUT-TRA-77')->setCodEmisor('10'));
+            $envio->getTransportista()->setAutorizacion((new Autorizacion())->setNumero('AUT-TRA-77')->setEntidad('10'));
             $envio->getPartida()->setLatitud(-12.04637)->setLongitud(-77.04279412);
             $envio->getLlegada()->setLatitud(-16.409047)->setLongitud(-71.537451);
-            $despatch->getDetails()[0]->setCodProdGS1('7750182000014');
+            $despatch->getItems()[0]->setGtin('7750182000014');
         };
 
         return [

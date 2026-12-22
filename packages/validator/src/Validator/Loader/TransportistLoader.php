@@ -26,7 +26,7 @@ class TransportistLoader implements LoaderMetadataInterface
             new Assert\NotBlank(),
             new Assert\Length(max: 15),
         ]);
-        $metadata->addPropertyConstraints('rznSocial', [
+        $metadata->addPropertyConstraints('razonSocial', [
             new Assert\NotBlank(),
             new Assert\Length(max: 100),
         ]);

@@ -33,45 +33,45 @@ class InvoiceIcbperStore implements DocumentGeneratorInterface
             ->setTipoDoc('01')
             ->setSerie('F001')
             ->setCorrelativo('124')
-            ->setCompany($this->shared->getCompany())
+            ->setEmisor($this->shared->getCompany())
             ->setFechaEmision(new DateTime())
             ->setFormaPago(new FormaPagoContado())
-            ->setTipoMoneda('PEN')
-            ->setClient($this->shared->getClient())
-            ->setMtoOperGravadas(200.20)
-            ->setMtoIGV(36.04)
+            ->setMoneda('PEN')
+            ->setCliente($this->shared->getClient())
+            ->setTotalGravadas(200.20)
+            ->setIgv(36.04)
             ->setIcbper(0.40)
             ->setTotalImpuestos(36.44)
             ->setValorVenta(200.20)
-            ->setSubTotal(236.64)
-            ->setMtoImpVenta(236.64);
+            ->setPrecioVenta(236.64)
+            ->setTotal(236.64);
 
         $detail = new SaleDetail();
         $detail
-            ->setCodProducto('P001')
+            ->setCodigo('P001')
             ->setUnidad('NIU')
             ->setCantidad(2)
             ->setDescripcion('PRODUCTO 1')
-            ->setMtoBaseIgv(200.00)
+            ->setBaseIgv(200.00)
             ->setPorcentajeIgv(18.0)
             ->setIgv(36)
             ->setTotalImpuestos(36)
-            ->setTipAfeIgv('10')
-            ->setMtoValorVenta(200)
-            ->setMtoValorUnitario(100)
-            ->setMtoPrecioUnitario(118);
+            ->setAfectacionIgv('10')
+            ->setValorVenta(200)
+            ->setValorUnitario(100)
+            ->setPrecioUnitario(118);
 
         $detailBolsa = new SaleDetail();
         $detailBolsa
-            ->setCodProducto('P002')
+            ->setCodigo('P002')
             ->setUnidad('NIU')
             ->setCantidad(4)
             ->setDescripcion('BOLSA DE PLASTICO')
-            ->setMtoValorUnitario(0.05)
-            ->setMtoPrecioUnitario(0.059)
-            ->setMtoValorVenta(0.20)
-            ->setTipAfeIgv('10')
-            ->setMtoBaseIgv(0.20)
+            ->setValorUnitario(0.05)
+            ->setPrecioUnitario(0.059)
+            ->setValorVenta(0.20)
+            ->setAfectacionIgv('10')
+            ->setBaseIgv(0.20)
             ->setPorcentajeIgv(18.0)
             ->setIgv(0.04)
             ->setTotalImpuestos(0.44)
@@ -80,11 +80,11 @@ class InvoiceIcbperStore implements DocumentGeneratorInterface
         ;
 
         $legend = new Legend();
-        $legend->setCode('1000')
-            ->setValue('SON DOSCIENTOS TREINTA Y SEIS CON 64/100 SOLES');
+        $legend->setCodigo('1000')
+            ->setValor('SON DOSCIENTOS TREINTA Y SEIS CON 64/100 SOLES');
 
-        $invoice->setDetails([$detail, $detailBolsa])
-            ->setLegends([$legend]);
+        $invoice->setItems([$detail, $detailBolsa])
+            ->setLeyendas([$legend]);
 
         return $invoice;
     }

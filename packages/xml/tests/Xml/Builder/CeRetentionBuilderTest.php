@@ -30,7 +30,7 @@ class CeRetentionBuilderTest extends TestCase
     public function testRetentionProvinciaYDepartamento()
     {
         $retention = $this->createDocument(RetentionStore::class);
-        $retention->getCompany()->getAddress()->setProvincia('HUAURA')->setDepartamento('LIMA');
+        $retention->getEmisor()->getDomicilio()->setProvincia('HUAURA')->setDepartamento('LIMA');
 
         $xml = $this->build($retention);
 
@@ -70,7 +70,7 @@ class CeRetentionBuilderTest extends TestCase
     private function getFileName(Retention $retention)
     {
         $parts = [
-            $retention->getCompany()->getRuc(),
+            $retention->getEmisor()->getRuc(),
             '20',
             $retention->getSerie(),
             $retention->getCorrelativo(),

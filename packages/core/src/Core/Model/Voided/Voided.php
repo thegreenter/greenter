@@ -32,24 +32,24 @@ class Voided implements DocumentInterface
      *
      * @var DateTimeInterface
      */
-    protected ?DateTimeInterface $fecGeneracion = null;
+    protected ?DateTimeInterface $fechaDocumentos = null;
 
     /**
      * Fecha de generación de la comunicación.
      *
      * @var DateTimeInterface
      */
-    protected ?DateTimeInterface $fecComunicacion = null;
+    protected ?DateTimeInterface $fechaEmision = null;
 
     /**
      * @var Company
      */
-    protected ?Company $company = null;
+    protected ?Company $emisor = null;
 
     /**
      * @var VoidedDetail[]
      */
-    protected ?array $details = null;
+    protected ?array $items = null;
 
     /**
      * @return string
@@ -74,19 +74,19 @@ class Voided implements DocumentInterface
     /**
      * @return DateTimeInterface
      */
-    public function getFecGeneracion(): ?DateTimeInterface
+    public function getFechaDocumentos(): ?DateTimeInterface
     {
-        return $this->fecGeneracion;
+        return $this->fechaDocumentos;
     }
 
     /**
-     * @param DateTimeInterface $fecGeneracion
+     * @param DateTimeInterface $fechaDocumentos
      *
      * @return $this
      */
-    public function setFecGeneracion(?DateTimeInterface $fecGeneracion): Voided
+    public function setFechaDocumentos(?DateTimeInterface $fechaDocumentos): Voided
     {
-        $this->fecGeneracion = $fecGeneracion;
+        $this->fechaDocumentos = $fechaDocumentos;
 
         return $this;
     }
@@ -94,19 +94,19 @@ class Voided implements DocumentInterface
     /**
      * @return DateTimeInterface
      */
-    public function getFecComunicacion(): ?DateTimeInterface
+    public function getFechaEmision(): ?DateTimeInterface
     {
-        return $this->fecComunicacion;
+        return $this->fechaEmision;
     }
 
     /**
-     * @param DateTimeInterface $fecComunicacion
+     * @param DateTimeInterface $fechaEmision
      *
      * @return $this
      */
-    public function setFecComunicacion(?DateTimeInterface $fecComunicacion): Voided
+    public function setFechaEmision(?DateTimeInterface $fechaEmision): Voided
     {
-        $this->fecComunicacion = $fecComunicacion;
+        $this->fechaEmision = $fechaEmision;
 
         return $this;
     }
@@ -114,19 +114,19 @@ class Voided implements DocumentInterface
     /**
      * @return Company
      */
-    public function getCompany(): ?Company
+    public function getEmisor(): ?Company
     {
-        return $this->company;
+        return $this->emisor;
     }
 
     /**
-     * @param Company $company
+     * @param Company $emisor
      *
      * @return $this
      */
-    public function setCompany(?Company $company): Voided
+    public function setEmisor(?Company $emisor): Voided
     {
-        $this->company = $company;
+        $this->emisor = $emisor;
 
         return $this;
     }
@@ -134,19 +134,19 @@ class Voided implements DocumentInterface
     /**
      * @return VoidedDetail[]
      */
-    public function getDetails(): ?array
+    public function getItems(): ?array
     {
-        return $this->details;
+        return $this->items;
     }
 
     /**
-     * @param VoidedDetail[] $details
+     * @param VoidedDetail[] $items
      *
      * @return $this
      */
-    public function setDetails(?array $details): Voided
+    public function setItems(?array $items): Voided
     {
-        $this->details = $details;
+        $this->items = $items;
 
         return $this;
     }
@@ -158,7 +158,7 @@ class Voided implements DocumentInterface
      */
     public function getXmlId(): string
     {
-        $fecComunicacionPe = $this->getDateWithTimezone($this->fecComunicacion);
+        $fecComunicacionPe = $this->getDateWithTimezone($this->fechaEmision);
         $parts = [
             'RA',
             $fecComunicacionPe->format('Ymd'),
@@ -175,6 +175,6 @@ class Voided implements DocumentInterface
      */
     public function getName(): string
     {
-        return $this->company->getRuc().'-'.$this->getXmlId();
+        return $this->emisor->getRuc().'-'.$this->getXmlId();
     }
 }

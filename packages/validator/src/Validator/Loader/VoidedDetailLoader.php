@@ -28,7 +28,7 @@ class VoidedDetailLoader implements LoaderMetadataInterface
             new Assert\NotBlank(),
             new Assert\Regex(pattern: '/^[0-9]{1,8}$/'),
         ]);
-        $metadata->addPropertyConstraints('desMotivoBaja', [
+        $metadata->addPropertyConstraints('motivo', [
             new Assert\NotBlank(),
             new Assert\Length(max: 100),
         ]);

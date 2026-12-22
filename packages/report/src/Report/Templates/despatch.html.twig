@@ -6,7 +6,7 @@
     </style>
 </head>
 <body class="white-bg">
-{% set cp = doc.company %}
+{% set cp = doc.emisor %}
 {% set name = doc.tipoDoc|catalog('01') %}
 <table width="100%">
     <tbody><tr>
@@ -52,7 +52,7 @@
                                 </tr>
                                 <tr>
                                     <td align="left">
-                                        <strong>Dirección: </strong>{{ cp.address.direccion }}
+                                        <strong>Dirección: </strong>{{ cp.domicilio.direccion }}
                                     </td>
                                 </tr>
                                 <tr>
@@ -74,11 +74,11 @@
                         <td colspan="2">DESTINATARIO</td>
                     </tr>
                     <tr class="border_top">
-                        <td width="60%" align="left"><strong>Razón Social:</strong>  {{ cl.rznSocial }}</td>
+                        <td width="60%" align="left"><strong>Razón Social:</strong>  {{ cl.razonSocial }}</td>
                         <td width="40%" align="left"><strong>{{ cl.tipoDoc|catalog('06') }}:</strong>  {{ cl.numDoc }}</td>
                     </tr>
                     <tr>
-                        <td width="40%" align="left" colspan="2"><strong>Dirección:</strong>  {% if cl.address %}{{ cl.address.direccion }}{% endif %}</td>
+                        <td width="40%" align="left" colspan="2"><strong>Dirección:</strong>  {% if cl.domicilio %}{{ cl.domicilio.direccion }}{% endif %}</td>
                     </tr>
                     </tbody></table>
             </div><br>
@@ -93,25 +93,25 @@
                         <td width="60%" align="left">
                             <strong>Fecha Emisión:</strong>  {{ doc.fechaEmision|date('d/m/Y') }}
                         </td>
-                        <td width="40%" align="left"><strong>Fecha Inicio de Traslado:</strong>  {{ doc.envio.fecTraslado|date('d/m/Y') }} </td>
+                        <td width="40%" align="left"><strong>Fecha Inicio de Traslado:</strong>  {{ doc.envio.fechaTraslado|date('d/m/Y') }} </td>
                     </tr>
                     <tr>
-                        <td width="60%" align="left"><strong>Motivo Traslado:</strong>  {{ doc.envio.codTraslado|catalog('20') }} </td>
-                        <td width="40%" align="left"><strong>Modalidad de Transporte:</strong>  {{ doc.envio.modTraslado|catalog('18') }} </td>
+                        <td width="60%" align="left"><strong>Motivo Traslado:</strong>  {{ doc.envio.codMotivo|catalog('20') }} </td>
+                        <td width="40%" align="left"><strong>Modalidad de Transporte:</strong>  {{ doc.envio.modalidad|catalog('18') }} </td>
                     </tr>
                     <tr>
-                        <td width="60%" align="left"><strong>Peso Bruto Total ({{ doc.envio.undPesoTotal }}):</strong>  {{ doc.envio.pesoTotal }} </td>
-                        <td width="40%">{% if doc.envio.numBultos %}<strong>Número de Bultos:</strong>  {{ doc.envio.numBultos }}{% endif %}</td>
+                        <td width="60%" align="left"><strong>Peso Bruto Total ({{ doc.envio.unidadPeso }}):</strong>  {{ doc.envio.pesoTotal }} </td>
+                        <td width="40%">{% if doc.envio.bultos %}<strong>Número de Bultos:</strong>  {{ doc.envio.bultos }}{% endif %}</td>
                     </tr>
                     <tr>
-                        <td width="60%" align="left"><strong>P. Partida:</strong>  {{ doc.envio.partida.ubigueo }} - {{ doc.envio.partida.direccion }}</td>
-                        <td width="40%" align="left"><strong>P. Llegada: </strong>  {{ doc.envio.llegada.ubigueo }} - {{ doc.envio.llegada.direccion }}</td>
+                        <td width="60%" align="left"><strong>P. Partida:</strong>  {{ doc.envio.partida.ubigeo }} - {{ doc.envio.partida.direccion }}</td>
+                        <td width="40%" align="left"><strong>P. Llegada: </strong>  {{ doc.envio.llegada.ubigeo }} - {{ doc.envio.llegada.direccion }}</td>
                     </tr>
                     </tbody></table>
             </div><br>
             {% set transportista = doc.envio.transportista %}
             {% set vehiculo = doc.envio.vehiculo %}
-            {% set choferes = doc.envio.choferes %}
+            {% set conductores = doc.envio.conductores %}
             {% set indicadores = doc.envio.indicadores %}
             <div class="tabla_borde">
                 <table width="100%" border="0" cellpadding="5" cellspacing="0">
@@ -121,11 +121,11 @@
                     </tr>
                     {% if transportista %}
                     <tr class="border_top">
-                        <td width="60%" align="left"><strong>Razón Social:</strong>  {{ transportista.rznSocial }}</td>
+                        <td width="60%" align="left"><strong>Razón Social:</strong>  {{ transportista.razonSocial }}</td>
                         <td width="40%" align="left"><strong>{{ transportista.tipoDoc|catalog('06') }}:</strong>  {{ transportista.numDoc }}</td>
                     </tr>
                     {% endif %}
-                    {% if vehiculo or choferes %}
+                    {% if vehiculo or conductores %}
                     <tr>
                         <td width="60%" align="left">
                             <strong>Vehículo principal:</strong>  {{ vehiculo.placa }}
@@ -135,8 +135,8 @@
                             {% endfor %}
                         </td>
                         <td width="40%" align="left">
-                            {% for chofer in choferes %}
-                            <strong>Conductor {{chofer.tipo}}:</strong>  {{ chofer.tipoDoc|catalog('06') }} {{ chofer.nroDoc }} - {{ chofer.nombres }} {{ chofer.apellidos }}
+                            {% for chofer in conductores %}
+                            <strong>Conductor {{chofer.tipo}}:</strong>  {{ chofer.tipoDoc|catalog('06') }} {{ chofer.numDoc }} - {{ chofer.nombres }} {{ chofer.apellidos }}
                             {% if not loop.last %}
                             <br>
                             {% endif %}
@@ -156,7 +156,7 @@
                         <td align="center" class="bold">Unidad</td>
                         <td align="center" class="bold">Cantidad</td>
                     </tr>
-                        {% for det in doc.details %}
+                        {% for det in doc.items %}
                         <tr class="border_top">
                             <td align="center">{{ loop.index }}</td>
                             <td align="center">{{ det.codigo }}</td>
@@ -188,7 +188,7 @@
                     <td width="50%" valign="top"></td>
                 </tr>
                 </tbody></table>
-            {% if max_items is defined and doc.details|length > max_items %}
+            {% if max_items is defined and doc.items|length > max_items %}
                 <div style="page-break-after:always;"></div>
             {% endif %}
             <div>

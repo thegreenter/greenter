@@ -14,7 +14,7 @@ use Greenter\Model\Despatch\Autorizacion;
 use Greenter\Model\Despatch\Contenedor;
 use Greenter\Model\Despatch\Despatch;
 use Greenter\Model\Despatch\DespatchDetail;
-use Greenter\Model\Despatch\Direction;
+use Greenter\Model\Despatch\Location;
 use Greenter\Model\Despatch\Driver;
 use Greenter\Model\Despatch\Puerto;
 use Greenter\Model\Despatch\Shipment;
@@ -80,13 +80,13 @@ class DespatchParser implements DocumentParserInterface
             ->setCorrelativo($correlativo)
             ->setFechaEmision($this->getDate('cbc:IssueDate', null, 'cbc:IssueTime'))
             ->setObservacion($xml->getValue('cbc:Note'))
-            ->setAddDocs($this->getAdditionalDocs())
-            ->setCompany($this->getCompany())
+            ->setDocsRelacionados($this->getAdditionalDocs())
+            ->setEmisor($this->getCompany())
             ->setDestinatario($this->getClient('cac:DeliveryCustomerParty'))
             ->setComprador($this->getClient('cac:BuyerCustomerParty'))
-            ->setTercero($this->getClient('cac:SellerSupplierParty'))
+            ->setProveedor($this->getClient('cac:SellerSupplierParty'))
             ->setEnvio($this->getShipment())
-            ->setDetails($this->getDetails());
+            ->setItems($this->getDetails());
 
         return $despatch;
     }
@@ -100,10 +100,10 @@ class DespatchParser implements DocumentParserInterface
         $docs = [];
         foreach ($xml->getNodes('cac:AdditionalDocumentReference') as $node) {
             $docs[] = (new AdditionalDoc())
-                ->setNro($xml->getValue('cbc:ID', $node))
+                ->setNumero($xml->getValue('cbc:ID', $node))
                 ->setTipo($xml->getValue('cbc:DocumentTypeCode', $node))
                 ->setTipoDesc($xml->getValue('cbc:DocumentType', $node))
-                ->setEmisor($xml->getValue('cac:IssuerParty/cac:PartyIdentification/cbc:ID', $node));
+                ->setRucEmisor($xml->getValue('cac:IssuerParty/cac:PartyIdentification/cbc:ID', $node));
         }
 
         return $docs !== [] ? $docs : null;
@@ -131,7 +131,7 @@ class DespatchParser implements DocumentParserInterface
         return (new Client())
             ->setTipoDoc($id->getAttribute('schemeID'))
             ->setNumDoc($id->nodeValue)
-            ->setRznSocial($xml->getValue('cac:PartyLegalEntity/cbc:RegistrationName', $party));
+            ->setRazonSocial($xml->getValue('cac:PartyLegalEntity/cbc:RegistrationName', $party));
     }
 
     private function getShipment(): ?Shipment
@@ -143,17 +143,17 @@ class DespatchParser implements DocumentParserInterface
         }
 
         $shipment = (new Shipment())
-            ->setCodTraslado($xml->getValue('cbc:HandlingCode', $node))
-            ->setDesTraslado($xml->getValue('cbc:HandlingInstructions', $node))
+            ->setCodMotivo($xml->getValue('cbc:HandlingCode', $node))
+            ->setMotivo($xml->getValue('cbc:HandlingInstructions', $node))
             ->setSustentoPeso($xml->getValue('cbc:Information', $node))
             ->setPesoItems($this->getFloat('cbc:NetWeightMeasure', $node))
-            ->setNumBultos($this->getInt('cbc:TotalTransportHandlingUnitQuantity', $node))
+            ->setBultos($this->getInt('cbc:TotalTransportHandlingUnitQuantity', $node))
             ->setIndicadores($this->getValues('cbc:SpecialInstructions', $node));
 
         $weight = $xml->getNode('cbc:GrossWeightMeasure', $node);
         if ($weight !== null) {
             $shipment->setPesoTotal((float)$weight->nodeValue)
-                ->setUndPesoTotal($weight->getAttribute('unitCode'));
+                ->setUnidadPeso($weight->getAttribute('unitCode'));
         }
 
         $this->loadStage($shipment, $xml->getNode('cac:ShipmentStage', $node));
@@ -171,11 +171,11 @@ class DespatchParser implements DocumentParserInterface
         }
 
         $xml = $this->reader;
-        $shipment->setModTraslado($xml->getValue('cbc:TransportModeCode', $stage))
-            ->setFecTraslado($this->getDate('cac:TransitPeriod/cbc:StartDate', $stage))
-            ->setFecEntregaBienes($this->getDate('cac:LoadingTransportEvent/cbc:OccurrenceDate', $stage))
+        $shipment->setModalidad($xml->getValue('cbc:TransportModeCode', $stage))
+            ->setFechaTraslado($this->getDate('cac:TransitPeriod/cbc:StartDate', $stage))
+            ->setFechaEntrega($this->getDate('cac:LoadingTransportEvent/cbc:OccurrenceDate', $stage))
             ->setTransportista($this->getCarrier($xml->getNode('cac:CarrierParty', $stage)))
-            ->setChoferes($this->getDrivers($stage));
+            ->setConductores($this->getDrivers($stage));
     }
 
     private function getCarrier(?DOMElement $party): ?Transportist
@@ -190,8 +190,8 @@ class DespatchParser implements DocumentParserInterface
         return (new Transportist())
             ->setTipoDoc($id !== null ? $id->getAttribute('schemeID') : null)
             ->setNumDoc($id !== null ? $id->nodeValue : null)
-            ->setRznSocial($xml->getValue('cac:PartyLegalEntity/cbc:RegistrationName', $party))
-            ->setNroMtc($xml->getValue('cac:PartyLegalEntity/cbc:CompanyID', $party))
+            ->setRazonSocial($xml->getValue('cac:PartyLegalEntity/cbc:RegistrationName', $party))
+            ->setRegistroMtc($xml->getValue('cac:PartyLegalEntity/cbc:CompanyID', $party))
             ->setAutorizacion($this->getAutorizacion($party));
     }
 
@@ -207,7 +207,7 @@ class DespatchParser implements DocumentParserInterface
 
         return (new Autorizacion())
             ->setNumero($id->nodeValue)
-            ->setCodEmisor($id->getAttribute('schemeID'));
+            ->setEntidad($id->getAttribute('schemeID'));
     }
 
     /**
@@ -222,7 +222,7 @@ class DespatchParser implements DocumentParserInterface
             $drivers[] = (new Driver())
                 ->setTipo($xml->getValue('cbc:JobTitle', $node))
                 ->setTipoDoc($id !== null ? $id->getAttribute('schemeID') : null)
-                ->setNroDoc($id !== null ? $id->nodeValue : null)
+                ->setNumDoc($id !== null ? $id->nodeValue : null)
                 ->setNombres($xml->getValue('cbc:FirstName', $node))
                 ->setApellidos($xml->getValue('cbc:FamilyName', $node))
                 ->setLicencia($xml->getValue('cac:IdentityDocumentReference/cbc:ID', $node));
@@ -238,19 +238,19 @@ class DespatchParser implements DocumentParserInterface
         }
 
         $xml = $this->reader;
-        $shipment->setLlegada($this->getDirection($xml->getNode('cac:DeliveryAddress', $delivery)))
-            ->setPartida($this->getDirection($xml->getNode('cac:Despatch/cac:DespatchAddress', $delivery)))
-            ->setAutorizacion($this->getAutorizacion($xml->getNode('cac:Despatch/cac:DespatchParty', $delivery)));
+        $shipment->setLlegada($this->getLocation($xml->getNode('cac:DeliveryAddress', $delivery)))
+            ->setPartida($this->getLocation($xml->getNode('cac:Despatch/cac:DespatchAddress', $delivery)))
+            ->setAutorizacionRemitente($this->getAutorizacion($xml->getNode('cac:Despatch/cac:DespatchParty', $delivery)));
     }
 
-    private function getDirection(?DOMElement $address): ?Direction
+    private function getLocation(?DOMElement $address): ?Location
     {
         if ($address === null) {
             return null;
         }
 
         $xml = $this->reader;
-        $direction = new Direction($xml->getValue('cbc:ID', $address), $xml->getValue('cac:AddressLine/cbc:Line', $address));
+        $direction = new Location($xml->getValue('cbc:ID', $address), $xml->getValue('cac:AddressLine/cbc:Line', $address));
         $local = $xml->getNode('cbc:AddressTypeCode', $address);
         if ($local !== null) {
             $direction->setCodLocal($local->nodeValue)
@@ -302,12 +302,11 @@ class DespatchParser implements DocumentParserInterface
         $xml = $this->reader;
         $vehicle = (new Vehicle())
             ->setPlaca($xml->getValue('cbc:ID', $equipment))
-            ->setNroCirculacion($xml->getValue('cac:ApplicableTransportMeans/cbc:RegistrationNationalityID', $equipment));
+            ->setTarjetaCirculacion($xml->getValue('cac:ApplicableTransportMeans/cbc:RegistrationNationalityID', $equipment));
 
         $auth = $xml->getNode('cac:ShipmentDocumentReference/cbc:ID', $equipment);
         if ($auth !== null) {
-            $vehicle->setNroAutorizacion($auth->nodeValue)
-                ->setCodEmisor($auth->getAttribute('schemeID'));
+            $vehicle->setAutorizacion((new Autorizacion())->setNumero($auth->nodeValue)->setEntidad($auth->getAttribute('schemeID')));
         }
 
         return $vehicle;
@@ -348,8 +347,8 @@ class DespatchParser implements DocumentParserInterface
                 ->setUnidad($quantity !== null ? $quantity->getAttribute('unitCode') : null)
                 ->setDescripcion($xml->getValue('cbc:Description', $item))
                 ->setCodigo($xml->getValue('cac:SellersItemIdentification/cbc:ID', $item))
-                ->setCodProdGS1($xml->getValue('cac:StandardItemIdentification/cbc:ID', $item))
-                ->setCodProdSunat($xml->getValue('cac:CommodityClassification/cbc:ItemClassificationCode', $item))
+                ->setGtin($xml->getValue('cac:StandardItemIdentification/cbc:ID', $item))
+                ->setCodSunat($xml->getValue('cac:CommodityClassification/cbc:ItemClassificationCode', $item))
                 ->setAtributos($this->getAttributes($item));
         }
 
@@ -369,9 +368,9 @@ class DespatchParser implements DocumentParserInterface
         $attributes = [];
         foreach ($xml->getNodes('cac:AdditionalItemProperty', $item) as $node) {
             $attributes[] = (new DetailAttribute())
-                ->setName($xml->getValue('cbc:Name', $node))
-                ->setCode($xml->getValue('cbc:NameCode', $node))
-                ->setValue($xml->getValue('cbc:Value', $node));
+                ->setNombre($xml->getValue('cbc:Name', $node))
+                ->setCodigo($xml->getValue('cbc:NameCode', $node))
+                ->setValor($xml->getValue('cbc:Value', $node));
         }
 
         return $attributes !== [] ? $attributes : null;

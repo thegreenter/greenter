@@ -43,20 +43,20 @@ class CeReversionValidatorTest extends TestCase
         $detial1->setTipoDoc('20')
             ->setSerie('R001')
             ->setCorrelativo('02132132')
-            ->setDesMotivoBaja('ERROR DE SISTEMA');
+            ->setMotivo('ERROR DE SISTEMA');
 
         $detial2 = new VoidedDetail();
         $detial2->setTipoDoc('20')
             ->setSerie('R001')
             ->setCorrelativo('123')
-            ->setDesMotivoBaja('ERROR DE RUC');
+            ->setMotivo('ERROR DE RUC');
 
         $reversion = new Reversion();
         $reversion->setCorrelativo('001')
-            ->setFecGeneracion(new \DateTime())
-            ->setFecComunicacion(new \DateTime())
-            ->setCompany($this->getCompany())
-            ->setDetails([$detial1, $detial2]);
+            ->setFechaDocumentos(new \DateTime())
+            ->setFechaEmision(new \DateTime())
+            ->setEmisor($this->getCompany())
+            ->setItems([$detial1, $detial2]);
 
         return $reversion;
     }

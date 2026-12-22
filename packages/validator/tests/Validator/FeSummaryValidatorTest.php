@@ -16,6 +16,7 @@ use Greenter\Model\Summary\SummaryGratuitas;
 use Greenter\Model\Summary\Summary;
 use Greenter\Model\Summary\SummaryPerception;
 use PHPUnit\Framework\TestCase;
+use Greenter\Model\Client\Client;
 
 class FeSummaryValidatorTest extends TestCase
 {
@@ -33,9 +34,9 @@ class FeSummaryValidatorTest extends TestCase
     public function testNotValidateSummary()
     {
         $summary = $this->getSummary();
-        $det = $summary->getDetails()[0];
+        $det = $summary->getItems()[0];
         $det->setTipoDoc('22');
-        $det->setClienteTipo('33');
+        $det->getCliente()->setTipoDoc('33');
 
         $validator = $this->getValidator();
         $errors = $validator->validate($summary);
@@ -43,80 +44,86 @@ class FeSummaryValidatorTest extends TestCase
         $this->assertEquals(1, count($errors));
     }
 
-    public function testValidateSummaryClienteNombre()
+    public function testValidateSummarySinCliente()
     {
         $summary = $this->getSummary();
-        $summary->getDetails()[0]->setClienteNombre('JUAN PEREZ');
+        $summary->getItems()[0]->setCliente(null);
+
+        $this->assertEquals(0, count($this->getValidator()->validate($summary)));
+    }
+
+    public function testValidateSummaryClienteRazonSocial()
+    {
+        $summary = $this->getSummary();
+        $summary->getItems()[0]->getCliente()->setRazonSocial('JUAN PEREZ');
 
         $this->assertEquals(0, count($this->getValidator()->validate($summary)));
 
-        $summary->getDetails()[0]->setClienteNombre('JP');
+        $summary->getItems()[0]->getCliente()->setRazonSocial('JP');
         $errors = $this->getValidator()->validate($summary);
 
         $this->assertEquals(1, count($errors));
-        $this->assertStringContainsString('clienteNombre', $errors->get(0)->getPropertyPath());
+        $this->assertStringContainsString('cliente.razonSocial', $errors->get(0)->getPropertyPath());
     }
 
     public function testValidateSummaryGratuitas()
     {
         $summary = $this->getSummary();
-        $gratuitas = (new SummaryGratuitas())->setMtoGravadas(100)->setMtoIgv(18);
-        $summary->getDetails()[0]->setGratuitas($gratuitas);
+        $gratuitas = (new SummaryGratuitas())->setGravadas(100)->setIgv(18);
+        $summary->getItems()[0]->setGratuitas($gratuitas);
 
         $this->assertEquals(0, count($this->getValidator()->validate($summary)));
 
-        $gratuitas->setMtoExoneradas(-1);
+        $gratuitas->setExoneradas(-1);
         $errors = $this->getValidator()->validate($summary);
 
         $this->assertEquals(1, count($errors));
-        $this->assertStringContainsString('gratuitas.mtoExoneradas', $errors->get(0)->getPropertyPath());
+        $this->assertStringContainsString('gratuitas.exoneradas', $errors->get(0)->getPropertyPath());
     }
 
     private function getSummary()
     {
         $detiail1 = new SummaryDetail();
         $detiail1->setTipoDoc('07')
-            ->setSerieNro('B001-12')
-            ->setClienteTipo('1')
-            ->setClienteNro('44556677')
-            ->setEstado('1')
-            ->setDocReferencia((new Document())
-                ->setTipoDoc('03')
-                ->setNroDoc('B001-1'))
+            ->setNumero('B001-12')
+            ->setCliente((new Client())->setTipoDoc('1')->setNumDoc('44556677'))
+            ->setOperacion('1')
+            ->setDocAfectado((new Document())
+                ->setTipo('03')
+                ->setNumero('B001-1'))
             ->setTotal(100)
-            ->setMtoOperGravadas(20.555)
-            ->setMtoOperInafectas(24.4)
-            ->setMtoOperExoneradas(50)
-            ->setMtoOtrosTributos(12.32)
-            ->setMtoOtrosCargos(5)
-            ->setMtoIGV(3.6)
-            ->setMtoISC(0);
+            ->setTotalGravadas(20.555)
+            ->setTotalInafectas(24.4)
+            ->setTotalExoneradas(50)
+            ->setOtrosTributos(12.32)
+            ->setOtrosCargos(5)
+            ->setIgv(3.6)
+            ->setIsc(0);
 
         $detiail2 = new SummaryDetail();
         $detiail2->setTipoDoc('03')
-            ->setSerieNro('B001-22')
-            ->setClienteTipo('1')
-            ->setClienteNro('22334455')
+            ->setNumero('B001-22')
+            ->setCliente((new Client())->setTipoDoc('1')->setNumDoc('22334455'))
             ->setPercepcion((new SummaryPerception())
-            ->setCodReg('01')
+            ->setRegimen('01')
             ->setTasa(2.00)
-            ->setMto(4)
-            ->setMtoBase(200)
-            ->setMtoTotal(204))
-            ->setEstado('1')
+            ->setMonto(4)
+            ->setBase(200)
+            ->setTotal(204))
+            ->setOperacion('1')
             ->setTotal(800)
-            ->setMtoOperGravadas(40)
-            ->setMtoOperExoneradas(30)
-            ->setMtoOperInafectas(120)
-            ->setMtoIGV(0)
-            ->setMtoISC(2.8);
+            ->setTotalGravadas(40)
+            ->setTotalExoneradas(30)
+            ->setTotalInafectas(120)
+            ->setIgv(0)
+            ->setIsc(2.8);
 
         $sum = new Summary();
-        $sum->setFecGeneracion(new \DateTime())
-            ->setFecResumen(new \DateTime())
-            ->setCompany($this->getCompany())
+        $sum->setFechaDocumentos(new \DateTime())
+            ->setFechaEmision(new \DateTime())
+            ->setEmisor($this->getCompany())
             ->setCorrelativo('001')
-            ->setDetails([$detiail1, $detiail2]);
+            ->setItems([$detiail1, $detiail2]);
 
         return $sum;
     }

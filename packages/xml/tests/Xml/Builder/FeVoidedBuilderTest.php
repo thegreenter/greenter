@@ -39,7 +39,7 @@ class FeVoidedBuilderTest extends TestCase
     {
         /**@var Voided $voided */
         $voided = $this->createDocument(VoidedStore::class);
-        $voided->setFecComunicacion(new DateTimeImmutable());
+        $voided->setFechaEmision(new DateTimeImmutable());
 
         $xml = $this->build($voided);
 
@@ -51,7 +51,7 @@ class FeVoidedBuilderTest extends TestCase
     {
         /**@var Voided $voided */
         $voided = $this->createDocument(VoidedStore::class);
-        $voided->setFecComunicacion(new DateTime('2021-02-04 01:30:00+00:00')); // UTC 20210204
+        $voided->setFechaEmision(new DateTime('2021-02-04 01:30:00+00:00')); // UTC 20210204
 
         $name = $voided->getName();
 
@@ -62,7 +62,7 @@ class FeVoidedBuilderTest extends TestCase
     {
         /**@var $voided Voided */
         $voided = $this->createDocument(VoidedStore::class);
-        $voided->setFecComunicacion(new DateTime('2021-03-05 00:00:00-05:00'));
+        $voided->setFechaEmision(new DateTime('2021-03-05 00:00:00-05:00'));
         $filename = $voided->getName();
 
         $this->assertEquals('20123456789-RA-20210305-00111', $filename);

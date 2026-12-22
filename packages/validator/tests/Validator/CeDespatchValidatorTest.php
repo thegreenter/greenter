@@ -45,14 +45,14 @@ class CeDespatchValidatorTest extends TestCase
     {
         $despatch = $this->getDespatch();
         $despatch->setSerie('T0001')
-            ->setDetails([]);
-        $despatch->getEnvio()->setCodTraslado(null);
+            ->setItems([]);
+        $despatch->getEnvio()->setCodMotivo(null);
 
         $errors = $this->getValidator()->validate($despatch);
 
         $paths = array_map(fn ($error) => $error->getPropertyPath(), iterator_to_array($errors));
         sort($paths);
-        $this->assertSame(['details', 'envio.codTraslado', 'serie'], $paths);
+        $this->assertSame(['envio.codMotivo', 'items', 'serie'], $paths);
     }
 
     private function getDespatch(): Despatch
@@ -60,7 +60,7 @@ class CeDespatchValidatorTest extends TestCase
         /** @var Despatch $despatch */
         $despatch = (new GeneratorFactory())->create(DespatchStore::class)->create();
         // El cliente compartido de los fixtures no tiene ubigeo en su dirección.
-        $despatch->getDestinatario()->getAddress()->setUbigueo('150101');
+        $despatch->getDestinatario()->getDomicilio()->setUbigeo('150101');
 
         return $despatch;
     }

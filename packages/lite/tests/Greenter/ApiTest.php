@@ -10,7 +10,7 @@ use Greenter\Model\Client\Client;
 use Greenter\Model\Company\Company;
 use Greenter\Model\Despatch\Despatch;
 use Greenter\Model\Despatch\DespatchDetail;
-use Greenter\Model\Despatch\Direction;
+use Greenter\Model\Despatch\Location;
 use Greenter\Model\Despatch\Shipment;
 use Greenter\Model\Response\SummaryResult;
 use PHPUnit\Framework\TestCase;
@@ -62,27 +62,27 @@ class ApiTest extends TestCase
     private function createDespatch(): Despatch
     {
         $envio = (new Shipment())
-            ->setCodTraslado('01')
+            ->setCodMotivo('01')
             ->setIndicadores(['SUNAT_Envio_IndicadorTrasladoVehiculoM1L'])
-            ->setModTraslado('02')
-            ->setFecTraslado(new DateTime())
+            ->setModalidad('02')
+            ->setFechaTraslado(new DateTime())
             ->setPesoTotal(12.5)
-            ->setUndPesoTotal('KGM')
-            ->setLlegada(new Direction('150101', 'AV LIMA'))
-            ->setPartida(new Direction('150203', 'AV ITALIA'));
+            ->setUnidadPeso('KGM')
+            ->setLlegada(new Location('150101', 'AV LIMA'))
+            ->setPartida(new Location('150203', 'AV ITALIA'));
 
         $despatch = new Despatch();
         $despatch->setTipoDoc('09')
             ->setSerie('T001')
             ->setCorrelativo('1')
             ->setFechaEmision(new DateTime())
-            ->setCompany((new Company())
+            ->setEmisor((new Company())
                 ->setRuc('20161515648')
                 ->setRazonSocial('GREENTER SAC'))
             ->setDestinatario((new Client())
                 ->setTipoDoc('6')
                 ->setNumDoc('20000000002')
-                ->setRznSocial('EMPRESA DEST 1'))
+                ->setRazonSocial('EMPRESA DEST 1'))
             ->setEnvio($envio);
 
         $detail = new DespatchDetail();
@@ -91,6 +91,6 @@ class ApiTest extends TestCase
             ->setDescripcion('PROD 1')
             ->setCodigo('PROD1');
 
-        return $despatch->setDetails([$detail]);
+        return $despatch->setItems([$detail]);
     }
 }

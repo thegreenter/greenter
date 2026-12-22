@@ -32,7 +32,7 @@ class CePerceptionBuilderTest extends TestCase
     public function testPerceptionProvinciaYDepartamento()
     {
         $perception = $this->createDocument(PerceptionStore::class);
-        $perception->getCompany()->getAddress()->setProvincia('HUAURA')->setDepartamento('LIMA');
+        $perception->getEmisor()->getDomicilio()->setProvincia('HUAURA')->setDepartamento('LIMA');
 
         $xml = $this->build($perception);
 
@@ -63,10 +63,10 @@ class CePerceptionBuilderTest extends TestCase
     {
         /**@var $perception Perception*/
         $perception = $this->createDocument(PerceptionStore::class);
-        $detail = $perception->getDetails()[0];
+        $detail = $perception->getItems()[0];
         $detail->setTipoDoc('01');
         $perception
-            ->setDetails([$detail])
+            ->setItems([$detail])
             ->setIndExcepcional('01');
 
         $xml = $this->build($perception);
@@ -122,7 +122,7 @@ class CePerceptionBuilderTest extends TestCase
     private function getFileName(Perception $perception)
     {
         $parts = [
-            $perception->getCompany()->getRuc(),
+            $perception->getEmisor()->getRuc(),
             '40',
             $perception->getSerie(),
             $perception->getCorrelativo(),

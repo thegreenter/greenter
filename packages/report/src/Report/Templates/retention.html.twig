@@ -6,7 +6,7 @@
     </style>
 </head>
 <body class="white-bg">
-{% set cp = doc.company %}
+{% set cp = doc.emisor %}
 {% set name = '20'|catalog('01') %}
 <table width="100%">
     <tbody><tr>
@@ -52,7 +52,7 @@
                                 </tr>
                                 <tr>
                                     <td align="left">
-                                        <strong>Dirección: </strong>{{ cp.address.direccion }}
+                                        <strong>Dirección: </strong>{{ cp.domicilio.direccion }}
                                     </td>
                                 </tr>
                                 <tr>
@@ -69,14 +69,14 @@
                 {% set cl = doc.proveedor %}
                 <table width="100%" border="0" cellpadding="5" cellspacing="0">
                     <tbody><tr>
-                        <td width="60%" align="left"><strong>Razón Social:</strong>  {{ cl.rznSocial }}</td>
+                        <td width="60%" align="left"><strong>Razón Social:</strong>  {{ cl.razonSocial }}</td>
                         <td width="40%" align="left"><strong>{{ cl.tipoDoc|catalog('06') }}:</strong>  {{ cl.numDoc }}</td>
                     </tr>
                     <tr>
                         <td width="60%" align="left">
                             <strong>Fecha Emisión: </strong>  {{ doc.fechaEmision|date('d/m/Y') }}
                         </td>
-                        <td width="40%" align="left"><strong>Dirección: </strong>  {% if cl.address %}{{ cl.address.direccion }}{% endif %}</td>
+                        <td width="40%" align="left"><strong>Dirección: </strong>  {% if cl.domicilio %}{{ cl.domicilio.direccion }}{% endif %}</td>
                     </tr>
                     <tr>
                         <td width="60%" align="left"><strong>Régimen: </strong>  {{ doc.regimen }} </td>
@@ -105,15 +105,15 @@
                         <td align="center" class="bold">Total Retenido</td>
                         <td align="center" class="bold">Total Pagado</td>
                     </tr>
-                        {% for det in doc.details %}
+                        {% for det in doc.items %}
                         <tr class="border_top">
                             <td align="center">{{ det.tipoDoc|catalog('01') }}</td>
-                            <td align="center">{{ det.numDoc }}</td>
+                            <td align="center">{{ det.numero }}</td>
                             <td align="center">{{ det.fechaEmision|date('d/m/Y') }}</td>
                             <td align="center">{{ det.moneda }}</td>
-                            <td align="center">{{ det.impTotal|n_format }}</td>
-                            <td align="center">{{ det.impRetenido|n_format }}</td>
-                            <td align="center">{{ det.impPagar|n_format }}</td>
+                            <td align="center">{{ det.total|n_format }}</td>
+                            <td align="center">{{ det.retenido|n_format }}</td>
+                            <td align="center">{{ det.netoPagar|n_format }}</td>
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -142,11 +142,11 @@
                             <tbody>
                             <tr class="border_bottom">
                                 <td align="right"><strong>Total Retenido:</strong></td>
-                                <td width="120" align="right"><span>{{ moneda }}  {{ doc.impRetenido|n_format }}</span></td>
+                                <td width="120" align="right"><span>{{ moneda }}  {{ doc.totalRetenido|n_format }}</span></td>
                             </tr>
                             <tr class="border_bottom">
                                 <td align="right"><strong>Total Pagado:</strong></td>
-                                <td width="120" align="right"><span>{{ moneda }}  {{ doc.impPagado|n_format }}</span></td>
+                                <td width="120" align="right"><span>{{ moneda }}  {{ doc.totalPagado|n_format }}</span></td>
                             </tr>
                             </tbody>
                         </table>
@@ -155,7 +155,7 @@
                 </tbody></table>
             <br>
             <br>
-            {% if max_items is defined and doc.details|length > max_items %}
+            {% if max_items is defined and doc.items|length > max_items %}
                 <div style="page-break-after:always;"></div>
             {% endif %}
             <div>

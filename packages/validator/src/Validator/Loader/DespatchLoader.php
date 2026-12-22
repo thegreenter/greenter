@@ -41,16 +41,16 @@ class DespatchLoader implements LoaderMetadataInterface
             new Assert\NotNull(),
             new Assert\Valid(),
         ]);
-        $metadata->addPropertyConstraints('company', [
+        $metadata->addPropertyConstraints('emisor', [
             new Assert\NotNull(),
             new Assert\Valid(),
         ]);
-        $metadata->addPropertyConstraint('tercero', new Assert\Valid());
+        $metadata->addPropertyConstraint('proveedor', new Assert\Valid());
         $metadata->addPropertyConstraints('envio', [
             new Assert\NotNull(),
             new Assert\Valid(),
         ]);
-        $metadata->addPropertyConstraints('details', [
+        $metadata->addPropertyConstraints('items', [
             new Assert\NotBlank(),
             new Assert\Valid(),
         ]);

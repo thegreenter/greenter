@@ -54,7 +54,7 @@ class FeInvoiceBuilderTest extends TestCase
     {
         /**@var $invoice Invoice*/
         $invoice = $this->createDocument(InvoiceFullStore::class);
-        $invoice->setDireccionEntrega((new Address())->setCodigoPais('US'));
+        $invoice->setDireccionEntrega((new Address())->setPais('US'));
 
         $xml = $this->build($invoice);
         $doc = new \DOMDocument();
@@ -76,8 +76,8 @@ class FeInvoiceBuilderTest extends TestCase
         /**@var $invoice Invoice*/
         $invoice = $this->createDocument(InvoiceFullStore::class);
         $invoice->setDireccionEntrega((new Address())
-            ->setUbigueo('150101')->setDistrito('LIMA')->setProvincia('LIMA')->setDepartamento('LIMA')
-            ->setDireccion('ALGARROBOS 1650')->setCodigoPais('PE'));
+            ->setUbigeo('150101')->setDistrito('LIMA')->setProvincia('LIMA')->setDepartamento('LIMA')
+            ->setDireccion('ALGARROBOS 1650')->setPais('PE'));
 
         $xml = $this->build($invoice);
 
@@ -96,9 +96,9 @@ class FeInvoiceBuilderTest extends TestCase
         $invoice = $this->createDocument(InvoiceFullStore::class);
         $invoice->setTipoDoc('03');
         $invoice->setDireccionDestino((new Address())
-            ->setUbigueo('230101')->setUrbanizacion('ZOFRATACNA')->setProvincia('TACNA')
+            ->setUbigeo('230101')->setUrbanizacion('ZOFRATACNA')->setProvincia('TACNA')
             ->setDepartamento('TACNA')->setDistrito('TACNA')
-            ->setDireccion('CARRETERA PANAMERICANA SUR KM 1308')->setCodigoPais('PE'));
+            ->setDireccion('CARRETERA PANAMERICANA SUR KM 1308')->setPais('PE'));
 
         $xml = $this->build($invoice);
         $doc = new \DOMDocument();
@@ -121,7 +121,7 @@ class FeInvoiceBuilderTest extends TestCase
         $this->assertSchema($xml);
 
         // Con dirección de entrega, cada una sale con lo suyo.
-        $invoice->setDireccionEntrega((new Address())->setCodigoPais('US'));
+        $invoice->setDireccionEntrega((new Address())->setPais('US'));
         $doc->loadXML($this->build($invoice));
         $xpath = new \DOMXPath($doc);
         $xpath->registerNamespace('cac', 'urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2');
@@ -147,7 +147,7 @@ class FeInvoiceBuilderTest extends TestCase
     {
         /**@var $invoice Invoice*/
         $invoice = $this->createDocument(InvoiceFullStore::class);
-        $invoice->setDireccionEntrega((new Address())->setCodigoPais('US'));
+        $invoice->setDireccionEntrega((new Address())->setPais('US'));
         $invoice->setIncoterm('FOB');
 
         $xml = $this->build($invoice);
@@ -176,9 +176,9 @@ class FeInvoiceBuilderTest extends TestCase
         /**@var $invoice Invoice*/
         $invoice = $this->createDocument(InvoiceFullStore::class);
         $invoice->setTipoOperacion('1004');
-        $invoice->getDetails()[0]->setTransporteCarga((new TransporteCarga())
-            ->setOrigen((new Address())->setUbigueo('150101')->setDireccion('AV. ARGENTINA 2450, LIMA'))
-            ->setDestino((new Address())->setUbigueo('040101')->setDireccion('CALLE MERCADERES 120, AREQUIPA'))
+        $invoice->getItems()[0]->setTransporteCarga((new TransporteCarga())
+            ->setOrigen((new Address())->setUbigeo('150101')->setDireccion('AV. ARGENTINA 2450, LIMA'))
+            ->setDestino((new Address())->setUbigeo('040101')->setDireccion('CALLE MERCADERES 120, AREQUIPA'))
             ->setDetalleViaje('LIMA - AREQUIPA, CARGA GENERAL')
             ->setValorReferencial(1200.0)
             ->setValorCargaEfectiva(1000.0)
@@ -348,7 +348,7 @@ class FeInvoiceBuilderTest extends TestCase
     private function getFilename(Invoice $invoice)
     {
         $parts = [
-            $invoice->getCompany()->getRuc(),
+            $invoice->getEmisor()->getRuc(),
             $invoice->getTipoDoc(),
             $invoice->getSerie(),
             $invoice->getCorrelativo(),

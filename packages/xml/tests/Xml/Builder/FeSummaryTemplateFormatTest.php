@@ -11,6 +11,7 @@ use Greenter\Model\Summary\Summary;
 use Greenter\Model\Summary\SummaryDetail;
 use Greenter\Model\Summary\SummaryGratuitas;
 use PHPUnit\Framework\TestCase;
+use Greenter\Model\Client\Client;
 
 /**
  * Formato y ubicación de los campos según las reglas de validación SUNAT
@@ -30,7 +31,7 @@ class FeSummaryTemplateFormatTest extends TestCase
     public function testSinAdquiriente()
     {
         $summary = $this->createSummary();
-        $summary->getDetails()[0]->setClienteTipo(null)->setClienteNro(null);
+        $summary->getItems()[0]->setCliente(null);
 
         $xml = $this->build($summary);
         $xpath = $this->xpath($xml);
@@ -43,10 +44,8 @@ class FeSummaryTemplateFormatTest extends TestCase
     public function testAdquirienteConRazonSocial()
     {
         $summary = $this->createSummary();
-        $summary->getDetails()[0]
-            ->setClienteTipo('1')
-            ->setClienteNro('45678912')
-            ->setClienteNombre('PEREZ & GOMEZ JUAN');
+        $summary->getItems()[0]
+            ->setCliente((new Client())->setTipoDoc('1')->setNumDoc('45678912')->setRazonSocial('PEREZ & GOMEZ JUAN'));
 
         $xml = $this->build($summary);
         $xpath = $this->xpath($xml);
@@ -71,14 +70,14 @@ class FeSummaryTemplateFormatTest extends TestCase
     public function testOperacionesGratuitasEIgvGratuito()
     {
         $summary = $this->createSummary();
-        $summary->getDetails()[0]
+        $summary->getItems()[0]
             ->setPorcentajeIgv(18)
             ->setGratuitas((new SummaryGratuitas())
-                ->setMtoGravadas(100)
-                ->setMtoExoneradas(20.5)
-                ->setMtoInafectas(30)
-                ->setMtoExportacion(40.125)
-                ->setMtoIgv(18));
+                ->setGravadas(100)
+                ->setExoneradas(20.5)
+                ->setInafectas(30)
+                ->setExportacion(40.125)
+                ->setIgv(18));
 
         $xml = $this->build($summary);
         $xpath = $this->xpath($xml);
@@ -105,7 +104,7 @@ class FeSummaryTemplateFormatTest extends TestCase
     public function testGratuitasParcialesSinIgv()
     {
         $summary = $this->createSummary();
-        $summary->getDetails()[0]->setGratuitas((new SummaryGratuitas())->setMtoInafectas(15));
+        $summary->getItems()[0]->setGratuitas((new SummaryGratuitas())->setInafectas(15));
 
         $xml = $this->build($summary);
         $xpath = $this->xpath($xml);
@@ -123,7 +122,7 @@ class FeSummaryTemplateFormatTest extends TestCase
     public function testGratuitasConsolidadasSinDesglose()
     {
         $summary = $this->createSummary();
-        $summary->getDetails()[0]->setMtoOperGratuitas(10);
+        $summary->getItems()[0]->setTotalGratuitas(10);
 
         $xpath = $this->xpath($this->build($summary));
 
@@ -141,16 +140,15 @@ class FeSummaryTemplateFormatTest extends TestCase
 
         $detail = (new SummaryDetail())
             ->setTipoDoc('03')
-            ->setSerieNro('B001-10')
-            ->setEstado('1')
-            ->setClienteTipo('1')
-            ->setClienteNro('00000000')
+            ->setNumero('B001-10')
+            ->setOperacion('1')
+            ->setCliente((new Client())->setTipoDoc('1')->setNumDoc('00000000'))
             ->setTotal(118)
-            ->setMtoOperGravadas(100)
+            ->setTotalGravadas(100)
             ->setPorcentajeIgv(18)
-            ->setMtoIGV(18);
+            ->setIgv(18);
 
-        $summary->setDetails(array_merge([$detail], $summary->getDetails()));
+        $summary->setItems(array_merge([$detail], $summary->getItems()));
 
         return $summary;
     }

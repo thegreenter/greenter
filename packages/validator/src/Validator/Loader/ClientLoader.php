@@ -29,11 +29,11 @@ class ClientLoader implements LoaderMetadataInterface
             new Assert\NotBlank(),
             new Assert\Length(max: 15),
         ]);
-        $metadata->addPropertyConstraints('rznSocial', [
+        $metadata->addPropertyConstraints('razonSocial', [
             new Assert\NotBlank(),
             new Assert\Length(max: 100),
         ]);
         $metadata->addPropertyConstraint('nombreComercial', new Assert\Length(max: 1500));
-        $metadata->addPropertyConstraint('address', new Assert\Valid());
+        $metadata->addPropertyConstraint('domicilio', new Assert\Valid());
     }
 }

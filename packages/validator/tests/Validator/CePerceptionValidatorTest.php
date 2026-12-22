@@ -14,7 +14,7 @@ use DateTime;
 use Greenter\Model\Client\Client;
 use Greenter\Model\Perception\Perception;
 use Greenter\Model\Perception\PerceptionDetail;
-use Greenter\Model\Retention\Exchange;
+use Greenter\Model\Retention\ExchangeRate;
 use Greenter\Model\Retention\Payment;
 use PHPUnit\Framework\TestCase;
 
@@ -35,7 +35,7 @@ class CePerceptionValidatorTest extends TestCase
     {
         $doc = $this->getPerception();
         $doc->setRedondeo(-0.5);
-        $doc->getProveedor()->setNombreComercial('MI TIENDA');
+        $doc->getCliente()->setNombreComercial('MI TIENDA');
 
         $this->assertEquals(0, $this->getValidator()->validate($doc)->count());
     }
@@ -75,18 +75,18 @@ class CePerceptionValidatorTest extends TestCase
     public function testValidatePerceptionSinCobro()
     {
         $perception = $this->getPerception();
-        $perception->getDetails()[0]->setCobro(null);
+        $perception->getItems()[0]->setCobro(null);
 
         $errors = $this->getValidator()->validate($perception);
 
         $this->assertEquals(1, $errors->count());
-        $this->assertEquals('details[0].cobro', $errors->get(0)->getPropertyPath());
+        $this->assertEquals('items[0].cobro', $errors->get(0)->getPropertyPath());
     }
 
     public function testValidatePerceptionNumeroCobroInvalido()
     {
         $perception = $this->getPerception();
-        $perception->getDetails()[0]->getCobro()->setNumero(0);
+        $perception->getItems()[0]->getCobro()->setNumero(0);
 
         $errors = $this->getValidator()->validate($perception);
 
@@ -101,7 +101,7 @@ class CePerceptionValidatorTest extends TestCase
         $client = new Client();
         $client->setTipoDoc('6')
             ->setNumDoc('20000000001')
-            ->setRznSocial('EMPRESA 1');
+            ->setRazonSocial('EMPRESA 1');
 
         list($pay, $cambio) = $this->getExtras();
         $perception = new Perception();
@@ -110,22 +110,22 @@ class CePerceptionValidatorTest extends TestCase
             ->setCorrelativo('123')
             ->setFechaEmision(new DateTime())
             ->setObservacion('NOTA PRUEBA />')
-            ->setCompany($this->getCompany())
-            ->setProveedor($client)
-            ->setImpPercibido(10)
-            ->setImpCobrado(210)
+            ->setEmisor($this->getCompany())
+            ->setCliente($client)
+            ->setTotalPercibido(10)
+            ->setTotalCobrado(210)
             ->setRegimen('01')
             ->setTasa(3);
 
-        $perception->setDetails([(new PerceptionDetail())
+        $perception->setItems([(new PerceptionDetail())
             ->setTipoDoc('01')
-            ->setNumDoc('F001-1')
+            ->setNumero('F001-1')
             ->setFechaEmision(new DateTime())
             ->setFechaPercepcion(new DateTime())
             ->setMoneda('PEN')
-            ->setImpTotal(200)
-            ->setImpCobrar(200)
-            ->setImpPercibido(5)
+            ->setTotal(200)
+            ->setNetoCobrar(200)
+            ->setPercibido(5)
             ->setCobro($pay)
             ->setTipoCambio($cambio)]);
 
@@ -141,13 +141,13 @@ class CePerceptionValidatorTest extends TestCase
         $pay->setNumero(1)
             ->setMoneda('PEN')
             ->setFecha(new DateTime())
-            ->setImporte(100);
+            ->setMonto(100);
 
-        $cambio = new Exchange();
+        $cambio = new ExchangeRate();
         $cambio->setFecha(new DateTime())
             ->setFactor(1)
-            ->setMonedaObj('PEN')
-            ->setMonedaRef('PEN');
+            ->setMonedaDestino('PEN')
+            ->setMonedaOrigen('PEN');
 
         return [$pay, $cambio];
     }

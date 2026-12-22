@@ -16,6 +16,7 @@ use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Generator\SummaryIcbperStore;
 use Tests\Fixtures\Generator\SummaryStore;
 use Tests\Fixtures\GeneratorFactory;
+use Greenter\Model\Client\Client;
 
 /**
  * Resumen diario: XML generado por greenter/xml => modelo => el mismo XML, y XML reales de resumen.
@@ -46,15 +47,15 @@ class SummaryParserTest extends TestCase
             }],
             'ivap, gratuitas por tipo, adquirente y dólares' => [SummaryStore::class, function (Summary $summary) {
                 $summary->setMoneda('USD')
-                    ->setDetails(array_merge($summary->getDetails(), [
+                    ->setItems(array_merge($summary->getItems(), [
                         $this->createIvapDetail(),
-                        (new SummaryDetail())->setTipoDoc('03')->setSerieNro('B001-5')->setEstado('1')
-                            ->setClienteTipo('1')->setClienteNro('48285071')->setClienteNombre('NIPAO GUVI & HNOS')
-                            ->setTotal(0)->setMtoOperGravadas(0)->setMtoIGV(0)->setPorcentajeIgv(18)
-                            ->setGratuitas((new SummaryGratuitas())->setMtoGravadas(50)->setMtoExoneradas(10)
-                                ->setMtoInafectas(5)->setMtoExportacion(3)->setMtoIgv(9)),
-                        (new SummaryDetail())->setTipoDoc('03')->setSerieNro('B001-6')->setEstado('3')->setTotal(40)
-                            ->setMtoOperGratuitas(12)->setMtoOtrosTributos(1.5)->setMtoIGV(6.2),
+                        (new SummaryDetail())->setTipoDoc('03')->setNumero('B001-5')->setOperacion('1')
+                            ->setCliente((new Client())->setTipoDoc('1')->setNumDoc('48285071')->setRazonSocial('NIPAO GUVI & HNOS'))
+                            ->setTotal(0)->setTotalGravadas(0)->setIgv(0)->setPorcentajeIgv(18)
+                            ->setGratuitas((new SummaryGratuitas())->setGravadas(50)->setExoneradas(10)
+                                ->setInafectas(5)->setExportacion(3)->setIgv(9)),
+                        (new SummaryDetail())->setTipoDoc('03')->setNumero('B001-6')->setOperacion('3')->setTotal(40)
+                            ->setTotalGratuitas(12)->setOtrosTributos(1.5)->setIgv(6.2),
                     ]));
             }],
         ];
@@ -63,37 +64,37 @@ class SummaryParserTest extends TestCase
     public function testFields(): void
     {
         $summary = $this->create(SummaryStore::class);
-        $summary->setFecResumen(new DateTime('2026-12-02 23:30:00', new DateTimeZone('America/Lima')))
-            ->setFecGeneracion(new DateTime('2026-12-01 23:30:00', new DateTimeZone('America/Lima')))
+        $summary->setFechaEmision(new DateTime('2026-12-02 23:30:00', new DateTimeZone('America/Lima')))
+            ->setFechaDocumentos(new DateTime('2026-12-01 23:30:00', new DateTimeZone('America/Lima')))
             ->setMoneda('USD')
-            ->setDetails([$summary->getDetails()[0], $summary->getDetails()[1], $summary->getDetails()[2], $this->createIvapDetail()]);
-        $summary->getDetails()[0]->setClienteNombre('CLIENTE');
+            ->setItems([$summary->getItems()[0], $summary->getItems()[1], $summary->getItems()[2], $this->createIvapDetail()]);
+        $summary->getItems()[0]->getCliente()->setRazonSocial('CLIENTE');
 
         /** @var Summary $parsed */
         $parsed = (new SummaryParser())->parse($this->build($summary));
 
         // greenter/xml escribe las fechas en la hora de Perú; el parser las lee en esa misma zona.
         $this->assertSame('RC-20261202-'.$summary->getCorrelativo(), $parsed->getXmlId());
-        $this->assertSame('2026-12-01', $parsed->getFecGeneracion()->format('Y-m-d'));
-        $this->assertSame(['USD', '20123456789', 'GREENTER S.A.C.'], [$parsed->getMoneda(), $parsed->getCompany()->getRuc(),
-            $parsed->getCompany()->getRazonSocial()]);
+        $this->assertSame('2026-12-01', $parsed->getFechaDocumentos()->format('Y-m-d'));
+        $this->assertSame(['USD', '20123456789', 'GREENTER S.A.C.'], [$parsed->getMoneda(), $parsed->getEmisor()->getRuc(),
+            $parsed->getEmisor()->getRazonSocial()]);
 
-        [$boleta, $nota, $percepcion, $ivap] = $parsed->getDetails();
-        $this->assertSame(['03', 'B001-1', '3', '1', '00000000', 'CLIENTE'], [$boleta->getTipoDoc(), $boleta->getSerieNro(),
-            $boleta->getEstado(), $boleta->getClienteTipo(), $boleta->getClienteNro(), $boleta->getClienteNombre()]);
-        $this->assertSame([100.0, 20.56, 50.0, 24.4, 10.0, 21.0, 3.6, 18.0], [$boleta->getTotal(), $boleta->getMtoOperGravadas(),
-            $boleta->getMtoOperExoneradas(), $boleta->getMtoOperInafectas(), $boleta->getMtoOperExportacion(),
-            $boleta->getMtoOtrosCargos(), $boleta->getMtoIGV(), $boleta->getPorcentajeIgv()]);
+        [$boleta, $nota, $percepcion, $ivap] = $parsed->getItems();
+        $this->assertSame(['03', 'B001-1', '3', '1', '00000000', 'CLIENTE'], [$boleta->getTipoDoc(), $boleta->getNumero(),
+            $boleta->getOperacion(), $boleta->getCliente()->getTipoDoc(), $boleta->getCliente()->getNumDoc(), $boleta->getCliente()->getRazonSocial()]);
+        $this->assertSame([100.0, 20.56, 50.0, 24.4, 10.0, 21.0, 3.6, 18.0], [$boleta->getTotal(), $boleta->getTotalGravadas(),
+            $boleta->getTotalExoneradas(), $boleta->getTotalInafectas(), $boleta->getTotalExportacion(),
+            $boleta->getOtrosCargos(), $boleta->getIgv(), $boleta->getPorcentajeIgv()]);
 
-        $this->assertSame(['03', '0001-122'], [$nota->getDocReferencia()->getTipoDoc(), $nota->getDocReferencia()->getNroDoc()]);
-        $this->assertSame([10.0, 2.8], [$nota->getGratuitas()->getMtoGravadas(), $nota->getMtoISC()]);
+        $this->assertSame(['03', '0001-122'], [$nota->getDocAfectado()->getTipo(), $nota->getDocAfectado()->getNumero()]);
+        $this->assertSame([10.0, 2.8], [$nota->getGratuitas()->getGravadas(), $nota->getIsc()]);
         $this->assertNull($boleta->getGratuitas());
 
         $perc = $percepcion->getPercepcion();
-        $this->assertSame(['01', 2.0, 100.0, 2.0, 102.0], [$perc->getCodReg(), $perc->getTasa(), $perc->getMtoBase(),
-            $perc->getMto(), $perc->getMtoTotal()]);
+        $this->assertSame(['01', 2.0, 100.0, 2.0, 102.0], [$perc->getRegimen(), $perc->getTasa(), $perc->getBase(),
+            $perc->getMonto(), $perc->getTotal()]);
 
-        $this->assertSame([4.0, null], [$ivap->getMtoIvap(), $ivap->getMtoIGV()]);
+        $this->assertSame([4.0, null], [$ivap->getIvap(), $ivap->getIgv()]);
     }
 
     public function testIcbper(): void
@@ -101,7 +102,7 @@ class SummaryParserTest extends TestCase
         /** @var Summary $parsed */
         $parsed = (new SummaryParser())->parse($this->build($this->create(SummaryIcbperStore::class)));
 
-        $this->assertSame([0.1, 1.8], [$parsed->getDetails()[0]->getMtoIcbper(), $parsed->getDetails()[0]->getMtoIGV()]);
+        $this->assertSame([0.1, 1.8], [$parsed->getItems()[0]->getIcbper(), $parsed->getItems()[0]->getIgv()]);
     }
 
     /**
@@ -117,18 +118,18 @@ class SummaryParserTest extends TestCase
         $this->assertMatchesRegularExpression('/^\d+$/', $obj->getCorrelativo());
         // La fecha del resumen se lee en la hora de Perú: el ID generado es el del XML.
         $this->assertStringContainsString('<cbc:ID>'.$obj->getXmlId().'</cbc:ID>', $xml);
-        $this->assertNotNull($obj->getCompany());
-        $this->assertGreaterThan(0, count($obj->getDetails()));
+        $this->assertNotNull($obj->getEmisor());
+        $this->assertGreaterThan(0, count($obj->getItems()));
 
-        foreach ($obj->getDetails() as $detail) {
+        foreach ($obj->getItems() as $detail) {
             $this->assertContains($detail->getTipoDoc(), ['03', '07', '08']);
-            $this->assertContains($detail->getEstado(), ['1', '2', '3']);
-            $this->assertMatchesRegularExpression('/^B\d{3}-\d{1,8}$/', $detail->getSerieNro());
+            $this->assertContains($detail->getOperacion(), ['1', '2', '3']);
+            $this->assertMatchesRegularExpression('/^B\d{3}-\d{1,8}$/', $detail->getNumero());
             $this->assertIsFloat($detail->getTotal());
-            if ($detail->getDocReferencia()) {
-                $ref = $detail->getDocReferencia();
-                $this->assertNotEmpty($ref->getNroDoc());
-                $this->assertContains($ref->getTipoDoc(), ['03', '12']);
+            if ($detail->getDocAfectado()) {
+                $ref = $detail->getDocAfectado();
+                $this->assertNotEmpty($ref->getNumero());
+                $this->assertContains($ref->getTipo(), ['03', '12']);
             }
         }
     }
@@ -141,12 +142,12 @@ class SummaryParserTest extends TestCase
     {
         /** @var Summary $obj */
         $obj = (new SummaryParser())->parse(file_get_contents(__DIR__.'/../Resources/resumen/20123456789-RC-20201007-001.xml'));
-        $percepciones = array_values(array_filter(array_map(fn (SummaryDetail $det) => $det->getPercepcion(), $obj->getDetails())));
+        $percepciones = array_values(array_filter(array_map(fn (SummaryDetail $det) => $det->getPercepcion(), $obj->getItems())));
 
         $this->assertNotEmpty($percepciones);
         foreach ($percepciones as $perc) {
-            $this->assertGreaterThan(0, $perc->getMto());
-            $this->assertGreaterThan(0, $perc->getMtoBase());
+            $this->assertGreaterThan(0, $perc->getMonto());
+            $this->assertGreaterThan(0, $perc->getBase());
         }
     }
 
@@ -166,13 +167,12 @@ class SummaryParserTest extends TestCase
     {
         return (new SummaryDetail())
             ->setTipoDoc('03')
-            ->setSerieNro('B001-3')
-            ->setEstado('1')
-            ->setClienteTipo('1')
-            ->setClienteNro('00000000')
+            ->setNumero('B001-3')
+            ->setOperacion('1')
+            ->setCliente((new Client())->setTipoDoc('1')->setNumDoc('00000000'))
             ->setTotal(104)
-            ->setMtoOperGravadas(100)
-            ->setMtoIvap(4);
+            ->setTotalGravadas(100)
+            ->setIvap(4);
     }
 
     private function create(string $store): Summary
