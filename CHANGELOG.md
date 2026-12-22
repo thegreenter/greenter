@@ -3,6 +3,8 @@
 Los cambios notables de cada lanzamiento serán documentados en este archivo.
 
 ## Unreleased (6.0)
+- **BC** Resumen diario: se elimina `SummaryDetail::mtoOperGratuitas` (`totalGratuitas`, catálogo 11: 05), que SUNAT desactiva a partir del 2027-01-01; usar `gratuitas` (`SummaryGratuitas`). `greenter/xml`, `greenter/report` y `greenter/xml-parser` dejan de escribirlo y leerlo.
+- **BC** `Shipment::setContenedores()` solo acepta `Contenedor[]` (antes también textos), con otro valor lanza `InvalidArgumentException`.
 - **BC** La versión mínima de PHP es `8.1`.
 - **BC** Requerir `twig/twig` `^3.31.1` (sin versiones con CVEs conocidos) y `symfony/validator` `^6.4 || ^7.4.23`.
 - **BC** Se elimina `FeFactory`, `FactoryInterface` y `See::getFactory()`: usar `DocumentProcessor`, `See::getLastXml()` y `See::getProcessor()`.

@@ -93,17 +93,6 @@ class SummaryDetail
     private ?float $totalExportacion = null;
 
     /**
-     * Operaciones gratuitas consolidadas (catálogo 11: 05).
-     *
-     * @deprecated El código 05 "Gratuitas" del catálogo 11 deja de ser válido a partir del
-     *             2027-01-01 (hoja «Control de Cambios» de las reglas de validación SUNAT
-     *             26.08.2026). Usar setGratuitas() con SummaryGratuitas (códigos 06, 07, 08 y 09).
-     *
-     * @var float
-     */
-    private ?float $totalGratuitas = null;
-
-    /**
      * Otros Cargos.
      *
      * @var float
@@ -391,38 +380,6 @@ class SummaryDetail
     public function setTotalExportacion(?float $totalExportacion): SummaryDetail
     {
         $this->totalExportacion = $totalExportacion;
-
-        return $this;
-    }
-
-    /**
-     * Operaciones gratuitas consolidadas (catálogo 11: 05).
-     *
-     * @deprecated El código 05 "Gratuitas" del catálogo 11 deja de ser válido a partir del
-     *             2027-01-01 (hoja «Control de Cambios» de las reglas de validación SUNAT
-     *             26.08.2026). Usar setGratuitas() con SummaryGratuitas (códigos 06, 07, 08 y 09).
-     *
-     * @return float
-     */
-    public function getTotalGratuitas(): ?float
-    {
-        return $this->totalGratuitas;
-    }
-
-    /**
-     * Operaciones gratuitas consolidadas (catálogo 11: 05).
-     *
-     * @deprecated El código 05 "Gratuitas" del catálogo 11 deja de ser válido a partir del
-     *             2027-01-01 (hoja «Control de Cambios» de las reglas de validación SUNAT
-     *             26.08.2026). Usar setGratuitas() con SummaryGratuitas (códigos 06, 07, 08 y 09).
-     *
-     * @param float $totalGratuitas
-     *
-     * @return SummaryDetail
-     */
-    public function setTotalGratuitas(?float $totalGratuitas): SummaryDetail
-    {
-        $this->totalGratuitas = $totalGratuitas;
 
         return $this;
     }

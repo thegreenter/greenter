@@ -164,14 +164,9 @@
 		{% for contenedor in envio.contenedores %}
 		<cac:TransportHandlingUnit>
 			<cac:Package>
-				{% if contenedor.numero is defined %}
 				<cbc:ID>{{ contenedor.numero }}</cbc:ID>
 				{% if contenedor.precinto %}
 				<cbc:TraceID>{{ contenedor.precinto }}</cbc:TraceID>
-				{% endif %}
-				{% else %}
-				<cbc:ID>{{ loop.index }}</cbc:ID>
-				<cbc:TraceID>{{ contenedor }}</cbc:TraceID>
 				{% endif %}
 			</cac:Package>
 		</cac:TransportHandlingUnit>

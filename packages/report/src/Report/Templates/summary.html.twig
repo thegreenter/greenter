@@ -128,9 +128,6 @@
                                 {% if det.totalExoneradas %}
                                 <p class="nmarg"><strong>Exoneradas</strong>  {{ det.totalExoneradas|n_format }}</p>
                                 {% endif %}
-                                {% if det.totalGratuitas %}
-                                <p class="nmarg"><strong>Gratuitas</strong>  {{ det.totalGratuitas|n_format }}</p>
-                                {% endif %}
                             </td>
                             <td align="center">{{ det.total|n_format }}
                                 {% if det.percepcion and det.percepcion.monto %}

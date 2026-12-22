@@ -55,7 +55,7 @@ class SummaryParserTest extends TestCase
                             ->setGratuitas((new SummaryGratuitas())->setGravadas(50)->setExoneradas(10)
                                 ->setInafectas(5)->setExportacion(3)->setIgv(9)),
                         (new SummaryDetail())->setTipoDoc('03')->setNumero('B001-6')->setOperacion('3')->setTotal(40)
-                            ->setTotalGratuitas(12)->setOtrosTributos(1.5)->setIgv(6.2),
+                            ->setOtrosTributos(1.5)->setIgv(6.2),
                     ]));
             }],
         ];

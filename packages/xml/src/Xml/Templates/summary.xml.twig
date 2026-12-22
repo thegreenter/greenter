@@ -86,13 +86,6 @@
             <cbc:InstructionID>04</cbc:InstructionID>
         </sac:BillingPayment>
         {% endif %}
-        {# 05-Gratuitas: desactivado por SUNAT desde 2027-01-01, reemplazado por 06, 07, 08 y 09 #}
-        {% if det.totalGratuitas %}
-        <sac:BillingPayment>
-            <cbc:PaidAmount currencyID="{{ doc.moneda }}">{{ det.totalGratuitas|n_format }}</cbc:PaidAmount>
-            <cbc:InstructionID>05</cbc:InstructionID>
-        </sac:BillingPayment>
-        {% endif %}
         {% set gra = det.gratuitas %}
         {% if gra %}
         {% for code, mto in {'06': gra.gravadas, '07': gra.exoneradas, '08': gra.inafectas, '09': gra.exportacion} %}

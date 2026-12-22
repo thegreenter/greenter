@@ -165,7 +165,7 @@ class CeDespatchBuilderTest extends TestCase
         $this->assertStringContainsString('<cbc:CompanyID>', $xml);
     }
 
-    public function testContenedoresComoTextoSiguenComoAntes()
+    public function testContenedoresSinDatosOpcionales()
     {
         /** @var Despatch $despatch */
         $despatch = $this->createDocument(DespatchStore::class);

@@ -13,6 +13,7 @@ namespace Tests\Fixtures\Generator;
 use Tests\Fixtures\DocumentGeneratorInterface;
 use Tests\Fixtures\SharedStore;
 use Greenter\Model\Client\Client;
+use Greenter\Model\Despatch\Contenedor;
 use Greenter\Model\Despatch\AdditionalDoc;
 use Greenter\Model\Despatch\Despatch;
 use Greenter\Model\Despatch\DespatchDetail;
@@ -88,7 +89,10 @@ class DespatchStore implements DocumentGeneratorInterface
             ->setPesoItems(10.23)
             ->setSustentoPeso('Ninguna')
             ->setBultos(2)
-            ->setContenedores(['0000001', '0000002'])
+            ->setContenedores([
+                (new Contenedor())->setNumero('1')->setPrecinto('0000001'),
+                (new Contenedor())->setNumero('2')->setPrecinto('0000002'),
+            ])
             ->setLlegada((new Location('150101', 'AV LIMA'))
                 ->setCodLocal('00001')
                 ->setRuc('20000000001'))

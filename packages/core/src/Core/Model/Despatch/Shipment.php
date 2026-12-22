@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Greenter\Model\Despatch;
 
 use DateTimeInterface;
+use InvalidArgumentException;
 
 /**
  * Class Shipment.
@@ -86,10 +87,9 @@ class Shipment
      */
     private ?DateTimeInterface $fechaEntrega = null;
     /**
-     * Contenedores: cada uno con su número y su precinto (Contenedor), o, como
-     * antes, solo el texto que se escribe como precinto.
+     * Contenedores: cada uno con su número y su precinto.
      *
-     * @var Contenedor[]|string[]
+     * @var Contenedor[]|null
      */
     private ?array $contenedores = null;
     /**
@@ -346,7 +346,7 @@ class Shipment
     }
 
     /**
-     * @return Contenedor[]|string[]
+     * @return Contenedor[]|null
      */
     public function getContenedores(): ?array
     {
@@ -354,11 +354,18 @@ class Shipment
     }
 
     /**
-     * @param Contenedor[]|string[] $contenedores
+     * @param Contenedor[]|null $contenedores
      * @return Shipment
+     * @throws InvalidArgumentException Si algún elemento no es un Contenedor
      */
     public function setContenedores(?array $contenedores): Shipment
     {
+        foreach ($contenedores ?? [] as $contenedor) {
+            if (!$contenedor instanceof Contenedor) {
+                throw new InvalidArgumentException('Cada contenedor debe ser una instancia de '.Contenedor::class);
+            }
+        }
+
         $this->contenedores = $contenedores;
         return $this;
     }
