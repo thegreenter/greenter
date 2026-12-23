@@ -34,6 +34,7 @@ class DocumentTypeDetectorTest extends TestCase
             'nota de crédito' => [$ubl('CreditNote', 'CreditNote-2'), DocumentTypeDetector::NOTA_CREDITO],
             'nota de débito' => [$ubl('DebitNote', 'DebitNote-2'), DocumentTypeDetector::NOTA_DEBITO],
             'guía' => [$ubl('DespatchAdvice', 'DespatchAdvice-2'), DocumentTypeDetector::GUIA_REMISION],
+            'guía transportista' => [$ubl('DespatchAdvice', 'DespatchAdvice-2', '<cbc:DespatchAdviceTypeCode>31</cbc:DespatchAdviceTypeCode>'), DocumentTypeDetector::GUIA_TRANSPORTISTA],
             'retención' => [$sunat('Retention', 'Retention-1'), DocumentTypeDetector::RETENCION],
             'percepción' => [$sunat('Perception', 'Perception-1'), DocumentTypeDetector::PERCEPCION],
             'resumen' => [$sunat('SummaryDocuments', 'SummaryDocuments-1'), DocumentTypeDetector::RESUMEN_DIARIO],

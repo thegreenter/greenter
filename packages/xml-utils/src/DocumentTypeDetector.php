@@ -16,6 +16,7 @@ final class DocumentTypeDetector
     public const NOTA_CREDITO = '07';
     public const NOTA_DEBITO = '08';
     public const GUIA_REMISION = '09';
+    public const GUIA_TRANSPORTISTA = '31';
     public const RETENCION = '20';
     public const PERCEPCION = '40';
     public const RESUMEN_DIARIO = 'RC';
@@ -28,7 +29,6 @@ final class DocumentTypeDetector
     private const ROOT_TYPES = [
         'CreditNote' => self::NOTA_CREDITO,
         'DebitNote' => self::NOTA_DEBITO,
-        'DespatchAdvice' => self::GUIA_REMISION,
         'Retention' => self::RETENCION,
         'Perception' => self::PERCEPCION,
         'SummaryDocuments' => self::RESUMEN_DIARIO,
@@ -44,6 +44,7 @@ final class DocumentTypeDetector
         return match ($rootName) {
             'Invoice' => $this->getInvoiceType($document),
             'VoidedDocuments' => $this->getVoidedType($document),
+            'DespatchAdvice' => $this->getDespatchType($document),
             default => self::ROOT_TYPES[$rootName] ?? null,
         };
     }
@@ -58,6 +59,13 @@ final class DocumentTypeDetector
         $id = (string)$this->getValue($document, 'cbc:ID');
 
         return str_starts_with($id, self::RESUMEN_REVERSION) ? self::RESUMEN_REVERSION : self::COMUNICACION_BAJA;
+    }
+
+    private function getDespatchType(DOMDocument $document): string
+    {
+        return $this->getValue($document, 'cbc:DespatchAdviceTypeCode') === self::GUIA_TRANSPORTISTA
+            ? self::GUIA_TRANSPORTISTA
+            : self::GUIA_REMISION;
     }
 
     private function getValue(DOMDocument $document, string $query): ?string
