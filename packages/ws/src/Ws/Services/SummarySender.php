@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Greenter\Ws\Services;
 
 use Greenter\Model\Response\BaseResult;
+use Greenter\Model\Response\Error;
 use Greenter\Model\Response\SummaryResult;
 use Greenter\Services\SenderInterface;
 use SoapFault;
@@ -38,8 +39,18 @@ class SummarySender extends BaseSunat implements SenderInterface
                 'contentFile' => $zipContent,
             ];
             $response = $client->call('sendSummary', ['parameters' => $params]);
+            $ticket = $response->ticket ?? null;
+            if (empty($ticket)) {
+                $result->setError(new Error(
+                    CustomErrorCodes::CDR_NOTFOUND_CODE,
+                    CustomErrorCodes::TICKET_NOTFOUND_MSG
+                ));
+
+                return $result;
+            }
+
             $result
-                ->setTicket($response->ticket)
+                ->setTicket($ticket)
                 ->setSuccess(true);
         } catch (SoapFault $e) {
             $result->setError($this->getErrorFromFault($e));

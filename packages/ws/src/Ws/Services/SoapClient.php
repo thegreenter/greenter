@@ -18,6 +18,8 @@ use SoapFault;
  */
 class SoapClient extends \SoapClient implements WsClientInterface
 {
+    private ?int $timeout = null;
+
     /**
      * SoapClient constructor.
      *
@@ -95,6 +97,16 @@ class SoapClient extends \SoapClient implements WsClientInterface
     }
 
     /**
+     * Segundos de espera de la respuesta, por defecto `default_socket_timeout` de PHP.
+     *
+     * La opción `connection_timeout` solo limita el tiempo para conectar.
+     */
+    public function setTimeout(?int $seconds): void
+    {
+        $this->timeout = $seconds;
+    }
+
+    /**
      * @param string $function
      * @param mixed $arguments
      *
@@ -102,6 +114,18 @@ class SoapClient extends \SoapClient implements WsClientInterface
      */
     public function call($function, $arguments)
     {
-        return $this->__soapCall($function, $arguments);
+        if ($this->timeout === null) {
+            return $this->__soapCall($function, $arguments);
+        }
+
+        // ext-soap no tiene una opción para la espera de la respuesta, solo usa esta configuración.
+        $previous = ini_set('default_socket_timeout', (string)$this->timeout);
+        try {
+            return $this->__soapCall($function, $arguments);
+        } finally {
+            if ($previous !== false) {
+                ini_set('default_socket_timeout', $previous);
+            }
+        }
     }
 }

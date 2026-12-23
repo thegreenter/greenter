@@ -168,6 +168,19 @@ class FeSunatTest extends TestCase
         $this->assertEquals('2335', $result->getError()->getCode());
     }
 
+    public function testSummaryWithoutTicket()
+    {
+        $client = \Mockery::mock(\Greenter\Ws\Services\WsClientInterface::class);
+        $client->shouldReceive('call')->andReturn(null);
+        $sender = new \Greenter\Ws\Services\SummarySender();
+        $sender->setClient($client);
+
+        $result = $sender->send('20000000001-RC-20261223-1', '<xml/>');
+
+        $this->assertFalse($result->isSuccess());
+        $this->assertEquals('CDR', $result->getError()->getCode());
+    }
+
     public function testGetStatus()
     {
         $wss = $this->getExtServiceMock();

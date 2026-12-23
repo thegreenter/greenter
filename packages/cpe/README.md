@@ -45,7 +45,7 @@ $result = $sunat->status('fe:1700000000001');
 
 ### Recuperar el CDR
 
-Si se perdió la respuesta de un envío (`$result->error->type` es `Connection`), `cdr()` indica si SUNAT lo registró:
+Si se perdió la respuesta de un envío (`$result->error->retryable` es `true`), `cdr()` indica si SUNAT lo registró:
 
 ```php
 $result = $sunat->cdr($invoice); // o su nombre: '20123456789-01-F001-1'
@@ -83,6 +83,29 @@ $xml = (new Greenter\Cpe\XmlGenerator())->build($invoice);
 En producción, indicar un directorio para las plantillas compiladas: `new XmlGenerator('/ruta/cache')`, que también
 es el tercer parámetro de `Sunat::beta()` y `Sunat::production()`.
 
+### Tiempos de espera y CA propia
+
+```php
+$sunat = Sunat::production($certificate, $claveSol, connection: new Connection(
+    timeout: 30,        // segundos de espera de la respuesta
+    connectTimeout: 10, // segundos de espera para conectar
+    caFile: '/ruta/cacert.pem',
+));
+```
+
+Todos son opcionales. Sin valor se usa la configuración de PHP: `default_socket_timeout` (60 segundos) y las CA del
+sistema, que `caFile` reemplaza. Si se agota la espera, el resultado es `Failed` con error `Connection`, o
+`Service` si la respuesta llegó incompleta. En ambos casos el comprobante pudo haberse recibido.
+
+### OSE
+
+```php
+$sunat = Sunat::ose($certificate, 'https://ose.example.com/billService', 'usuario', 'contraseña');
+```
+
+La url debe ser `https` (salvo en `localhost`), porque las credenciales van en el mensaje. El usuario se envía tal como
+lo indica el OSE, sin agregar el RUC. Todos los comprobantes van a esa url, y `cdr()` no está disponible.
+
 ### Errores
 
 Las respuestas de SUNAT, incluidos los rechazos y los errores de conexión, se informan en `Result`. Solo lanzan
@@ -92,14 +115,14 @@ documento sin serie, un XML sin firmar.
 | `$result->error->type` | `retryable` | Qué hacer |
 |---|---|---|
 | `Connection` | Sí | El comprobante pudo haberse recibido: consultar con `cdr()` si aplica, o reintentar (ver abajo) |
-| `Service` | Sí | Falla de SUNAT, reintentar más tarde |
-| `Credentials` | No | Revisar la Clave SOL y los permisos del usuario |
+| `Service` | Sí | Falla de SUNAT o respuesta incompleta: igual que `Connection` |
+| `Credentials` | No | Revisar la Clave SOL (o las credenciales del OSE) y los permisos del usuario |
 | `NotFound` | No | SUNAT no tiene el comprobante o el ticket consultado |
 | `Request` | No | Corregir el comprobante o la consulta |
 
 Al consultar un ticket, reintentar es volver a llamar a `status()` con el mismo ticket.
 
-**Duplicados.** Tras un error de conexión, el comprobante puede estar registrado aunque no se haya recibido la
+**Duplicados.** Tras un error `Connection` o `Service`, el comprobante puede estar registrado aunque no se haya recibido la
 respuesta. Si al reenviarlo SUNAT responde que ya fue presentado (`0402`, `1033`, `2109`, `2223`, `2282`, `2323`,
 `2324` o `2403`), el estado será `Failed` o `Rejected`, pero el envío original pudo ser aceptado: verificarlo con
 `cdr()`, o en SUNAT si es una boleta o un resumen, antes de emitirlo con otro número.
