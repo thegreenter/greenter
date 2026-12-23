@@ -98,7 +98,7 @@ final class Sunat
      * Recupera el resultado de un comprobante ya enviado, por ejemplo tras un error de conexión.
      *
      * Solo en producción, y según SUNAT solo para facturas y sus notas (series que empiezan con F). Informa el
-     * resultado del envío, no si después se dio de baja.
+     * resultado del envío: si SUNAT responde que después se dio de baja, es `Accepted` con ese aviso en las observaciones.
      *
      * - `Accepted` o `Rejected`: SUNAT lo registró, no volver a enviarlo.
      * - `Failed` con error de tipo {@see ErrorType::NotFound}: no lo registró, se puede enviar.

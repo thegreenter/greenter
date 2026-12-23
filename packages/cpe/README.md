@@ -56,8 +56,9 @@ if ($result->error?->type === ErrorType::NotFound) {
 ```
 
 Con `Accepted` o `Rejected`, SUNAT ya lo registró y no hay que volver a enviarlo. Según el manual de SUNAT, la consulta
-solo existe en producción y para facturas y sus notas (series que empiezan con `F`). Informa el resultado del envío,
-no si el comprobante se dio de baja después.
+solo existe en producción y para facturas y sus notas (series que empiezan con `F`). Informa el resultado del envío:
+un comprobante dado de baja después también es `Accepted`. Si SUNAT lo indica en lugar del CDR, el aviso está en
+`$result->observations`, pero no usar esta consulta para saber si está de baja.
 
 ### Firmar ahora y enviar después
 

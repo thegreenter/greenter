@@ -17,7 +17,7 @@ final class Result
      * @param string|null      $cdrZip       Zip original del CDR, para guardar
      * @param Ticket|null      $ticket       Ticket emitido o consultado
      * @param Error|null       $error        Motivo, si el estado es `Rejected` o `Failed`
-     * @param string[]         $observations Observaciones del CDR
+     * @param string[]         $observations Observaciones del CDR, o aviso de baja al consultarlo
      *
      * @internal Lo crea {@see Sunat}
      */

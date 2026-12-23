@@ -79,13 +79,26 @@ class SunatCdrTest extends TestCase
         return [
             'aceptado' => ['0001', Status::Accepted, null],
             'rechazado' => ['0002', Status::Rejected, ErrorType::Request],
-            'de baja' => ['0003', Status::Failed, ErrorType::Request],
             'RUC inválido' => ['0004', Status::Failed, ErrorType::Request],
             'serie no soportada' => ['0010', Status::Failed, ErrorType::Request],
             'no existe' => ['0011', Status::Failed, ErrorType::NotFound],
+            'falla de SUNAT' => ['0109', Status::Failed, ErrorType::Service, true],
+            'ticket' => ['0127', Status::Failed, ErrorType::NotFound],
             'sin CDR' => ['0', Status::Failed, ErrorType::Service, true],
             'en proceso' => ['98', Status::Failed, ErrorType::Service, true],
         ];
+    }
+
+    /**
+     * El envío se aceptó: la baja posterior solo se avisa.
+     */
+    public function testVoided(): void
+    {
+        $result = $this->cdr(self::status('0003', 'El comprobante existe pero está de baja.'));
+
+        $this->assertSame(Status::Accepted, $result->status);
+        $this->assertNull($result->error);
+        $this->assertSame(['El comprobante existe pero está de baja.'], $result->observations);
     }
 
     public function testErrors(): void

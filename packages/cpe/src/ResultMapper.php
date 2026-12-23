@@ -25,10 +25,12 @@ final class ResultMapper
     private const PENDING_CODE = 98;
 
     /**
-     * Códigos de la consulta de CDR (Manual del programador de SUNAT, anexo 2): 0001 aceptado y 0002 rechazado.
+     * Códigos de la consulta de CDR (Manual del programador de SUNAT, anexo 2): 0001 aceptado, 0002 rechazado
+     * y 0003 de baja.
      */
     private const CDR_ACCEPTED_CODE = 1;
     private const CDR_REJECTED_CODE = 2;
+    private const CDR_VOIDED_CODE = 3;
 
     public function fromSend(BaseResult $response, SignedDocument $document): Result
     {
@@ -64,6 +66,8 @@ final class ResultMapper
 
         return match ((int)$code) {
             self::CDR_ACCEPTED_CODE => new Result(Status::Accepted),
+            // Solo se da de baja un comprobante aceptado.
+            self::CDR_VOIDED_CODE => new Result(Status::Accepted, observations: array_filter([$message])),
             self::CDR_REJECTED_CODE => new Result(Status::Rejected, error: $this->createError($code, $message)),
             // Sin CDR: todavía no está disponible.
             0, self::PENDING_CODE => new Result(
@@ -111,7 +115,12 @@ final class ResultMapper
             $code = (string)$response->getCode();
         }
 
-        return $this->createError($code, (string)$error?->getMessage());
+        $message = (string)$error?->getMessage();
+        if ($message === '' && $response instanceof StatusCdrResult) {
+            $message = (string)$response->getMessage();
+        }
+
+        return $this->createError($code, $message);
     }
 
     /**
