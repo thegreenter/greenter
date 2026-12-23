@@ -140,17 +140,42 @@ class ConfigurationTest extends TestCase
     public function testEndpoints(): void
     {
         $claveSol = new ClaveSol('20000000001', 'MODDATOS', 'moddatos');
-        $endpoints = new ReflectionProperty(SoapGateway::class, 'endpoints');
-        $endpoints->setAccessible(true);
 
         $this->assertSame(
             ['fe' => SunatEndpoints::FE_BETA, 'otros' => SunatEndpoints::RETENCION_BETA],
-            $endpoints->getValue(SoapGateway::beta($claveSol))
+            self::property(SoapGateway::beta($claveSol), 'endpoints')
         );
         $this->assertSame(
             ['fe' => SunatEndpoints::FE_PRODUCCION, 'otros' => SunatEndpoints::RETENCION_PRODUCCION],
-            $endpoints->getValue(SoapGateway::production($claveSol))
+            self::property(SoapGateway::production($claveSol), 'endpoints')
         );
+    }
+
+    /**
+     * @dataProvider environmentProvider
+     */
+    public function testEnvironments(string $environment, string $endpoint): void
+    {
+        $sunat = Sunat::$environment(
+            Certificate::fromPem(self::pem()),
+            new ClaveSol('20000000001', 'MODDATOS', 'moddatos')
+        );
+
+        $gateway = self::property($sunat, 'gateway');
+        $client = self::property($gateway, 'createClient')($endpoint);
+
+        $this->assertContains($endpoint, self::property($gateway, 'endpoints'));
+        $this->assertInstanceOf(SoapClient::class, $client);
+        // __setLocation() devuelve la url anterior.
+        $this->assertSame($endpoint, $client->__setLocation('http://127.0.0.1:1/'));
+    }
+
+    public function environmentProvider(): array
+    {
+        return [
+            ['beta', SunatEndpoints::FE_BETA],
+            ['production', SunatEndpoints::FE_PRODUCCION],
+        ];
     }
 
     /**
@@ -177,5 +202,16 @@ class ConfigurationTest extends TestCase
     {
         $this->assertSame(ErrorType::Service, (new Error('CDR', ''))->type);
         $this->assertSame(ErrorType::Service, (new Error('', ''))->type);
+    }
+
+    /**
+     * @return mixed
+     */
+    private static function property(object $object, string $name)
+    {
+        $property = new ReflectionProperty($object, $name);
+        $property->setAccessible(true);
+
+        return $property->getValue($object);
     }
 }

@@ -215,6 +215,14 @@ class SunatSendTest extends TestCase
         $this->sunat(fn () => $this->fail('No debe llamar a SUNAT'))->send($xml);
     }
 
+    public function testUnsupportedXml(): void
+    {
+        $this->expectException(DocumentNoSupportException::class);
+        $this->expectExceptionMessage('Order');
+
+        $this->sunat(fn () => $this->fail('No debe llamar a SUNAT'))->send('<Order/>');
+    }
+
     public function testInvalidXml(): void
     {
         $this->expectException(InvalidXmlException::class);
