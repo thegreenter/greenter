@@ -3,6 +3,7 @@
 Los cambios notables de cada lanzamiento serán documentados en este archivo.
 
 ## Unreleased (6.0)
+- `greenter/xml`, retención y percepción: `cbc:PayableRoundingAmount` se escribe antes de `sac:SUNATTotalPaid` / `sac:SUNATTotalCashed` (antes después), como indica el XSD de `greenter/ubl-validator` 3.0.1.
 - **BC** Resumen diario: se elimina `SummaryDetail::mtoOperGratuitas` (`totalGratuitas`, catálogo 11: 05), que SUNAT desactiva a partir del 2027-01-01; usar `gratuitas` (`SummaryGratuitas`). `greenter/xml`, `greenter/report` y `greenter/xml-parser` dejan de escribirlo y leerlo.
 - **BC** `Shipment::setContenedores()` solo acepta `Contenedor[]` (antes también textos), con otro valor lanza `InvalidArgumentException`.
 - **BC** La versión mínima de PHP es `8.1`.
