@@ -136,14 +136,13 @@ class SunatGreTest extends TestCase
     /**
      * @dataProvider statusProvider
      */
-    public function testStatusErrors(array $response, Status $status, ErrorType $type, string $code, string $message = ''): void
+    public function testStatusErrors(array $response, Status $status, ErrorType $type, string $code): void
     {
         $result = $this->gre([self::token(), self::json($response)])->status('gre:a-b-c');
 
         $this->assertSame($status, $result->status);
         $this->assertSame($type, $result->error->type);
         $this->assertSame($code, $result->error->code);
-        $this->assertStringContainsString($message, $result->error->message);
         $this->assertNotEmpty($result->error->message);
     }
 
@@ -158,10 +157,6 @@ class SunatGreTest extends TestCase
             'rechazo con CDR' => [
                 ['codRespuesta' => '99', 'indCdrGenerado' => '1', 'arcCdr' => base64_encode(self::cdrZip('3331', 'Rechazada'))],
                 Status::Rejected, ErrorType::Request, '3331',
-            ],
-            'solo código, descripción de guías' => [
-                $error + ['error' => ['numError' => '2108', 'desError' => '']], Status::Rejected, ErrorType::Request, '2108',
-                'Presentación fuera de fecha o con',
             ],
             'excepción' => [
                 $error + ['error' => ['numError' => '1033', 'desError' => 'Duplicado']], Status::Failed, ErrorType::Request, '1033',

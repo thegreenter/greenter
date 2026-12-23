@@ -19,7 +19,6 @@
         "ext-openssl": "*",
         "greenter/core": "^6.0",
         "greenter/gre-api": "^2.0",
-        "greenter/sunat-catalog": "^1.0",
         "greenter/ws": "^6.0",
         "greenter/xml": "^6.0",
         "greenter/xml-utils": "^6.0",

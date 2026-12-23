@@ -212,24 +212,19 @@ class SunatSendTest extends TestCase
      *
      * @dataProvider onlyCodeProvider
      */
-    public function testOnlyCodeUsesCatalogMessage(Closure $response, string $code, string $message): void
+    public function testOnlyCode(Closure $response): void
     {
         $result = $this->sunat($response)->send($this->document('InvoiceStore'));
 
-        $this->assertSame($code, $result->error->code);
-        $this->assertSame($message, $result->error->message);
+        $this->assertSame('2108', $result->error->code);
+        $this->assertSame('SUNAT respondió con el código 2108, sin descripción.', $result->error->message);
     }
 
     public function onlyCodeProvider(): array
     {
-        $fault = static fn (string $code) => static fn () => throw new SoapFault('Client', $code);
-
         return [
-            'fault' => [$fault('2108'), '2108', 'Presentacion fuera de fecha'],
-            'CDR' => [
-                fn () => (object)['applicationResponse' => self::cdrZip('2108', '')], '2108', 'Presentacion fuera de fecha',
-            ],
-            'fuera del catálogo' => [$fault('3999'), '3999', 'SUNAT respondió con el código 3999, sin descripción.'],
+            'fault' => [fn () => throw new SoapFault('Client', '2108')],
+            'CDR' => [fn () => (object)['applicationResponse' => self::cdrZip('2108', '')]],
         ];
     }
 

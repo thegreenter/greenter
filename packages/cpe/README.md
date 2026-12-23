@@ -134,8 +134,6 @@ Las respuestas de SUNAT, incluidos los rechazos y los errores de conexión, se i
 excepciones (`Greenter\Exception\GreenterException`) los errores de configuración o de uso: un certificado inválido, un
 documento sin serie, un XML sin firmar.
 
-`$result->error->message` es el mensaje de SUNAT, o la descripción de su catálogo si solo informa el código.
-
 | `$result->error->type` | `retryable` | Qué hacer |
 |---|---|---|
 | `Connection` | Sí | El comprobante pudo haberse recibido: consultar con `cdr()` si aplica, o reintentar (ver abajo) |
