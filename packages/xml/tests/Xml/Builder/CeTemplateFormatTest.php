@@ -166,8 +166,8 @@ class CeTemplateFormatTest extends TestCase
     /**
      * Monto de redondeo del importe total cobrado/pagado (n(12,2), PEN).
      *
-     * El XSD incluido en greenter/ubl-validator 2.3 aún no define
-     * cbc:PayableRoundingAmount, por eso aquí no se valida el esquema.
+     * Los XSD de retención y percepción de greenter/ubl-validator 3.0 no
+     * admiten cbc:PayableRoundingAmount, por eso aquí no se valida el esquema.
      *
      * @dataProvider storeProvider
      */
