@@ -8,15 +8,18 @@ use Closure;
 use Exception;
 use Greenter\Model\Response\BaseResult;
 use Greenter\Model\Response\Error as WsError;
+use Greenter\Model\Response\StatusCdrResult;
 use Greenter\Model\Response\StatusResult;
 use Greenter\Ws\Builder\DocumentNoSupportException;
 use Greenter\Ws\Services\BillSender;
+use Greenter\Ws\Services\ConsultCdrService;
 use Greenter\Ws\Services\CustomErrorCodes;
 use Greenter\Ws\Services\ExtService;
 use Greenter\Ws\Services\SoapClient;
 use Greenter\Ws\Services\SummarySender;
 use Greenter\Ws\Services\SunatEndpoints;
 use Greenter\Ws\Services\WsClientInterface;
+use Greenter\Ws\Services\WsdlProvider;
 
 /**
  * Servicios SOAP de SUNAT, con un cliente por endpoint.
@@ -26,13 +29,19 @@ use Greenter\Ws\Services\WsClientInterface;
 final class SoapGateway implements Gateway
 {
     /**
+     * Clave del endpoint de consulta de CDR, no recibe comprobantes.
+     */
+    public const CDR = 'cdr';
+
+    /**
      * @var array<string, WsClientInterface>
      */
     private array $clients = [];
 
     /**
-     * @param array<string, string>              $endpoints    Url por servicio ({@see Service})
-     * @param Closure(string): WsClientInterface $createClient Crea el cliente de una url, se llama en el primer uso
+     * @param array<string, string>                      $endpoints    Url por servicio ({@see Service} y `CDR`)
+     * @param Closure(string, string): WsClientInterface $createClient Crea el cliente de una url y un WSDL, se llama
+     *                                                                 en el primer uso
      */
     public function __construct(
         private readonly array $endpoints,
@@ -42,12 +51,19 @@ final class SoapGateway implements Gateway
 
     public static function beta(ClaveSol $claveSol): self
     {
-        return self::create($claveSol, SunatEndpoints::FE_BETA, SunatEndpoints::RETENCION_BETA);
+        return self::create($claveSol, [
+            Service::Factura->value => SunatEndpoints::FE_BETA,
+            Service::OtrosCpe->value => SunatEndpoints::RETENCION_BETA,
+        ]);
     }
 
     public static function production(ClaveSol $claveSol): self
     {
-        return self::create($claveSol, SunatEndpoints::FE_PRODUCCION, SunatEndpoints::RETENCION_PRODUCCION);
+        return self::create($claveSol, [
+            Service::Factura->value => SunatEndpoints::FE_PRODUCCION,
+            Service::OtrosCpe->value => SunatEndpoints::RETENCION_PRODUCCION,
+            self::CDR => SunatEndpoints::FE_CONSULTA_CDR,
+        ]);
     }
 
     public function send(SignedDocument $document): BaseResult
@@ -75,12 +91,29 @@ final class SoapGateway implements Gateway
         }
     }
 
-    private static function create(ClaveSol $claveSol, string $factura, string $otrosCpe): self
+    public function cdr(DocumentId $id): StatusCdrResult
+    {
+        $endpoint = $this->endpoints[self::CDR]
+            ?? throw new CpeException('La consulta de CDR solo está disponible en producción.');
+        $service = new ConsultCdrService();
+        $service->setClient($this->createClient($endpoint, WsdlProvider::getConsultPath()));
+
+        try {
+            return $service->getStatusCdr($id->ruc, $id->type, $id->series, $id->number);
+        } catch (Exception $e) {
+            return $this->unreadable(new StatusCdrResult(), $e);
+        }
+    }
+
+    /**
+     * @param array<string, string> $endpoints
+     */
+    private static function create(ClaveSol $claveSol, array $endpoints): self
     {
         return new self(
-            [Service::Factura->value => $factura, Service::OtrosCpe->value => $otrosCpe],
-            static function (string $endpoint) use ($claveSol): WsClientInterface {
-                $client = new SoapClient();
+            $endpoints,
+            static function (string $endpoint, string $wsdl) use ($claveSol): WsClientInterface {
+                $client = new SoapClient($wsdl);
                 $client->setService($endpoint);
                 $client->setCredentials($claveSol->ruc.$claveSol->user, $claveSol->password);
 
@@ -95,7 +128,12 @@ final class SoapGateway implements Gateway
             "El servicio '{$service->name}' no está disponible: el envío de este documento aún no está soportado."
         );
 
-        return $this->clients[$endpoint] ??= ($this->createClient)($endpoint);
+        return $this->createClient($endpoint, WsdlProvider::getBillPath());
+    }
+
+    private function createClient(string $endpoint, string $wsdl): WsClientInterface
+    {
+        return $this->clients[$endpoint] ??= ($this->createClient)($endpoint, $wsdl);
     }
 
     /**

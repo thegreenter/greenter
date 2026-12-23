@@ -21,6 +21,7 @@ use Greenter\Model\Voided\Voided;
 use Greenter\Ws\Builder\DocumentNoSupportException;
 use Greenter\Ws\Services\SoapClient;
 use Greenter\Ws\Services\SunatEndpoints;
+use Greenter\Ws\Services\WsdlProvider;
 use Greenter\XMLSecLibs\Sunat\SignedXml;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
@@ -146,7 +147,11 @@ class ConfigurationTest extends TestCase
             self::property(SoapGateway::beta($claveSol), 'endpoints')
         );
         $this->assertSame(
-            ['fe' => SunatEndpoints::FE_PRODUCCION, 'otros' => SunatEndpoints::RETENCION_PRODUCCION],
+            [
+                'fe' => SunatEndpoints::FE_PRODUCCION,
+                'otros' => SunatEndpoints::RETENCION_PRODUCCION,
+                'cdr' => SunatEndpoints::FE_CONSULTA_CDR,
+            ],
             self::property(SoapGateway::production($claveSol), 'endpoints')
         );
     }
@@ -162,7 +167,7 @@ class ConfigurationTest extends TestCase
         );
 
         $gateway = self::property($sunat, 'gateway');
-        $client = self::property($gateway, 'createClient')($endpoint);
+        $client = self::property($gateway, 'createClient')($endpoint, WsdlProvider::getBillPath());
 
         $this->assertContains($endpoint, self::property($gateway, 'endpoints'));
         $this->assertInstanceOf(SoapClient::class, $client);

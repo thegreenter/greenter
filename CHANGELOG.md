@@ -3,6 +3,8 @@
 Los cambios notables de cada lanzamiento serán documentados en este archivo.
 
 ## Unreleased (6.0)
+- `greenter/cpe`: `Sunat::cdr()` recupera el resultado de una factura o nota ya enviada (solo producción) y el tipo de error `NotFound` indica que SUNAT no la tiene registrada.
+- `ConsultCdrService`: una respuesta sin estado lanza `InvalidServiceResponseException`, igual que `ExtService`, y `statusMessage` es opcional (como indica el WSDL).
 - Nuevo paquete `greenter/cpe`: `Sunat` genera, firma, envía y consulta comprobantes por los servicios SOAP, elige el servicio según el documento y devuelve un `Result` con estado `Accepted`, `Rejected`, `Pending` o `Failed`. La guía de remisión se puede firmar, su envío aún no está soportado.
 - API GRE: los errores de conexión (sin respuesta del servicio) se informan con el código `HTTP` (`CustomErrorCodes::CONNECTION_CODE`), igual que en los servicios SOAP (antes `API`).
 - `greenter/xml`, retención y percepción: `cbc:PayableRoundingAmount` se escribe antes de `sac:SUNATTotalPaid` / `sac:SUNATTotalCashed` (antes después), como indica el XSD de `greenter/ubl-validator` 3.0.1.

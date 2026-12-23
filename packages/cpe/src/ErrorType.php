@@ -18,6 +18,9 @@ enum ErrorType: string
     /** El comprobante o la consulta tienen un error por corregir. */
     case Request = 'request';
 
+    /** SUNAT no tiene registrado el comprobante o el ticket consultado. */
+    case NotFound = 'not_found';
+
     /** Falla temporal del servicio de SUNAT. */
     case Service = 'service';
 }

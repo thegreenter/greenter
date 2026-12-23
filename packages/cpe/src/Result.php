@@ -12,8 +12,8 @@ use Greenter\Model\Response\CdrResponse;
 final class Result
 {
     /**
-     * @param string|null      $xml          XML enviado, null al consultar un ticket
-     * @param CdrResponse|null $cdr          Constancia de recepción. Un rechazo puede no tenerla
+     * @param string|null      $xml          XML enviado, null en las consultas
+     * @param CdrResponse|null $cdr          Constancia de recepción. SUNAT puede no incluirla
      * @param string|null      $cdrZip       Zip original del CDR, para guardar
      * @param Ticket|null      $ticket       Ticket emitido o consultado
      * @param Error|null       $error        Motivo, si el estado es `Rejected` o `Failed`

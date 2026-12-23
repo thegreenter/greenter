@@ -14,11 +14,6 @@ use Greenter\Ws\Builder\DocumentNoSupportException;
 final class XmlGenerator
 {
     /**
-     * Datos que forman el nombre del comprobante, sin ellos SUNAT no puede identificarlo.
-     */
-    private const REQUIRED = ['emisor', 'tipoDoc', 'serie', 'correlativo', 'fechaEmision'];
-
-    /**
      * @var array<string, BuilderInterface>
      */
     private array $builders = [];
@@ -37,25 +32,10 @@ final class XmlGenerator
     public function build(DocumentInterface $document): string
     {
         $class = DocumentRoute::for($document::class)->builder;
-        $this->assertComplete($document);
+        DocumentId::assertComplete($document);
 
         $this->builders[$class] ??= new $class(['cache' => $this->cacheDir ?? false]);
 
         return (string)$this->builders[$class]->build($document);
-    }
-
-    private function assertComplete(DocumentInterface $document): void
-    {
-        $missing = [];
-        foreach (self::REQUIRED as $field) {
-            $getter = [$document, 'get'.ucfirst($field)];
-            if (is_callable($getter) && in_array($getter(), [null, ''], true)) {
-                $missing[] = $field;
-            }
-        }
-
-        if ($missing !== []) {
-            throw new CpeException('Faltan datos en '.$document::class.': '.implode(', ', $missing).'.');
-        }
     }
 }
