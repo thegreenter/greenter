@@ -195,6 +195,21 @@ class GreSenderTest extends TestCase
     }
 
     /**
+     * Respuesta real de SUNAT con credenciales inválidas.
+     */
+    public function testAccessDeniedIsUnauthorized(): void
+    {
+        $sender = new GreSender(function (): CpeApiInterface {
+            throw new ApiException('[400] Bad Request', 400, [], '{"error_description":"Error en la autenticacion del usuario.","error":"access_denied"}');
+        });
+
+        $error = $sender->getStatus('a.b.c')->getError();
+
+        $this->assertSame(CustomErrorCodes::UNAUTHORIZED_CODE, $error->getCode());
+        $this->assertSame(CustomErrorCodes::UNAUTHORIZED_API_MSG, $error->getMessage());
+    }
+
+    /**
      * HTTP 401 del API ya autenticado (token vencido o rechazado).
      */
     public function testUnauthorizedApiCalls(): void

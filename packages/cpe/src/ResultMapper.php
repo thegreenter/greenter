@@ -113,6 +113,8 @@ final class ResultMapper
         $code = (string)$error?->getCode();
         if ($code === '' && $response instanceof StatusResult) {
             $code = (string)$response->getCode();
+            // Procesado, pero sin CDR ni error.
+            $code = ctype_digit($code) && (int)$code === 0 ? '' : $code;
         }
 
         $message = (string)$error?->getMessage();

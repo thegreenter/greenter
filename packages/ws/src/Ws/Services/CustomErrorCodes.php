@@ -30,7 +30,7 @@ final class CustomErrorCodes
     public const CONNECTION_CODE = 'HTTP';
 
     /**
-     * API REST (GRE): HTTP 401 al obtener el token o al usarlo.
+     * API REST (GRE): credenciales rechazadas al obtener el token (HTTP 400 o 401) o al usarlo (HTTP 401).
      */
-    public const UNAUTHORIZED_API_MSG = 'No autorizado (HTTP 401 Unauthorized): verificar las credenciales del API (client_id, client_secret) y la Clave SOL.';
+    public const UNAUTHORIZED_API_MSG = 'No autorizado: verificar las credenciales del API (client_id, client_secret) y la Clave SOL.';
 }

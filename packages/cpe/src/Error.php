@@ -19,6 +19,7 @@ final class Error
     private const SERVICE_CODES = [
         100, 109, 110, 125, 130, 131, 132, 133, 134, 135, 136, 137, 138,
         200, 251, 253, 254, 303, 304, 307,
+        500, // API de guías: HTTP 500
     ];
 
     /**

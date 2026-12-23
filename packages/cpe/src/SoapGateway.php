@@ -33,8 +33,6 @@ final class SoapGateway implements Gateway
      */
     public const CDR = 'cdr';
 
-    private const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
-
     /**
      * @var array<string, WsClientInterface>
      */
@@ -73,15 +71,7 @@ final class SoapGateway implements Gateway
      */
     public static function ose(string $url, string $user, string $password, ?Connection $connection = null): self
     {
-        $host = parse_url($url, PHP_URL_HOST);
-        $scheme = strtolower((string)parse_url($url, PHP_URL_SCHEME));
-        if (!is_string($host) || !in_array($scheme, ['https', 'http'], true)) {
-            throw new CpeException("La url del OSE no es válida: '$url'.");
-        }
-        // El usuario y la contraseña van en el mensaje: sin TLS viajarían en texto plano.
-        if ($scheme === 'http' && !in_array($host, self::LOCAL_HOSTS, true)) {
-            throw new CpeException("La url del OSE debe ser https: '$url'.");
-        }
+        SecureUrl::assert($url, 'OSE');
         if ($user === '' || $password === '') {
             throw new CpeException('El usuario y la contraseña del OSE son obligatorios.');
         }
@@ -101,7 +91,7 @@ final class SoapGateway implements Gateway
         try {
             return $sender->send($document->name, $document->xml) ?? new BaseResult();
         } catch (Exception $e) {
-            return $this->unreadable(new BaseResult(), $e);
+            return self::unreadable(new BaseResult(), $e);
         }
     }
 
@@ -113,7 +103,7 @@ final class SoapGateway implements Gateway
         try {
             return $service->getStatus($ticket->number);
         } catch (Exception $e) {
-            return $this->unreadable(new StatusResult(), $e);
+            return self::unreadable(new StatusResult(), $e);
         }
     }
 
@@ -127,7 +117,7 @@ final class SoapGateway implements Gateway
         try {
             return $service->getStatusCdr($id->ruc, $id->type, $id->series, $id->number);
         } catch (Exception $e) {
-            return $this->unreadable(new StatusCdrResult(), $e);
+            return self::unreadable(new StatusCdrResult(), $e);
         }
     }
 
@@ -158,7 +148,10 @@ final class SoapGateway implements Gateway
     private function getClient(Service $service): WsClientInterface
     {
         $endpoint = $this->endpoints[$service->value] ?? throw new DocumentNoSupportException(
-            "El servicio '{$service->name}' no está disponible: el envío de este documento aún no está soportado."
+            $service === Service::Guia
+                ? 'Las guías de remisión se envían a otro servicio de SUNAT: indicar sus credenciales'
+                    .' con el parámetro `gre` de Sunat::production() o Sunat::beta().'
+                : "El servicio '{$service->name}' no está disponible."
         );
 
         return $this->createClient($endpoint, WsdlProvider::getBillPath());
@@ -179,7 +172,7 @@ final class SoapGateway implements Gateway
      *
      * @return T
      */
-    private function unreadable(BaseResult $result, Exception $e): BaseResult
+    public static function unreadable(BaseResult $result, Exception $e): BaseResult
     {
         $result->setError(new WsError(
             CustomErrorCodes::CDR_NOTFOUND_CODE,

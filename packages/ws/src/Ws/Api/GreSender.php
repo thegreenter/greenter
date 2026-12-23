@@ -31,6 +31,8 @@ use GuzzleHttp\Exception\GuzzleException;
  */
 class GreSender implements SenderInterface, StatusServiceInterface
 {
+    private const OAUTH_CREDENTIALS_ERRORS = ['access_denied', 'invalid_client', 'invalid_grant', 'unauthorized_client'];
+
     /**
      * @var CpeApiInterface|Closure(): CpeApiInterface
      */
@@ -146,7 +148,7 @@ class GreSender implements SenderInterface, StatusServiceInterface
     {
         $resp = $ex->getResponseObject();
         $error = match (true) {
-            $ex->getCode() === 401 => new Error(CustomErrorCodes::UNAUTHORIZED_CODE, CustomErrorCodes::UNAUTHORIZED_API_MSG),
+            $ex->getCode() === 401 || $this->isAuthenticationError($ex) => new Error(CustomErrorCodes::UNAUTHORIZED_CODE, CustomErrorCodes::UNAUTHORIZED_API_MSG),
             $ex->getCode() === 422 && $resp instanceof CpeErrorValidation => $this->getValidationError($resp),
             $ex->getCode() === 500 && $resp instanceof CpeError => new Error($resp->getCod(), $resp->getMsg()),
             $this->isConnectionError($ex) => new Error(CustomErrorCodes::CONNECTION_CODE, $ex->getMessage()),
@@ -154,6 +156,20 @@ class GreSender implements SenderInterface, StatusServiceInterface
         };
 
         return $error ?? new Error('API', $ex->getMessage());
+    }
+
+    /**
+     * SUNAT rechaza las credenciales al obtener el token con un HTTP 400 `access_denied`, formato de error de OAuth.
+     */
+    private function isAuthenticationError(ApiException $ex): bool
+    {
+        if ($ex->getCode() !== 400) {
+            return false;
+        }
+
+        $body = json_decode((string)$ex->getResponseBody(), true);
+
+        return is_array($body) && in_array($body['error'] ?? null, self::OAUTH_CREDENTIALS_ERRORS, true);
     }
 
     /**
