@@ -34,8 +34,15 @@ git rebase upstream/master
 
 ```bash
 composer install
-vendor/bin/phpunit
-vendor/bin/phpstan analyse
+composer test
+composer lint
+```
+
+Para una ejecución rápida igual a CI, excluye las pruebas que requieren servicios externos:
+
+```bash
+vendor/bin/phpunit --exclude-group integration,manual
+composer lint:ci
 ```
 
 ## Pull Requests
