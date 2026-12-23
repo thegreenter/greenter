@@ -166,9 +166,6 @@ class CeTemplateFormatTest extends TestCase
     /**
      * Monto de redondeo del importe total cobrado/pagado (n(12,2), PEN).
      *
-     * El XSD incluido en greenter/ubl-validator 2.3 aún no define
-     * cbc:PayableRoundingAmount, por eso aquí no se valida el esquema.
-     *
      * @dataProvider storeProvider
      */
     public function testMontoRedondeo(string $store, string $totalTag)
@@ -176,7 +173,9 @@ class CeTemplateFormatTest extends TestCase
         $doc = $this->createDocument($store);
         $doc->setRedondeo(-0.02);
 
-        $xpath = $this->xpath($this->build($doc));
+        $xml = $this->build($doc);
+        $this->assertSchema($xml);
+        $xpath = $this->xpath($xml);
         $node = $xpath->query("/*/cbc:PayableRoundingAmount")->item(0);
 
         $this->assertNotNull($node);
@@ -184,10 +183,12 @@ class CeTemplateFormatTest extends TestCase
         $this->assertSame('PEN', $node->getAttribute('currencyID'));
         $names = $this->childNames($xpath, "/*");
         $pos = array_search('cbc:PayableRoundingAmount', $names, true);
-        $this->assertSame($totalTag, $names[$pos - 1]);
+        $this->assertSame($totalTag, $names[$pos + 1]);
 
         $doc->setRedondeo(0.3);
-        $this->assertSame('0.30', $this->xpath($this->build($doc))->evaluate("string(/*/cbc:PayableRoundingAmount)"));
+        $xml = $this->build($doc);
+        $this->assertSchema($xml);
+        $this->assertSame('0.30', $this->xpath($xml)->evaluate("string(/*/cbc:PayableRoundingAmount)"));
     }
 
     /**

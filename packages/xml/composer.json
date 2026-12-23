@@ -20,7 +20,7 @@
         "twig/twig": "^3.31.1"
     },
     "require-dev": {
-        "greenter/ubl-validator": "^2.3",
+        "greenter/ubl-validator": "^3.0.1",
         "phpunit/phpunit": "^9"
     },
     "autoload": {
