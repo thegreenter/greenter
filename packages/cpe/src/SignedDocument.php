@@ -32,7 +32,7 @@ final class SignedDocument
     /**
      * @throws CpeException               Si el XML no está firmado o no tiene el RUC del emisor
      * @throws DocumentNoSupportException Si el XML no es un comprobante soportado
-     * @throws InvalidXmlException        Si el contenido no es un XML válido
+     * @throws InvalidXmlException        Si el contenido no es un XML válido, o su versión UBL no está soportada
      */
     public static function fromXml(string $xml): self
     {

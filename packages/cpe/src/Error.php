@@ -24,7 +24,7 @@ final class Error
     public readonly ErrorType $type;
 
     /**
-     * Si tiene sentido volver a enviar el mismo XML más tarde.
+     * Si tiene sentido repetir la operación más tarde: enviar el mismo XML, o consultar el mismo ticket.
      */
     public readonly bool $retryable;
 

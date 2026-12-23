@@ -79,6 +79,7 @@ class SunatStatusTest extends TestCase
 
         $this->assertSame(Status::Failed, $result->status);
         $this->assertSame('0127', $result->error->code);
+        $this->assertStringContainsString('0127', $result->error->message);
         $this->assertFalse($result->error->retryable);
     }
 

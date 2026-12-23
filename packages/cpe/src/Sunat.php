@@ -66,7 +66,7 @@ final class Sunat
      *
      * @throws CpeException               Si faltan datos, o el XML no está firmado
      * @throws DocumentNoSupportException Si el documento no está soportado
-     * @throws InvalidXmlException        Si el contenido no es un XML válido
+     * @throws InvalidXmlException        Si el contenido no es un XML válido, o su versión UBL no está soportada
      */
     public function send(DocumentInterface|SignedDocument|string $document): Result
     {

@@ -81,15 +81,19 @@ final class ResultMapper
     private function errorFromResponse(BaseResult $response): Error
     {
         $error = $response->getError();
-        if ($error !== null) {
-            return new Error((string)$error->getCode(), (string)$error->getMessage());
+        $code = (string)$error?->getCode();
+        if ($code === '' && $response instanceof StatusResult) {
+            $code = (string)$response->getCode();
         }
 
-        $code = $response instanceof StatusResult ? (string)$response->getCode() : '';
+        // ws deja el mensaje vacío si SUNAT solo informa el código.
+        $message = (string)$error?->getMessage();
+        if ($message === '') {
+            $message = $code !== ''
+                ? "SUNAT respondió con el código $code, sin descripción."
+                : 'SUNAT no informó el resultado del comprobante.';
+        }
 
-        return new Error(
-            $code !== '' ? $code : CustomErrorCodes::CDR_NOTFOUND_CODE,
-            'SUNAT no informó el resultado del comprobante.'
-        );
+        return new Error($code !== '' ? $code : CustomErrorCodes::CDR_NOTFOUND_CODE, $message);
     }
 }

@@ -74,10 +74,17 @@ documento sin serie, un XML sin firmar.
 
 | `$result->error->type` | `retryable` | Qué hacer |
 |---|---|---|
-| `Connection` | Sí | Reintentar. El comprobante pudo haberse recibido |
+| `Connection` | Sí | Reintentar. El comprobante pudo haberse recibido (ver abajo) |
 | `Service` | Sí | Falla de SUNAT, reintentar más tarde |
 | `Credentials` | No | Revisar la Clave SOL y los permisos del usuario |
 | `Request` | No | Corregir el comprobante o la consulta |
+
+Al consultar un ticket, reintentar es volver a llamar a `status()` con el mismo ticket.
+
+**Duplicados.** Tras un error de conexión, el comprobante puede estar registrado aunque no se haya recibido la
+respuesta. Si al reenviarlo SUNAT responde que ya fue presentado (`0402`, `1033`, `2109`, `2223`, `2282`, `2323`,
+`2324` o `2403`), el estado será `Failed` o `Rejected`, pero el envío original pudo ser aceptado: verificarlo en SUNAT
+antes de emitirlo con otro número.
 
 ## Recursos
 - [Documentación](https://greenter.dev/)
