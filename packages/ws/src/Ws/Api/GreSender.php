@@ -22,6 +22,7 @@ use Greenter\Ws\Reader\CdrZipReader;
 use Greenter\Ws\Services\CustomErrorCodes;
 use Greenter\Ws\Zip\CompressInterface;
 use Greenter\Ws\Zip\ZipFly;
+use GuzzleHttp\Exception\GuzzleException;
 
 /**
  * Envío y consulta de estado con el API REST de SUNAT (guía de remisión electrónica).
@@ -148,10 +149,19 @@ class GreSender implements SenderInterface, StatusServiceInterface
             $ex->getCode() === 401 => new Error(CustomErrorCodes::UNAUTHORIZED_CODE, CustomErrorCodes::UNAUTHORIZED_API_MSG),
             $ex->getCode() === 422 && $resp instanceof CpeErrorValidation => $this->getValidationError($resp),
             $ex->getCode() === 500 && $resp instanceof CpeError => new Error($resp->getCod(), $resp->getMsg()),
+            $this->isConnectionError($ex) => new Error(CustomErrorCodes::CONNECTION_CODE, $ex->getMessage()),
             default => null,
         };
 
         return $error ?? new Error('API', $ex->getMessage());
+    }
+
+    /**
+     * El cliente HTTP falló sin recibir una respuesta.
+     */
+    private function isConnectionError(ApiException $ex): bool
+    {
+        return $ex->getPrevious() instanceof GuzzleException && $ex->getResponseBody() === null;
     }
 
     /**

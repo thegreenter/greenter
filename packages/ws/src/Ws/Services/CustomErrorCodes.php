@@ -23,6 +23,12 @@ final class CustomErrorCodes
     public const UNAUTHORIZED_MSG = 'Usuario o contraseña incorrectos (HTTP 401 Unauthorized).';
 
     /**
+     * Sin respuesta del servicio (DNS, conexión, tiempo de espera). Es el `faultcode` que asigna \SoapClient a los
+     * errores de transporte; el API REST (GRE) usa el mismo.
+     */
+    public const CONNECTION_CODE = 'HTTP';
+
+    /**
      * API REST (GRE): HTTP 401 al obtener el token o al usarlo.
      */
     public const UNAUTHORIZED_API_MSG = 'No autorizado (HTTP 401 Unauthorized): verificar las credenciales del API (client_id, client_secret) y la Clave SOL.';

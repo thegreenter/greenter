@@ -3,6 +3,8 @@
 Los cambios notables de cada lanzamiento serán documentados en este archivo.
 
 ## Unreleased (6.0)
+- Nuevo paquete `greenter/cpe`: `Sunat` genera, firma, envía y consulta comprobantes por los servicios SOAP, elige el servicio según el documento y devuelve un `Result` con estado `Accepted`, `Rejected`, `Pending` o `Failed`. La guía de remisión se puede firmar, su envío aún no está soportado.
+- API GRE: los errores de conexión (sin respuesta del servicio) se informan con el código `HTTP` (`CustomErrorCodes::CONNECTION_CODE`), igual que en los servicios SOAP (antes `API`).
 - `greenter/xml`, retención y percepción: `cbc:PayableRoundingAmount` se escribe antes de `sac:SUNATTotalPaid` / `sac:SUNATTotalCashed` (antes después), como indica el XSD de `greenter/ubl-validator` 3.0.1.
 - **BC** Resumen diario: se elimina `SummaryDetail::mtoOperGratuitas` (`totalGratuitas`, catálogo 11: 05), que SUNAT desactiva a partir del 2027-01-01; usar `gratuitas` (`SummaryGratuitas`). `greenter/xml`, `greenter/report` y `greenter/xml-parser` dejan de escribirlo y leerlo.
 - **BC** `Shipment::setContenedores()` solo acepta `Contenedor[]` (antes también textos), con otro valor lanza `InvalidArgumentException`.
