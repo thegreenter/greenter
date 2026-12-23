@@ -1,0 +1,84 @@
+# CPE - Greenter
+
+[![src greenter](https://greenter.dev/img/greenter_badge.svg)](https://github.com/thegreenter/greenter)
+
+Genera, firma y envía comprobantes electrónicos a SUNAT con una sola clase. Elige el XML, el servicio y el endpoint
+según el documento, y devuelve siempre el mismo tipo de resultado.
+
+## Uso
+
+```php
+use Greenter\Cpe\{Certificate, ClaveSol, Status, Sunat};
+
+$sunat = Sunat::beta( // Sunat::production(...)
+    Certificate::fromPem(file_get_contents('certificado.pem')),
+    new ClaveSol('20000000001', 'MODDATOS', 'moddatos'),
+);
+
+$result = $sunat->send($invoice);
+
+switch ($result->status) {
+    case Status::Accepted: // guardar $result->xml y $result->cdrZip, revisar $result->observations
+        break;
+    case Status::Rejected: // rechazado por SUNAT: $result->error->message
+        break;
+    case Status::Pending:  // guardar (string)$result->ticket y consultarlo después
+        break;
+    case Status::Failed:   // no procesado: $result->error, reintentar si $result->error->retryable
+        break;
+}
+```
+
+| Documento | Respuesta de `send()` |
+|---|---|
+| Factura, boleta, notas, retención y percepción | Inmediata |
+| Resumen diario, comunicación de baja y reversión | `Pending`, con un ticket |
+| Guía de remisión | Aún no soportada (sí `sign()`) |
+
+### Consultar un ticket
+
+El ticket recuerda su servicio, por eso se puede guardar como texto y consultar desde otro proceso.
+
+```php
+$result = $sunat->status('fe:1700000000001');
+```
+
+### Firmar ahora y enviar después
+
+```php
+$signed = $sunat->sign($invoice);
+$signed->name; // 20123456789-01-F001-1
+$signed->xml;
+$signed->hash; // para la representación impresa
+
+$sunat->send($signed);
+$sunat->send($xmlGuardado); // también acepta el contenido de un XML firmado
+```
+
+Para reintentar, enviar `$result->xml`: es el mismo archivo, con la misma firma.
+
+### XML sin firmar
+
+```php
+$xml = (new Greenter\Cpe\XmlGenerator())->build($invoice);
+```
+
+En producción, indicar un directorio para las plantillas compiladas: `new XmlGenerator('/ruta/cache')`, que también
+es el tercer parámetro de `Sunat::beta()` y `Sunat::production()`.
+
+### Errores
+
+Las respuestas de SUNAT, incluidos los rechazos y los errores de conexión, se informan en `Result`. Solo lanzan
+excepciones (`Greenter\Exception\GreenterException`) los errores de configuración o de uso: un certificado inválido, un
+documento sin serie, un XML sin firmar.
+
+| `$result->error->type` | `retryable` | Qué hacer |
+|---|---|---|
+| `Connection` | Sí | Reintentar. El comprobante pudo haberse recibido |
+| `Service` | Sí | Falla de SUNAT, reintentar más tarde |
+| `Credentials` | No | Revisar la Clave SOL y los permisos del usuario |
+| `Request` | No | Corregir el comprobante o la consulta |
+
+## Recursos
+- [Documentación](https://greenter.dev/)
+- [Reportar un error](https://github.com/thegreenter/greenter/issues) o enviar un [pull request](https://github.com/thegreenter/greenter/pulls) al [repositorio principal de greenter](https://github.com/thegreenter/greenter).

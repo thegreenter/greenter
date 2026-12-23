@@ -16,6 +16,8 @@ use Greenter\Sunat\GRE\Model\StatusResponse;
 use Greenter\Services\StatusServiceInterface;
 use Greenter\Ws\Services\CustomErrorCodes;
 use Greenter\Ws\Services\ExtService;
+use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Psr7\Request;
 use Mockery;
 use PHPUnit\Framework\TestCase;
 
@@ -210,6 +212,37 @@ class GreSenderTest extends TestCase
         $this->assertSame(CustomErrorCodes::UNAUTHORIZED_API_MSG, $result->getError()->getMessage());
         $this->assertFalse($status->isSuccess());
         $this->assertSame(CustomErrorCodes::UNAUTHORIZED_CODE, $status->getError()->getCode());
+    }
+
+    /**
+     * Sin respuesta del API: mismo código que un error de transporte SOAP.
+     */
+    public function testConnectionErrorInResult(): void
+    {
+        $request = new Request('POST', 'https://api-cpe.sunat.gob.pe');
+        $previous = new ConnectException('cURL error 28: Operation timed out', $request);
+        $sender = new GreSender(function () use ($previous): CpeApiInterface {
+            throw new ApiException('[0] '.$previous->getMessage(), 0, null, null, $previous);
+        });
+
+        foreach ([$sender->send('20600055519-09-T001-1', '<DespatchAdvice/>'), $sender->getStatus('a.b.c')] as $result) {
+            $this->assertFalse($result->isSuccess());
+            $this->assertSame(CustomErrorCodes::CONNECTION_CODE, $result->getError()->getCode());
+            $this->assertStringContainsString('timed out', $result->getError()->getMessage());
+        }
+    }
+
+    /**
+     * Con respuesta HTTP, aunque no tenga contenido, no es un error de conexión.
+     */
+    public function testServerErrorWithEmptyBodyIsNotConnectionError(): void
+    {
+        $previous = new ConnectException('Bad gateway', new Request('POST', 'https://api-cpe.sunat.gob.pe'));
+        $sender = new GreSender(function () use ($previous): CpeApiInterface {
+            throw new ApiException('[502] Bad gateway', 502, [], '', $previous);
+        });
+
+        $this->assertSame('API', $sender->send('20600055519-09-T001-1', '<DespatchAdvice/>')->getError()->getCode());
     }
 
     public function testValidationErrorWithoutDetails(): void

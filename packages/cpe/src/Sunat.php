@@ -1,0 +1,96 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Greenter\Cpe;
+
+use Greenter\Model\DocumentInterface;
+use Greenter\Ws\Builder\DocumentNoSupportException;
+use Greenter\XmlUtils\InvalidXmlException;
+
+/**
+ * Genera, firma y envía comprobantes electrónicos a SUNAT.
+ */
+final class Sunat
+{
+    private ResultMapper $results;
+    private XmlGenerator $generator;
+
+    /**
+     * Para uso habitual: {@see Sunat::beta()} o {@see Sunat::production()}.
+     */
+    public function __construct(
+        private readonly Signer $signer,
+        private readonly Gateway $gateway,
+        ?XmlGenerator $generator = null
+    ) {
+        $this->generator = $generator ?? new XmlGenerator();
+        $this->results = new ResultMapper();
+    }
+
+    /**
+     * Entorno de pruebas de SUNAT, los comprobantes no tienen validez tributaria.
+     *
+     * @param Signer $signer Certificado del emisor ({@see Certificate}) o un firmador propio
+     */
+    public static function beta(Signer $signer, ClaveSol $claveSol, ?XmlGenerator $generator = null): self
+    {
+        return new self($signer, SoapGateway::beta($claveSol), $generator);
+    }
+
+    /**
+     * Entorno de producción, los comprobantes tienen validez tributaria.
+     *
+     * @param Signer $signer Certificado del emisor ({@see Certificate}) o un firmador propio
+     */
+    public static function production(Signer $signer, ClaveSol $claveSol, ?XmlGenerator $generator = null): self
+    {
+        return new self($signer, SoapGateway::production($claveSol), $generator);
+    }
+
+    /**
+     * Genera y firma el XML, sin enviarlo.
+     *
+     * @throws CpeException               Si faltan datos que identifican al documento
+     * @throws DocumentNoSupportException Si el documento no está soportado
+     */
+    public function sign(DocumentInterface $document): SignedDocument
+    {
+        return SignedDocument::fromXml($this->signer->sign($this->generator->build($document)));
+    }
+
+    /**
+     * Envía un comprobante. Si es un modelo, antes genera y firma su XML.
+     *
+     * @param DocumentInterface|SignedDocument|string $document Modelo, documento firmado o contenido de un XML firmado
+     *
+     * @throws CpeException               Si faltan datos, o el XML no está firmado
+     * @throws DocumentNoSupportException Si el documento no está soportado
+     * @throws InvalidXmlException        Si el contenido no es un XML válido
+     */
+    public function send(DocumentInterface|SignedDocument|string $document): Result
+    {
+        $signed = match (true) {
+            $document instanceof SignedDocument => $document,
+            $document instanceof DocumentInterface => $this->sign($document),
+            default => SignedDocument::fromXml($document),
+        };
+
+        return $this->results->fromSend($this->gateway->send($signed), $signed);
+    }
+
+    /**
+     * Consulta un envío pendiente.
+     *
+     * @param Ticket|string $ticket {@see Result::$ticket}, o su texto (ejm: `fe:1700000000001`)
+     *
+     * @throws CpeException               Si el texto del ticket no es válido
+     * @throws DocumentNoSupportException Si el servicio del ticket no está soportado
+     */
+    public function status(Ticket|string $ticket): Result
+    {
+        $ticket = is_string($ticket) ? Ticket::parse($ticket) : $ticket;
+
+        return $this->results->fromStatus($this->gateway->status($ticket), $ticket);
+    }
+}
