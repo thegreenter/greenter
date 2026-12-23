@@ -3,6 +3,8 @@
 Los cambios notables de cada lanzamiento serán documentados en este archivo.
 
 ## Unreleased (6.0)
+- `greenter/cpe`: `Sunat::ose()` envía los comprobantes a un OSE, y `Connection` configura los tiempos de espera y las CA de confianza.
+- `greenter/ws`: `SoapClient::setTimeout()` limita la espera de la respuesta (`connection_timeout` solo limita la conexión).
 - `greenter/cpe`: `Sunat::cdr()` recupera el resultado de una factura o nota ya enviada (solo producción) y el tipo de error `NotFound` indica que SUNAT no la tiene registrada.
 - `ConsultCdrService`: una respuesta sin estado lanza `InvalidServiceResponseException`, igual que `ExtService`, y `statusMessage` es opcional (como indica el WSDL).
 - Nuevo paquete `greenter/cpe`: `Sunat` genera, firma, envía y consulta comprobantes por los servicios SOAP, elige el servicio según el documento y devuelve un `Result` con estado `Accepted`, `Rejected`, `Pending` o `Failed`. La guía de remisión se puede firmar, su envío aún no está soportado.

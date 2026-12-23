@@ -83,6 +83,28 @@ $xml = (new Greenter\Cpe\XmlGenerator())->build($invoice);
 En producción, indicar un directorio para las plantillas compiladas: `new XmlGenerator('/ruta/cache')`, que también
 es el tercer parámetro de `Sunat::beta()` y `Sunat::production()`.
 
+### Tiempos de espera y CA propia
+
+```php
+$sunat = Sunat::production($certificate, $claveSol, connection: new Connection(
+    timeout: 30,        // segundos de espera de la respuesta
+    connectTimeout: 10, // segundos de espera para conectar
+    caFile: '/ruta/cacert.pem',
+));
+```
+
+Todos son opcionales. Sin valor se usa la configuración de PHP: `default_socket_timeout` (60 segundos) y las CA del
+sistema, que `caFile` reemplaza. Si se agota la espera, el resultado es `Failed` con error `Connection`.
+
+### OSE
+
+```php
+$sunat = Sunat::ose($certificate, 'https://ose.example.com/billService', 'usuario', 'contraseña');
+```
+
+La url y el usuario se envían tal como los indica el OSE, sin agregar el RUC. Todos los comprobantes van a esa url, y
+`cdr()` no está disponible.
+
 ### Errores
 
 Las respuestas de SUNAT, incluidos los rechazos y los errores de conexión, se informan en `Result`. Solo lanzan
@@ -93,7 +115,7 @@ documento sin serie, un XML sin firmar.
 |---|---|---|
 | `Connection` | Sí | El comprobante pudo haberse recibido: consultar con `cdr()` si aplica, o reintentar (ver abajo) |
 | `Service` | Sí | Falla de SUNAT, reintentar más tarde |
-| `Credentials` | No | Revisar la Clave SOL y los permisos del usuario |
+| `Credentials` | No | Revisar la Clave SOL (o las credenciales del OSE) y los permisos del usuario |
 | `NotFound` | No | SUNAT no tiene el comprobante o el ticket consultado |
 | `Request` | No | Corregir el comprobante o la consulta |
 

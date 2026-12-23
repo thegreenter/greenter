@@ -33,9 +33,13 @@ final class Sunat
      *
      * @param Signer $signer Certificado del emisor ({@see Certificate}) o un firmador propio
      */
-    public static function beta(Signer $signer, ClaveSol $claveSol, ?XmlGenerator $generator = null): self
-    {
-        return new self($signer, SoapGateway::beta($claveSol), $generator);
+    public static function beta(
+        Signer $signer,
+        ClaveSol $claveSol,
+        ?XmlGenerator $generator = null,
+        ?Connection $connection = null
+    ): self {
+        return new self($signer, SoapGateway::beta($claveSol, $connection), $generator);
     }
 
     /**
@@ -43,9 +47,35 @@ final class Sunat
      *
      * @param Signer $signer Certificado del emisor ({@see Certificate}) o un firmador propio
      */
-    public static function production(Signer $signer, ClaveSol $claveSol, ?XmlGenerator $generator = null): self
-    {
-        return new self($signer, SoapGateway::production($claveSol), $generator);
+    public static function production(
+        Signer $signer,
+        ClaveSol $claveSol,
+        ?XmlGenerator $generator = null,
+        ?Connection $connection = null
+    ): self {
+        return new self($signer, SoapGateway::production($claveSol, $connection), $generator);
+    }
+
+    /**
+     * Operador de servicios electrónicos (OSE), o cualquier servicio compatible con `billService` de SUNAT.
+     *
+     * Todos los comprobantes se envían a la misma url. No tiene consulta de CDR ({@see Sunat::cdr()}).
+     *
+     * @param Signer $signer Certificado del emisor ({@see Certificate}) o un firmador propio
+     * @param string $url    Url del servicio que indica el OSE, sin `?wsdl`
+     * @param string $user   Usuario completo que indica el OSE, no se le agrega el RUC
+     *
+     * @throws CpeException Si algún dato no es válido
+     */
+    public static function ose(
+        Signer $signer,
+        string $url,
+        string $user,
+        string $password,
+        ?XmlGenerator $generator = null,
+        ?Connection $connection = null
+    ): self {
+        return new self($signer, SoapGateway::ose($url, $user, $password, $connection), $generator);
     }
 
     /**

@@ -22,7 +22,7 @@ use Greenter\Ws\Services\WsClientInterface;
 use Greenter\Ws\Services\WsdlProvider;
 
 /**
- * Servicios SOAP de SUNAT, con un cliente por endpoint.
+ * Servicios SOAP de SUNAT o de un OSE, con un cliente por endpoint.
  *
  * @internal
  */
@@ -49,20 +49,38 @@ final class SoapGateway implements Gateway
     ) {
     }
 
-    public static function beta(ClaveSol $claveSol): self
+    public static function beta(ClaveSol $claveSol, ?Connection $connection = null): self
     {
-        return self::create($claveSol, [
+        return self::create($claveSol->ruc.$claveSol->user, $claveSol->password, $connection, [
             Service::Factura->value => SunatEndpoints::FE_BETA,
             Service::OtrosCpe->value => SunatEndpoints::RETENCION_BETA,
         ]);
     }
 
-    public static function production(ClaveSol $claveSol): self
+    public static function production(ClaveSol $claveSol, ?Connection $connection = null): self
     {
-        return self::create($claveSol, [
+        return self::create($claveSol->ruc.$claveSol->user, $claveSol->password, $connection, [
             Service::Factura->value => SunatEndpoints::FE_PRODUCCION,
             Service::OtrosCpe->value => SunatEndpoints::RETENCION_PRODUCCION,
             self::CDR => SunatEndpoints::FE_CONSULTA_CDR,
+        ]);
+    }
+
+    /**
+     * @throws CpeException Si algún dato no es válido
+     */
+    public static function ose(string $url, string $user, string $password, ?Connection $connection = null): self
+    {
+        if (preg_match('#^https?://[^/]#i', $url) !== 1) {
+            throw new CpeException("La url del OSE no es válida: '$url'.");
+        }
+        if ($user === '' || $password === '') {
+            throw new CpeException('El usuario y la contraseña del OSE son obligatorios.');
+        }
+
+        return self::create($user, $password, $connection, [
+            Service::Factura->value => $url,
+            Service::OtrosCpe->value => $url,
         ]);
     }
 
@@ -94,7 +112,7 @@ final class SoapGateway implements Gateway
     public function cdr(DocumentId $id): StatusCdrResult
     {
         $endpoint = $this->endpoints[self::CDR]
-            ?? throw new CpeException('La consulta de CDR solo está disponible en producción.');
+            ?? throw new CpeException('La consulta de CDR solo está disponible en producción de SUNAT.');
         $service = new ConsultCdrService();
         $service->setClient($this->createClient($endpoint, WsdlProvider::getConsultPath()));
 
@@ -108,14 +126,21 @@ final class SoapGateway implements Gateway
     /**
      * @param array<string, string> $endpoints
      */
-    private static function create(ClaveSol $claveSol, array $endpoints): self
+    private static function create(string $user, string $password, ?Connection $connection, array $endpoints): self
     {
+        $connection ??= new Connection();
+
         return new self(
             $endpoints,
-            static function (string $endpoint, string $wsdl) use ($claveSol): WsClientInterface {
-                $client = new SoapClient($wsdl);
+            static function (string $endpoint, string $wsdl) use ($user, $password, $connection): WsClientInterface {
+                $client = SoapClient::createSecure(
+                    $wsdl,
+                    $connection->caFile !== null ? ['cafile' => $connection->caFile] : [],
+                    $connection->connectTimeout !== null ? ['connection_timeout' => $connection->connectTimeout] : []
+                );
+                $client->setTimeout($connection->timeout);
                 $client->setService($endpoint);
-                $client->setCredentials($claveSol->ruc.$claveSol->user, $claveSol->password);
+                $client->setCredentials($user, $password);
 
                 return $client;
             }
