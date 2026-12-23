@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Greenter\Cpe;
 
+use Closure;
 use Greenter\Cpe\CpeException;
 use Greenter\Cpe\ErrorType;
 use Greenter\Cpe\Status;
@@ -204,6 +205,32 @@ class SunatSendTest extends TestCase
 
         $this->expectException(DocumentNoSupportException::class);
         $sunat->send($signed);
+    }
+
+    /**
+     * Algunos servicios solo informan el código, sin mensaje.
+     *
+     * @dataProvider onlyCodeProvider
+     */
+    public function testOnlyCodeUsesCatalogMessage(Closure $response, string $code, string $message): void
+    {
+        $result = $this->sunat($response)->send($this->document('InvoiceStore'));
+
+        $this->assertSame($code, $result->error->code);
+        $this->assertSame($message, $result->error->message);
+    }
+
+    public function onlyCodeProvider(): array
+    {
+        $fault = static fn (string $code) => static fn () => throw new SoapFault('Client', $code);
+
+        return [
+            'fault' => [$fault('2108'), '2108', 'Presentacion fuera de fecha'],
+            'CDR' => [
+                fn () => (object)['applicationResponse' => self::cdrZip('2108', '')], '2108', 'Presentacion fuera de fecha',
+            ],
+            'fuera del catálogo' => [$fault('3999'), '3999', 'SUNAT respondió con el código 3999, sin descripción.'],
+        ];
     }
 
     public function testUnsignedXml(): void

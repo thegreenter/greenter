@@ -10,6 +10,8 @@ use Greenter\Model\Response\CdrResponse;
 use Greenter\Model\Response\StatusCdrResult;
 use Greenter\Model\Response\StatusResult;
 use Greenter\Model\Response\SummaryResult;
+use Greenter\SunatCatalog\ReturnCodes;
+use Greenter\SunatCatalog\Source;
 use Greenter\Ws\Services\CustomErrorCodes;
 
 /**
@@ -34,16 +36,17 @@ final class ResultMapper
 
     public function fromSend(BaseResult $response, SignedDocument $document): Result
     {
+        $service = DocumentRoute::for($document->type)->service;
         $number = $response instanceof SummaryResult ? (string)$response->getTicket() : '';
         if ($number !== '') {
             return new Result(
                 Status::Pending,
                 xml: $document->xml,
-                ticket: new Ticket(DocumentRoute::for($document->type)->service, $number)
+                ticket: new Ticket($service, $number)
             );
         }
 
-        return $this->map($response, $document->xml, null);
+        return $this->map($response, $service, $document->xml);
     }
 
     public function fromStatus(StatusResult $response, Ticket $ticket): Result
@@ -52,14 +55,14 @@ final class ResultMapper
             return new Result(Status::Pending, ticket: $ticket);
         }
 
-        return $this->map($response, null, $ticket);
+        return $this->map($response, $ticket->service, ticket: $ticket);
     }
 
     public function fromCdr(StatusCdrResult $response): Result
     {
         $code = (string)$response->getCode();
         if ($response->getCdrResponse() !== null || $response->getError() !== null || $code === '') {
-            return $this->map($response, null, null);
+            return $this->map($response, Service::Factura);
         }
 
         $message = (string)$response->getMessage();
@@ -78,7 +81,7 @@ final class ResultMapper
         };
     }
 
-    private function map(BaseResult $response, ?string $xml, ?Ticket $ticket): Result
+    private function map(BaseResult $response, Service $service, ?string $xml = null, ?Ticket $ticket = null): Result
     {
         $cdr = $response instanceof BillResult ? $response->getCdrResponse() : null;
         $cdrZip = $response instanceof BillResult ? $response->getCdrZip() : null;
@@ -88,7 +91,7 @@ final class ResultMapper
             return new Result(Status::Accepted, $xml, $cdr, $cdrZip, $ticket, observations: $cdr->getNotes() ?? []);
         }
 
-        $error = $cdr !== null ? $this->errorFromCdr($cdr) : $this->errorFromResponse($response);
+        $error = $cdr !== null ? $this->errorFromCdr($cdr, $service) : $this->errorFromResponse($response, $service);
 
         return new Result($this->statusOf($error), $xml, $cdr, $cdrZip, $ticket, $error, $cdr?->getNotes() ?? []);
     }
@@ -100,14 +103,14 @@ final class ResultMapper
         return $code >= 2000 && $code < 4000 ? Status::Rejected : Status::Failed;
     }
 
-    private function errorFromCdr(CdrResponse $cdr): Error
+    private function errorFromCdr(CdrResponse $cdr, Service $service): Error
     {
         $code = (string)$cdr->getCode();
 
-        return $this->createError($code, (string)$cdr->getDescription());
+        return $this->createError($code, (string)$cdr->getDescription(), $service);
     }
 
-    private function errorFromResponse(BaseResult $response): Error
+    private function errorFromResponse(BaseResult $response, Service $service): Error
     {
         $error = $response->getError();
         $code = (string)$error?->getCode();
@@ -122,20 +125,32 @@ final class ResultMapper
             $message = (string)$response->getMessage();
         }
 
-        return $this->createError($code, $message, $error?->getHttpStatus());
+        return $this->createError($code, $message, $service, $error?->getHttpStatus());
     }
 
     /**
-     * ws deja el mensaje vacío si SUNAT solo informa el código.
+     * Si SUNAT solo informa el código (el mensaje está vacío, o es el mismo código), usa la descripción de su catálogo.
      */
-    private function createError(string $code, string $message, ?int $httpStatus = null): Error
-    {
-        if ($message === '') {
+    private function createError(
+        string $code,
+        string $message,
+        Service $service = Service::Factura,
+        ?int $httpStatus = null
+    ): Error {
+        if ($message === '' || ctype_digit($message)) {
             $message = ctype_digit($code)
-                ? "SUNAT respondió con el código $code, sin descripción."
+                ? $this->describe($code, $service)
                 : 'SUNAT no informó el resultado del comprobante.';
         }
 
         return new Error($code !== '' ? $code : CustomErrorCodes::CDR_NOTFOUND_CODE, $message, $httpStatus);
+    }
+
+    private function describe(string $code, Service $service): string
+    {
+        // Las guías tienen descripciones propias para algunos códigos.
+        $codes = new ReturnCodes($service === Service::Guia ? Source::Gre : Source::Cpe);
+
+        return $codes->getMessage($code) ?? "SUNAT respondió con el código $code, sin descripción.";
     }
 }

@@ -29,6 +29,9 @@ switch ($result->status) {
 }
 ```
 
+El certificado también puede ser un archivo PFX o P12: `Certificate::fromPfx(file_get_contents('certificado.pfx'), 'clave')`.
+OpenSSL 3 no abre los que usan un cifrado antiguo; el error indica cómo convertirlos a PEM.
+
 | Documento | Respuesta de `send()` |
 |---|---|
 | Factura, boleta, notas, retención y percepción | Inmediata |
@@ -130,6 +133,8 @@ se envían a SUNAT con `Sunat::production()`. `cdr()` no está disponible.
 Las respuestas de SUNAT, incluidos los rechazos y los errores de conexión, se informan en `Result`. Solo lanzan
 excepciones (`Greenter\Exception\GreenterException`) los errores de configuración o de uso: un certificado inválido, un
 documento sin serie, un XML sin firmar.
+
+`$result->error->message` es el mensaje de SUNAT, o la descripción de su catálogo si solo informa el código.
 
 | `$result->error->type` | `retryable` | Qué hacer |
 |---|---|---|
