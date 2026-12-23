@@ -7,7 +7,7 @@ namespace Greenter\Cpe;
 use Stringable;
 
 /**
- * Ticket de un envío que SUNAT procesa después (resúmenes, bajas y reversiones).
+ * Ticket de un envío que SUNAT procesa después (resúmenes, bajas, reversiones y guías).
  *
  * Recuerda el servicio que lo emitió. Guardarlo como texto, ejm: `fe:1700000000001`.
  */

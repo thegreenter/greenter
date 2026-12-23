@@ -33,7 +33,7 @@ switch ($result->status) {
 |---|---|
 | Factura, boleta, notas, retención y percepción | Inmediata |
 | Resumen diario, comunicación de baja y reversión | `Pending`, con un ticket |
-| Guía de remisión | Aún no soportada (sí `sign()`) |
+| Guía de remisión | `Pending`, con un ticket. Requiere [otras credenciales](#guías-de-remisión) |
 
 ### Consultar un ticket
 
@@ -97,6 +97,24 @@ Todos son opcionales. Sin valor se usa la configuración de PHP: `default_socket
 sistema, que `caFile` reemplaza. Si se agota la espera, el resultado es `Failed` con error `Connection`, o
 `Service` si la respuesta llegó incompleta. En ambos casos el comprobante pudo haberse recibido.
 
+### Guías de remisión
+
+Solo hace falta si se envían guías, los demás comprobantes no usan estas credenciales. SUNAT recibe las guías por un
+API REST, con un `client_id` y `client_secret` que se generan en SOL:
+
+```php
+$sunat = Sunat::production($certificate, $claveSol, gre: new GreCredentials('client_id', 'client_secret'));
+
+$result = $sunat->send($despatch);                   // Pending
+$result = $sunat->status((string)$result->ticket);   // gre:...
+```
+
+El token de acceso se guarda en memoria y se renueva al vencer, o si SUNAT lo rechaza. Para reutilizarlo entre
+peticiones, indicar un almacén propio (`Greenter\Services\Api\TokenStoreInterface`) en el parámetro `tokens`.
+
+SUNAT no tiene un API de pruebas para guías, por eso `Sunat::beta()` exige la url de un servicio compatible:
+`new GreCredentials('client_id', 'client_secret', url: 'https://gre.example.com/v1')`.
+
 ### OSE
 
 ```php
@@ -104,7 +122,8 @@ $sunat = Sunat::ose($certificate, 'https://ose.example.com/billService', 'usuari
 ```
 
 La url debe ser `https` (salvo en `localhost`), porque las credenciales van en el mensaje. El usuario se envía tal como
-lo indica el OSE, sin agregar el RUC. Todos los comprobantes van a esa url, y `cdr()` no está disponible.
+lo indica el OSE, sin agregar el RUC. Todos los comprobantes van a esa url, excepto las guías, que
+se envían a SUNAT con `Sunat::production()`. `cdr()` no está disponible.
 
 ### Errores
 
@@ -116,7 +135,7 @@ documento sin serie, un XML sin firmar.
 |---|---|---|
 | `Connection` | Sí | El comprobante pudo haberse recibido: consultar con `cdr()` si aplica, o reintentar (ver abajo) |
 | `Service` | Sí | Falla de SUNAT o respuesta incompleta: igual que `Connection` |
-| `Credentials` | No | Revisar la Clave SOL (o las credenciales del OSE) y los permisos del usuario |
+| `Credentials` | No | Revisar la Clave SOL (o las credenciales del OSE o de guías) y los permisos del usuario |
 | `NotFound` | No | SUNAT no tiene el comprobante o el ticket consultado |
 | `Request` | No | Corregir el comprobante o la consulta |
 

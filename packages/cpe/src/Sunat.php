@@ -31,35 +31,58 @@ final class Sunat
     /**
      * Entorno de pruebas de SUNAT, los comprobantes no tienen validez tributaria.
      *
-     * @param Signer $signer Certificado del emisor ({@see Certificate}) o un firmador propio
+     * @param Signer              $signer Certificado del emisor ({@see Certificate}) o un firmador propio
+     * @param GreCredentials|null $gre    Para enviar guías. SUNAT no tiene un API de pruebas, requiere la url de otro
+     *
+     * @throws CpeException Si las credenciales de guías no indican una url
      */
     public static function beta(
         Signer $signer,
         ClaveSol $claveSol,
         ?XmlGenerator $generator = null,
-        ?Connection $connection = null
+        ?Connection $connection = null,
+        ?GreCredentials $gre = null
     ): self {
-        return new self($signer, SoapGateway::beta($claveSol, $connection), $generator);
+        if ($gre !== null && $gre->url === null) {
+            throw new CpeException('SUNAT no tiene un API de pruebas para guías: indicar la url de uno en GreCredentials.');
+        }
+
+        $gateway = SoapGateway::beta($claveSol, $connection);
+
+        return new self(
+            $signer,
+            $gre !== null ? GreGateway::create($gateway, $claveSol, $gre, $connection) : $gateway,
+            $generator
+        );
     }
 
     /**
      * Entorno de producción, los comprobantes tienen validez tributaria.
      *
-     * @param Signer $signer Certificado del emisor ({@see Certificate}) o un firmador propio
+     * @param Signer              $signer Certificado del emisor ({@see Certificate}) o un firmador propio
+     * @param GreCredentials|null $gre    Para enviar guías de remisión
      */
     public static function production(
         Signer $signer,
         ClaveSol $claveSol,
         ?XmlGenerator $generator = null,
-        ?Connection $connection = null
+        ?Connection $connection = null,
+        ?GreCredentials $gre = null
     ): self {
-        return new self($signer, SoapGateway::production($claveSol, $connection), $generator);
+        $gateway = SoapGateway::production($claveSol, $connection);
+
+        return new self(
+            $signer,
+            $gre !== null ? GreGateway::create($gateway, $claveSol, $gre, $connection) : $gateway,
+            $generator
+        );
     }
 
     /**
      * Operador de servicios electrónicos (OSE), o cualquier servicio compatible con `billService` de SUNAT.
      *
-     * Todos los comprobantes se envían a la misma url. No tiene consulta de CDR ({@see Sunat::cdr()}).
+     * Todos los comprobantes se envían a la misma url, excepto las guías: enviarlas con {@see Sunat::production()}.
+     * No tiene consulta de CDR ({@see Sunat::cdr()}).
      *
      * @param Signer $signer Certificado del emisor ({@see Certificate}) o un firmador propio
      * @param string $url    Url del servicio que indica el OSE, sin `?wsdl`. Debe ser https, salvo en localhost

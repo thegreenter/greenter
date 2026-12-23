@@ -3,12 +3,15 @@
 Los cambios notables de cada lanzamiento serán documentados en este archivo.
 
 ## Unreleased (6.0)
+- `greenter/cpe`: envío y consulta de guías de remisión con `GreCredentials`. `Sunat::beta()` exige la url de un API de pruebas, SUNAT no tiene uno.
+- API GRE: el rechazo de las credenciales al obtener el token (HTTP 400 `access_denied`) se informa con el código `0102`, igual que un HTTP 401 (antes `API`). Los errores `API` incluyen el código HTTP en `Error::getHttpStatus()`.
+- `ApiFactory::discardToken()` descarta el token guardado.
 - `greenter/cpe`: `Sunat::ose()` envía los comprobantes a un OSE, y `Connection` configura los tiempos de espera y las CA de confianza.
 - `greenter/ws`: `SoapClient::setTimeout()` limita la espera de la respuesta (`connection_timeout` solo limita la conexión).
 - `greenter/ws`: `SummarySender` devuelve un error si la respuesta no incluye el ticket (antes `success` con ticket vacío).
 - `greenter/cpe`: `Sunat::cdr()` recupera el resultado de una factura o nota ya enviada (solo producción) y el tipo de error `NotFound` indica que SUNAT no la tiene registrada.
 - `ConsultCdrService`: una respuesta sin estado lanza `InvalidServiceResponseException`, igual que `ExtService`, y `statusMessage` es opcional (como indica el WSDL).
-- Nuevo paquete `greenter/cpe`: `Sunat` genera, firma, envía y consulta comprobantes por los servicios SOAP, elige el servicio según el documento y devuelve un `Result` con estado `Accepted`, `Rejected`, `Pending` o `Failed`. La guía de remisión se puede firmar, su envío aún no está soportado.
+- Nuevo paquete `greenter/cpe`: `Sunat` genera, firma, envía y consulta comprobantes por los servicios SOAP, elige el servicio según el documento y devuelve un `Result` con estado `Accepted`, `Rejected`, `Pending` o `Failed`.
 - API GRE: los errores de conexión (sin respuesta del servicio) se informan con el código `HTTP` (`CustomErrorCodes::CONNECTION_CODE`), igual que en los servicios SOAP (antes `API`).
 - `greenter/xml`, retención y percepción: `cbc:PayableRoundingAmount` se escribe antes de `sac:SUNATTotalPaid` / `sac:SUNATTotalCashed` (antes después), como indica el XSD de `greenter/ubl-validator` 3.0.1.
 - **BC** Resumen diario: se elimina `SummaryDetail::mtoOperGratuitas` (`totalGratuitas`, catálogo 11: 05), que SUNAT desactiva a partir del 2027-01-01; usar `gratuitas` (`SummaryGratuitas`). `greenter/xml`, `greenter/report` y `greenter/xml-parser` dejan de escribirlo y leerlo.
