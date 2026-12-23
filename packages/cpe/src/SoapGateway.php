@@ -33,6 +33,8 @@ final class SoapGateway implements Gateway
      */
     public const CDR = 'cdr';
 
+    private const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
+
     /**
      * @var array<string, WsClientInterface>
      */
@@ -71,8 +73,14 @@ final class SoapGateway implements Gateway
      */
     public static function ose(string $url, string $user, string $password, ?Connection $connection = null): self
     {
-        if (preg_match('#^https?://[^/]#i', $url) !== 1) {
+        $host = parse_url($url, PHP_URL_HOST);
+        $scheme = strtolower((string)parse_url($url, PHP_URL_SCHEME));
+        if (!is_string($host) || !in_array($scheme, ['https', 'http'], true)) {
             throw new CpeException("La url del OSE no es válida: '$url'.");
+        }
+        // El usuario y la contraseña van en el mensaje: sin TLS viajarían en texto plano.
+        if ($scheme === 'http' && !in_array($host, self::LOCAL_HOSTS, true)) {
+            throw new CpeException("La url del OSE debe ser https: '$url'.");
         }
         if ($user === '' || $password === '') {
             throw new CpeException('El usuario y la contraseña del OSE son obligatorios.');

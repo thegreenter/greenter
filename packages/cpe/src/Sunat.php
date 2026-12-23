@@ -62,7 +62,7 @@ final class Sunat
      * Todos los comprobantes se envían a la misma url. No tiene consulta de CDR ({@see Sunat::cdr()}).
      *
      * @param Signer $signer Certificado del emisor ({@see Certificate}) o un firmador propio
-     * @param string $url    Url del servicio que indica el OSE, sin `?wsdl`
+     * @param string $url    Url del servicio que indica el OSE, sin `?wsdl`. Debe ser https, salvo en localhost
      * @param string $user   Usuario completo que indica el OSE, no se le agrega el RUC
      *
      * @throws CpeException Si algún dato no es válido

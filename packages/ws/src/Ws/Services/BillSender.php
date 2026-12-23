@@ -39,7 +39,7 @@ class BillSender extends BaseSunat implements SenderInterface
                 'contentFile' => $zipContent,
             ];
             $response = $client->call('sendBill', ['parameters' => $params]);
-            $cdrZip = $response->applicationResponse;
+            $cdrZip = $response->applicationResponse ?? null;
             if (empty($cdrZip)) {
                 $result->setError(new Error(
                     CustomErrorCodes::CDR_NOTFOUND_CODE,
