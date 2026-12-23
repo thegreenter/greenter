@@ -86,6 +86,54 @@ class SunatGreTest extends TestCase
     }
 
     /**
+     * @dataProvider httpStatusProvider
+     */
+    public function testHttpErrors(int $status, ErrorType $type, bool $retryable): void
+    {
+        $result = $this->gre([self::token(), new Response($status, [], 'x')])->status('gre:a-b-c');
+
+        $this->assertSame(Status::Failed, $result->status);
+        $this->assertSame($type, $result->error->type);
+        $this->assertSame($retryable, $result->error->retryable);
+        $this->assertStringContainsString((string)$status, $result->error->message);
+    }
+
+    public function httpStatusProvider(): iterable
+    {
+        foreach ([400, 403, 404, 409, 413, 422] as $status) {
+            yield (string)$status => [$status, ErrorType::Request, false];
+        }
+        // El último responde 200 sin JSON.
+        foreach ([408, 429, 500, 502, 503, 200] as $status) {
+            yield (string)$status => [$status, ErrorType::Service, true];
+        }
+    }
+
+    /**
+     * SUNAT invalidó el token guardado: se pide otro y se repite la operación, una sola vez.
+     */
+    public function testRejectedTokenIsRenewed(): void
+    {
+        $ticket = self::json(['numTicket' => 'a-b-c']);
+        $sunat = $this->gre([self::token('t1'), $ticket, new Response(401), self::token('t2'), $ticket]);
+        $document = $this->document('DespatchStore');
+
+        $sunat->send($document);
+        $result = $sunat->send($document);
+
+        $this->assertSame(Status::Pending, $result->status);
+        $this->assertSame('Bearer t2', $this->history[4]['request']->getHeaderLine('Authorization'));
+    }
+
+    public function testRejectedTokenIsRenewedOnlyOnce(): void
+    {
+        $result = $this->gre([self::token('t1'), new Response(401), self::token('t2'), new Response(401)])->status('gre:a');
+
+        $this->assertSame(ErrorType::Credentials, $result->error->type);
+        $this->assertCount(4, $this->history);
+    }
+
+    /**
      * @dataProvider statusProvider
      */
     public function testStatusErrors(array $response, Status $status, ErrorType $type, string $code): void
@@ -127,6 +175,8 @@ class SunatGreTest extends TestCase
     public function testSendErrors(array $responses, ErrorType $type): void
     {
         $result = $this->gre($responses)->send($this->document('DespatchStore'));
+        // Las credenciales rechazadas no se reintentan.
+        $this->assertCount(count($responses), $this->history);
 
         $this->assertSame(Status::Failed, $result->status);
         $this->assertSame($type, $result->error->type, $result->error->code);

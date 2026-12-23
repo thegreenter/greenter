@@ -4,7 +4,8 @@ Los cambios notables de cada lanzamiento serán documentados en este archivo.
 
 ## Unreleased (6.0)
 - `greenter/cpe`: envío y consulta de guías de remisión con `GreCredentials`. `Sunat::beta()` exige la url de un API de pruebas, SUNAT no tiene uno.
-- API GRE: el rechazo de las credenciales al obtener el token (HTTP 400 `access_denied`) se informa con el código `0102`, igual que un HTTP 401 (antes `API`).
+- API GRE: el rechazo de las credenciales al obtener el token (HTTP 400 `access_denied`) se informa con el código `0102`, igual que un HTTP 401 (antes `API`). Los errores `API` incluyen el código HTTP en `Error::getHttpStatus()`.
+- `ApiFactory::discardToken()` descarta el token guardado.
 - `greenter/cpe`: `Sunat::ose()` envía los comprobantes a un OSE, y `Connection` configura los tiempos de espera y las CA de confianza.
 - `greenter/ws`: `SoapClient::setTimeout()` limita la espera de la respuesta (`connection_timeout` solo limita la conexión).
 - `greenter/ws`: `SummarySender` devuelve un error si la respuesta no incluye el ticket (antes `success` con ticket vacío).

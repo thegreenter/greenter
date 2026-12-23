@@ -66,16 +66,43 @@ class ApiFactory
     }
 
     /**
+     * Descarta el token guardado, ejm: si el servicio lo rechazó antes de su vencimiento.
+     *
+     * @return bool false si no había un token vigente
+     */
+    public function discardToken(?string $clientId): bool
+    {
+        if ($this->getStoredToken($clientId) === null) {
+            return false;
+        }
+
+        // TokenStoreInterface no permite borrar: se reemplaza por uno vencido.
+        $this->store->set($clientId, new BasicToken('', new DateTime('@0')));
+
+        return true;
+    }
+
+    /**
+     * Token guardado, null si no hay o está por vencer.
+     */
+    private function getStoredToken(?string $clientId): ?string
+    {
+        $token = $this->store->get($clientId);
+        $value = $token?->getValue();
+        if ($token === null || $value === null || $value === '') {
+            return null;
+        }
+
+        return $token->getExpire() > $this->addSeconds(new DateTime(), 600) ? $value : null;
+    }
+
+    /**
      * @throws Exception
      */
     private function getToken(?string $clientId, ?string $secret, ?string $user, ?string $password): string
     {
-        $tokenData = $this->store->get($clientId);
-        $cached = $tokenData?->getValue();
-        if (
-            $tokenData !== null && $cached !== null && $cached !== ''
-            && $tokenData->getExpire() > $this->addSeconds(new DateTime(), 600)
-        ) {
+        $cached = $this->getStoredToken($clientId);
+        if ($cached !== null) {
             return $cached;
         }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Greenter\Cpe;
 
+use Closure;
 use Exception;
 use Greenter\Model\Response\BaseResult;
 use Greenter\Model\Response\StatusCdrResult;
@@ -14,6 +15,7 @@ use Greenter\Sunat\GRE\Configuration;
 use Greenter\Ws\Api\ApiFactory;
 use Greenter\Ws\Api\GreSender;
 use Greenter\Ws\Api\InMemoryStore;
+use Greenter\Ws\Services\CustomErrorCodes;
 use GuzzleHttp\Client;
 use GuzzleHttp\ClientInterface;
 
@@ -64,7 +66,9 @@ final class GreGateway implements Gateway
         }
 
         try {
-            return $this->createSender()->send($document->name, $document->xml) ?? new SummaryResult();
+            return $this->call(
+                static fn (GreSender $sender) => $sender->send($document->name, $document->xml) ?? new SummaryResult()
+            );
         } catch (Exception $e) {
             return SoapGateway::unreadable(new SummaryResult(), $e);
         }
@@ -77,7 +81,7 @@ final class GreGateway implements Gateway
         }
 
         try {
-            return $this->createSender()->getStatus($ticket->number);
+            return $this->call(static fn (GreSender $sender) => $sender->getStatus($ticket->number));
         } catch (Exception $e) {
             return SoapGateway::unreadable(new StatusResult(), $e);
         }
@@ -86,6 +90,28 @@ final class GreGateway implements Gateway
     public function cdr(DocumentId $id): StatusCdrResult
     {
         return $this->soap->cdr($id);
+    }
+
+    /**
+     * Si el servicio rechaza el token guardado (HTTP 401, no procesó la operación), lo renueva y repite una vez.
+     *
+     * @template T of BaseResult
+     *
+     * @param Closure(GreSender): T $operation
+     *
+     * @return T
+     */
+    private function call(Closure $operation): BaseResult
+    {
+        $result = $operation($this->createSender());
+        if (
+            $result->getError()?->getCode() === CustomErrorCodes::UNAUTHORIZED_CODE
+            && $this->factory->discardToken($this->credentials->clientId)
+        ) {
+            return $operation($this->createSender());
+        }
+
+        return $result;
     }
 
     /**

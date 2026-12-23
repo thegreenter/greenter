@@ -122,13 +122,13 @@ final class ResultMapper
             $message = (string)$response->getMessage();
         }
 
-        return $this->createError($code, $message);
+        return $this->createError($code, $message, $error?->getHttpStatus());
     }
 
     /**
      * ws deja el mensaje vacío si SUNAT solo informa el código.
      */
-    private function createError(string $code, string $message): Error
+    private function createError(string $code, string $message, ?int $httpStatus = null): Error
     {
         if ($message === '') {
             $message = ctype_digit($code)
@@ -136,6 +136,6 @@ final class ResultMapper
                 : 'SUNAT no informó el resultado del comprobante.';
         }
 
-        return new Error($code !== '' ? $code : CustomErrorCodes::CDR_NOTFOUND_CODE, $message);
+        return new Error($code !== '' ? $code : CustomErrorCodes::CDR_NOTFOUND_CODE, $message, $httpStatus);
     }
 }

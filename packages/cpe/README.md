@@ -99,7 +99,8 @@ sistema, que `caFile` reemplaza. Si se agota la espera, el resultado es `Failed`
 
 ### Guías de remisión
 
-SUNAT las recibe por un API REST, con un `client_id` y `client_secret` que se generan en SOL:
+Solo hace falta si se envían guías, los demás comprobantes no usan estas credenciales. SUNAT recibe las guías por un
+API REST, con un `client_id` y `client_secret` que se generan en SOL:
 
 ```php
 $sunat = Sunat::production($certificate, $claveSol, gre: new GreCredentials('client_id', 'client_secret'));
@@ -108,8 +109,8 @@ $result = $sunat->send($despatch);                   // Pending
 $result = $sunat->status((string)$result->ticket);   // gre:...
 ```
 
-El token de acceso dura una hora y se guarda en memoria. Para reutilizarlo entre peticiones, indicar un almacén propio
-(`Greenter\Services\Api\TokenStoreInterface`) en el parámetro `tokens`.
+El token de acceso se guarda en memoria y se renueva al vencer, o si SUNAT lo rechaza. Para reutilizarlo entre
+peticiones, indicar un almacén propio (`Greenter\Services\Api\TokenStoreInterface`) en el parámetro `tokens`.
 
 SUNAT no tiene un API de pruebas para guías, por eso `Sunat::beta()` exige la url de un servicio compatible:
 `new GreCredentials('client_id', 'client_secret', url: 'https://gre.example.com/v1')`.

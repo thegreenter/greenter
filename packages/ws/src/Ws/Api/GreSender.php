@@ -155,7 +155,7 @@ class GreSender implements SenderInterface, StatusServiceInterface
             default => null,
         };
 
-        return $error ?? new Error('API', $ex->getMessage());
+        return $error ?? (new Error('API', $ex->getMessage()))->setHttpStatus($ex->getCode() ?: null);
     }
 
     /**
