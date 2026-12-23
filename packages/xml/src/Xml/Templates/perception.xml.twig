@@ -104,10 +104,10 @@
 	<cbc:Note><![CDATA[{{ doc.observacion|raw }}]]></cbc:Note>
 	{% endif %}
 	<cbc:TotalInvoiceAmount currencyID="PEN">{{ doc.totalPercibido|n_format }}</cbc:TotalInvoiceAmount>
-	<sac:SUNATTotalCashed currencyID="PEN">{{ doc.totalCobrado|n_format }}</sac:SUNATTotalCashed>
 	{% if doc.redondeo %}
 	<cbc:PayableRoundingAmount currencyID="PEN">{{ doc.redondeo|n_format }}</cbc:PayableRoundingAmount>
 	{% endif %}
+	<sac:SUNATTotalCashed currencyID="PEN">{{ doc.totalCobrado|n_format }}</sac:SUNATTotalCashed>
 	{% for det in doc.items %}
 	<sac:SUNATPerceptionDocumentReference>
 		<cbc:ID schemeID="{{ det.tipoDoc }}">{{ det.numero }}</cbc:ID>
