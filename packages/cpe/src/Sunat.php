@@ -93,4 +93,28 @@ final class Sunat
 
         return $this->results->fromStatus($this->gateway->status($ticket), $ticket);
     }
+
+    /**
+     * Recupera el resultado de un comprobante ya enviado, por ejemplo tras un error de conexión.
+     *
+     * Solo en producción, y según SUNAT solo para facturas y sus notas (series que empiezan con F). Informa el
+     * resultado del envío: si SUNAT responde que después se dio de baja, es `Accepted` con ese aviso en las observaciones.
+     *
+     * - `Accepted` o `Rejected`: SUNAT lo registró, no volver a enviarlo.
+     * - `Failed` con error de tipo {@see ErrorType::NotFound}: no lo registró, se puede enviar.
+     *
+     * @param DocumentInterface|SignedDocument|string $document Documento, o su nombre (ejm: `20123456789-01-F001-1`)
+     *
+     * @throws CpeException Si no identifica un comprobante, o el entorno no tiene consulta de CDR
+     */
+    public function cdr(DocumentInterface|SignedDocument|string $document): Result
+    {
+        $id = match (true) {
+            $document instanceof SignedDocument => DocumentId::parse($document->name),
+            $document instanceof DocumentInterface => DocumentId::fromDocument($document),
+            default => DocumentId::parse($document),
+        };
+
+        return $this->results->fromCdr($this->gateway->cdr($id));
+    }
 }

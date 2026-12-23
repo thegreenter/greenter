@@ -60,9 +60,11 @@ trait CpeTestTrait
             }
         };
 
+        $endpoints = [Service::Factura->value => 'url-fe', Service::OtrosCpe->value => 'url-otros', SoapGateway::CDR => 'url-cdr'];
+
         return new Sunat(
             Certificate::fromPem(self::pem()),
-            new SoapGateway([Service::Factura->value => 'url-fe', Service::OtrosCpe->value => 'url-otros'], $createClient)
+            new SoapGateway($endpoints, $createClient)
         );
     }
 

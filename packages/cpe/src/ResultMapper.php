@@ -7,6 +7,7 @@ namespace Greenter\Cpe;
 use Greenter\Model\Response\BaseResult;
 use Greenter\Model\Response\BillResult;
 use Greenter\Model\Response\CdrResponse;
+use Greenter\Model\Response\StatusCdrResult;
 use Greenter\Model\Response\StatusResult;
 use Greenter\Model\Response\SummaryResult;
 use Greenter\Ws\Services\CustomErrorCodes;
@@ -22,6 +23,14 @@ use Greenter\Ws\Services\CustomErrorCodes;
 final class ResultMapper
 {
     private const PENDING_CODE = 98;
+
+    /**
+     * Códigos de la consulta de CDR (Manual del programador de SUNAT, anexo 2): 0001 aceptado, 0002 rechazado
+     * y 0003 de baja.
+     */
+    private const CDR_ACCEPTED_CODE = 1;
+    private const CDR_REJECTED_CODE = 2;
+    private const CDR_VOIDED_CODE = 3;
 
     public function fromSend(BaseResult $response, SignedDocument $document): Result
     {
@@ -44,6 +53,29 @@ final class ResultMapper
         }
 
         return $this->map($response, null, $ticket);
+    }
+
+    public function fromCdr(StatusCdrResult $response): Result
+    {
+        $code = (string)$response->getCode();
+        if ($response->getCdrResponse() !== null || $response->getError() !== null || $code === '') {
+            return $this->map($response, null, null);
+        }
+
+        $message = (string)$response->getMessage();
+
+        return match ((int)$code) {
+            self::CDR_ACCEPTED_CODE => new Result(Status::Accepted),
+            // Solo se da de baja un comprobante aceptado.
+            self::CDR_VOIDED_CODE => new Result(Status::Accepted, observations: array_filter([$message])),
+            self::CDR_REJECTED_CODE => new Result(Status::Rejected, error: $this->createError($code, $message)),
+            // Sin CDR: todavía no está disponible.
+            0, self::PENDING_CODE => new Result(
+                Status::Failed,
+                error: $this->createError(CustomErrorCodes::CDR_NOTFOUND_CODE, $message)
+            ),
+            default => new Result(Status::Failed, error: $this->createError($code, $message)),
+        };
     }
 
     private function map(BaseResult $response, ?string $xml, ?Ticket $ticket): Result
@@ -72,10 +104,7 @@ final class ResultMapper
     {
         $code = (string)$cdr->getCode();
 
-        return new Error(
-            $code !== '' ? $code : CustomErrorCodes::CDR_NOTFOUND_CODE,
-            (string)$cdr->getDescription()
-        );
+        return $this->createError($code, (string)$cdr->getDescription());
     }
 
     private function errorFromResponse(BaseResult $response): Error
@@ -86,10 +115,21 @@ final class ResultMapper
             $code = (string)$response->getCode();
         }
 
-        // ws deja el mensaje vacío si SUNAT solo informa el código.
         $message = (string)$error?->getMessage();
+        if ($message === '' && $response instanceof StatusCdrResult) {
+            $message = (string)$response->getMessage();
+        }
+
+        return $this->createError($code, $message);
+    }
+
+    /**
+     * ws deja el mensaje vacío si SUNAT solo informa el código.
+     */
+    private function createError(string $code, string $message): Error
+    {
         if ($message === '') {
-            $message = $code !== ''
+            $message = ctype_digit($code)
                 ? "SUNAT respondió con el código $code, sin descripción."
                 : 'SUNAT no informó el resultado del comprobante.';
         }

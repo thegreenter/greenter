@@ -21,6 +21,11 @@ final class Error
         200, 251, 253, 254, 303, 304, 307,
     ];
 
+    /**
+     * 0011: el comprobante no existe (consulta de CDR), 0127: el ticket no existe.
+     */
+    private const NOT_FOUND_CODES = [11, 127];
+
     public readonly ErrorType $type;
 
     /**
@@ -48,6 +53,7 @@ final class Error
         return match (true) {
             !ctype_digit($code), in_array((int)$code, self::SERVICE_CODES, true) => ErrorType::Service,
             in_array((int)$code, self::CREDENTIALS_CODES, true) => ErrorType::Credentials,
+            in_array((int)$code, self::NOT_FOUND_CODES, true) => ErrorType::NotFound,
             default => ErrorType::Request,
         };
     }

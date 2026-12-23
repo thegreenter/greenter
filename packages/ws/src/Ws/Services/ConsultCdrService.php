@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Greenter\Ws\Services;
 
 use Greenter\Model\Response\StatusCdrResult;
+use Greenter\Services\InvalidServiceResponseException;
 use SoapFault;
 
 /**
@@ -60,7 +61,10 @@ class ConsultCdrService extends BaseSunat
                 'numeroComprobante' => $numero,
             ];
             $response = $this->getClient()->call($method, ['parameters' => $params]);
-            $statusCdr = $response->{$resultName};
+            $statusCdr = $response->{$resultName} ?? null;
+            if (!isset($statusCdr->statusCode)) {
+                throw new InvalidServiceResponseException("Invalid $method service response.");
+            }
             $this->loadFromResponse($result, $statusCdr);
 
         } catch (SoapFault $e) {
@@ -74,7 +78,7 @@ class ConsultCdrService extends BaseSunat
     {
         $code = $statusCdr->statusCode;
         $result->setCode($code)
-            ->setMessage($statusCdr->statusMessage)
+            ->setMessage($statusCdr->statusMessage ?? null)
             ->setSuccess(true);
 
         if (isset($statusCdr->content)) {

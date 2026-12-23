@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Tests\Greenter\Ws\Services;
 
 use Greenter\Core\Validator\ErrorCodeProviderInterface;
+use Greenter\Services\InvalidServiceResponseException;
 use Greenter\Ws\Services\ConsultCdrService;
 use Greenter\Ws\Services\WsClientInterface;
 use Mockery;
@@ -121,6 +122,30 @@ class ConsultCdrServiceTest extends TestCase
         $this->assertFalse($result->isSuccess());
         $this->assertEquals('HTTP', $result->getError()->getCode());
         $this->assertEquals('Service Unavailable', $result->getError()->getMessage());
+    }
+
+    public function testResponseWithoutStatus()
+    {
+        $this->expectException(InvalidServiceResponseException::class);
+
+        $this->getConsultServiceReturn((object)[])->getStatusCdr('20000000001', '01', 'F001', 1);
+    }
+
+    public function testStatusMessageIsOptional()
+    {
+        $service = $this->getConsultServiceReturn((object)['statusCdr' => (object)['statusCode' => '0011']]);
+        $result = $service->getStatusCdr('20000000001', '01', 'F001', 1);
+
+        $this->assertEquals('0011', $result->getCode());
+        $this->assertNull($result->getMessage());
+    }
+
+    private function getConsultServiceReturn(object $response): ConsultCdrService
+    {
+        $client = Mockery::mock(WsClientInterface::class);
+        $client->shouldReceive('call')->andReturn($response);
+
+        return (new ConsultCdrService())->setClient($client);
     }
 
     private function getConsultServiceThrow(SoapFault $fault): ConsultCdrService

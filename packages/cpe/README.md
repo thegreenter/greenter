@@ -43,6 +43,23 @@ El ticket recuerda su servicio, por eso se puede guardar como texto y consultar 
 $result = $sunat->status('fe:1700000000001');
 ```
 
+### Recuperar el CDR
+
+Si se perdió la respuesta de un envío (`$result->error->type` es `Connection`), `cdr()` indica si SUNAT lo registró:
+
+```php
+$result = $sunat->cdr($invoice); // o su nombre: '20123456789-01-F001-1'
+
+if ($result->error?->type === ErrorType::NotFound) {
+    $sunat->send($xmlGuardado); // no llegó a SUNAT
+}
+```
+
+Con `Accepted` o `Rejected`, SUNAT ya lo registró y no hay que volver a enviarlo. Según el manual de SUNAT, la consulta
+solo existe en producción y para facturas y sus notas (series que empiezan con `F`). Informa el resultado del envío:
+un comprobante dado de baja después también es `Accepted`. Si SUNAT lo indica en lugar del CDR, el aviso está en
+`$result->observations`, pero no usar esta consulta para saber si está de baja.
+
 ### Firmar ahora y enviar después
 
 ```php
@@ -74,17 +91,18 @@ documento sin serie, un XML sin firmar.
 
 | `$result->error->type` | `retryable` | Qué hacer |
 |---|---|---|
-| `Connection` | Sí | Reintentar. El comprobante pudo haberse recibido (ver abajo) |
+| `Connection` | Sí | El comprobante pudo haberse recibido: consultar con `cdr()` si aplica, o reintentar (ver abajo) |
 | `Service` | Sí | Falla de SUNAT, reintentar más tarde |
 | `Credentials` | No | Revisar la Clave SOL y los permisos del usuario |
+| `NotFound` | No | SUNAT no tiene el comprobante o el ticket consultado |
 | `Request` | No | Corregir el comprobante o la consulta |
 
 Al consultar un ticket, reintentar es volver a llamar a `status()` con el mismo ticket.
 
 **Duplicados.** Tras un error de conexión, el comprobante puede estar registrado aunque no se haya recibido la
 respuesta. Si al reenviarlo SUNAT responde que ya fue presentado (`0402`, `1033`, `2109`, `2223`, `2282`, `2323`,
-`2324` o `2403`), el estado será `Failed` o `Rejected`, pero el envío original pudo ser aceptado: verificarlo en SUNAT
-antes de emitirlo con otro número.
+`2324` o `2403`), el estado será `Failed` o `Rejected`, pero el envío original pudo ser aceptado: verificarlo con
+`cdr()`, o en SUNAT si es una boleta o un resumen, antes de emitirlo con otro número.
 
 ## Recursos
 - [Documentación](https://greenter.dev/)
