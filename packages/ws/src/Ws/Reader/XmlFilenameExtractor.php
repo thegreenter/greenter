@@ -58,7 +58,7 @@ class XmlFilenameExtractor implements FilenameExtractorInterface
             case 'Retention':
                 return $this->reader->getValue('cac:AgentParty/cac:PartyIdentification/cbc:ID');
             case 'DespatchAdvice':
-                return $this->reader->getValue('cac:DespatchSupplierParty/cbc:CustomerAssignedAccountID');
+                return $this->reader->getValue('cac:DespatchSupplierParty/cac:Party/cac:PartyIdentification/cbc:ID');
             default:
                 return $this->getFromUblVersion();
         }
@@ -87,7 +87,7 @@ class XmlFilenameExtractor implements FilenameExtractorInterface
             case 'DebitNote':
                 return '08';
             case 'DespatchAdvice':
-                return '09';
+                return $this->reader->getValue('cbc:DespatchAdviceTypeCode', null, '09'); // 09: remitente, 31: transportista
             case 'Perception':
                 return '40';
             case 'Retention':
