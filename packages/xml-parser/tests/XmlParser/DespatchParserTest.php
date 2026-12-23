@@ -120,7 +120,6 @@ class DespatchParserTest extends TestCase
         $this->assertSame(['02', 'Aeropuerto 1'], [$envio->getAeropuerto()->getCodigo(), $envio->getAeropuerto()->getNombre()]);
         $this->assertNull($envio->getPuerto());
 
-        // Los contenedores se leen como Contenedor: los de texto se generan con el índice como número.
         $this->assertContainsOnlyInstancesOf(Contenedor::class, $envio->getContenedores());
         $this->assertSame(['1', '0000001'], [$envio->getContenedores()[0]->getNumero(), $envio->getContenedores()[0]->getPrecinto()]);
 

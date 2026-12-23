@@ -127,6 +127,41 @@ Se eliminan la versión del formato y los campos que solo usaban los formatos el
 
 `InvoiceParser` y `NoteParser` (`greenter/xml-parser`) solo leen UBL 2.1, ver [`greenter/xml-parser`](#greenterxml-parser).
 
+## Resumen diario: gratuitas consolidadas (catálogo 11: 05)
+
+SUNAT desactiva el código `05` a partir del 2027-01-01. Se elimina `SummaryDetail::$mtoOperGratuitas`
+(`totalGratuitas` con los nombres nuevos) y sus getter y setter: informar el monto por tipo de operación
+(códigos `06` a `09`) en `gratuitas`. `SummaryParser` ignora el código `05` al leer un XML anterior.
+
+_Antes_
+```php
+$detail->setMtoOperGratuitas(100);
+```
+
+_Ahora_
+```php
+$detail->setGratuitas((new SummaryGratuitas())->setGravadas(100)->setIgv(18));
+```
+
+`totalGratuitas` de factura, boleta y notas (`BaseSale`) no cambia.
+
+## Contenedores de la guía de remisión
+
+`Shipment::setContenedores()` solo acepta objetos `Contenedor`; con otro valor lanza `InvalidArgumentException`.
+Antes, cada texto se escribía como precinto y su posición (desde 1) como número de contenedor.
+
+_Antes_
+```php
+$shipment->setContenedores(['0000001']);
+```
+
+_Ahora_
+```php
+$shipment->setContenedores([
+    (new Contenedor())->setNumero('MSKU1234567')->setPrecinto('0000001'),
+]);
+```
+
 ## `greenter/xml-parser`
 
 Los parsers leen solo los formatos vigentes, con los campos que genera `greenter/xml`: el XML generado desde el
@@ -502,7 +537,7 @@ parsers de `greenter/xml-parser` cambian igual.
 | `SummaryDetail` | `mtoOperInafectas` | `totalInafectas` |
 | `SummaryDetail` | `mtoOperExoneradas` | `totalExoneradas` |
 | `SummaryDetail` | `mtoOperExportacion` | `totalExportacion` |
-| `SummaryDetail` | `mtoOperGratuitas` | `totalGratuitas` |
+| `SummaryDetail` | `mtoOperGratuitas` | (eliminado, usar `gratuitas`) |
 | `SummaryDetail` | `mtoOtrosCargos` | `otrosCargos` |
 | `SummaryDetail` | `mtoIGV` | `igv` |
 | `SummaryDetail` | `mtoIvap` | `ivap` |

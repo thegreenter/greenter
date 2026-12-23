@@ -119,20 +119,6 @@ class FeSummaryTemplateFormatTest extends TestCase
         $this->assertSchema($xml);
     }
 
-    public function testGratuitasConsolidadasSinDesglose()
-    {
-        $summary = $this->createSummary();
-        $summary->getItems()[0]->setTotalGratuitas(10);
-
-        $xpath = $this->xpath($this->build($summary));
-
-        $this->assertSame('10.00', $xpath->evaluate('string('.self::LINE."/sac:BillingPayment[cbc:InstructionID='05']/cbc:PaidAmount)"));
-        foreach (['06', '07', '08', '09'] as $code) {
-            $this->assertSame(0, $xpath->query(self::LINE."/sac:BillingPayment[cbc:InstructionID='$code']")->length);
-        }
-        $this->assertSame(0, $xpath->query(self::LINE."//cac:TaxScheme[cbc:ID='9996']")->length);
-    }
-
     private function createSummary(): Summary
     {
         /** @var Summary $summary */

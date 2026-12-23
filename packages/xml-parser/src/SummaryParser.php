@@ -40,7 +40,6 @@ class SummaryParser implements DocumentParserInterface
         '02' => [self::DETAIL, 'setTotalExoneradas'],
         '03' => [self::DETAIL, 'setTotalInafectas'],
         '04' => [self::DETAIL, 'setTotalExportacion'],
-        '05' => [self::DETAIL, 'setTotalGratuitas'],
         '06' => [self::GRATUITAS, 'setGravadas'],
         '07' => [self::GRATUITAS, 'setExoneradas'],
         '08' => [self::GRATUITAS, 'setInafectas'],
