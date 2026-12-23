@@ -22,7 +22,9 @@ class WSSESecurityHeader extends SoapHeader
 
     public function __construct($username, $password)
     {
-        $passwordXml = sprintf(self::PASSWORD_FORMAT, self::WSS_NAMESPACE, self::PASSWORD_TYPE, $password);
+        // XSD_ANYXML se inserta sin escapar en el mensaje SOAP
+        $escapedPassword = htmlspecialchars((string) $password, ENT_XML1 | ENT_NOQUOTES, 'UTF-8');
+        $passwordXml = sprintf(self::PASSWORD_FORMAT, self::WSS_NAMESPACE, self::PASSWORD_TYPE, $escapedPassword);
         $security = new SoapVar(
             [new SoapVar(
                 [
