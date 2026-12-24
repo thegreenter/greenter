@@ -10,6 +10,7 @@ use Greenter\Cpe\ErrorType;
 use Greenter\Cpe\SignedDocument;
 use Greenter\Cpe\Signer;
 use Greenter\Cpe\Sunat;
+use Greenter\Cpe\TicketWaiter;
 
 /**
  * SUNAT simulado, para probar aplicaciones sin conexión ni certificado.
@@ -41,11 +42,20 @@ final class FakeSunat
         $this->gateway = new FakeGateway();
         $this->sunat = new Sunat(
             $signer ?? self::$certificate ??= self::createCertificate(),
-            $this->gateway,
-            sleep: function (int $seconds): void {
-                $this->waited += $seconds;
-            }
+            $this->gateway
         );
+    }
+
+    /**
+     * Para probar la espera de un ticket: no se detiene, solo suma los segundos en `waited()`.
+     *
+     * @throws CpeException Si los tiempos no son válidos
+     */
+    public function waiter(int $timeout = 60, int $interval = 3): TicketWaiter
+    {
+        return new TicketWaiter($this->sunat, $timeout, $interval, function (int $seconds): void {
+            $this->waited += $seconds;
+        });
     }
 
     /**
@@ -106,7 +116,7 @@ final class FakeSunat
     }
 
     /**
-     * Segundos que habría esperado `Sunat::wait()`, que aquí no se detiene.
+     * Segundos que habrían esperado los `waiter()`.
      */
     public function waited(): int
     {

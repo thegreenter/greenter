@@ -48,10 +48,12 @@ El ticket recuerda su servicio, por eso se puede guardar como texto y consultar 
 $result = $sunat->status('fe:1700000000001');
 ```
 
-En un comando o una cola, `wait()` consulta cada 3 segundos hasta obtener el resultado, o hasta un minuto:
+En un comando o una cola, `TicketWaiter` consulta cada 3 segundos hasta obtener el resultado, o hasta un minuto:
 
 ```php
-$result = $sunat->wait($result->ticket); // también acepta timeout e interval, en segundos
+$waiter = new TicketWaiter($sunat); // también acepta timeout e interval, en segundos
+
+$result = $waiter->wait($result->ticket);
 ```
 
 Si se agota el tiempo, el resultado sigue `Pending` (o es un error que se puede reintentar): consultarlo después. No
@@ -181,8 +183,8 @@ $fake->accept('4252 - Observación');
 ```
 
 Para un resumen, baja o guía, `send()` devuelve un ticket y la siguiente respuesta es la de su consulta:
-`$fake->accept()->pending()->reject()` equivale a enviar, consultar en proceso y consultar rechazado. `wait()` no se
-detiene: `$fake->waited()` indica cuántos segundos habría esperado.
+`$fake->accept()->pending()->reject()` equivale a enviar, consultar en proceso y consultar rechazado. Si tu aplicación usa
+`TicketWaiter`, pásale `$fake->waiter()`: no se detiene, y `$fake->waited()` indica cuántos segundos habría esperado.
 
 ## Recursos
 - [Documentación](https://greenter.dev/)
