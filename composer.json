@@ -24,7 +24,7 @@
         "greenter/gre-api": "^2.0",
         "greenter/sunat-catalog": "^1.0",
         "greenter/xmldsig": "^6.0",
-        "nelexa/zip": "^4.0",
+        "nelexa/zip": "^4.1",
         "symfony/validator": "^6.4 || ^7.4.23",
         "twig/twig": "^3.31.1"
     },
