@@ -46,7 +46,7 @@ final class FakeGateway implements Gateway
 
     public function send(SignedDocument $document): BaseResult
     {
-        $response = $this->nextFinal('send()');
+        $response = $this->next('send');
         $this->sent[] = $document;
 
         if ($response->isAccepted() && DocumentRoute::for($document->type)->usesTicket) {
@@ -58,26 +58,26 @@ final class FakeGateway implements Gateway
 
     public function status(Ticket $ticket): StatusResult
     {
-        return $this->next()->fill(new StatusResult(), $ticket->number);
+        return $this->next('status')->fill(new StatusResult(), $ticket->number);
     }
 
     public function cdr(DocumentId $id): StatusCdrResult
     {
-        return $this->nextFinal('cdr()')->fill(new StatusCdrResult(), "$id->series-$id->number");
+        return $this->next('cdr')->fill(new StatusCdrResult(), "$id->series-$id->number");
     }
 
-    private function nextFinal(string $operation): FakeResponse
+    /**
+     * @param string $operation Operación que se está simulando
+     */
+    private function next(string $operation): FakeResponse
     {
-        $response = $this->next();
-        if ($response->code === FakeResponse::PENDING) {
-            throw new CpeException("FakeSunat::pending() solo aplica a status(), pero la siguiente operación fue $operation.");
+        $response = array_shift($this->responses) ?? new FakeResponse('0', 'Aceptado');
+        if ($response->operation !== null && $response->operation !== $operation) {
+            throw new CpeException(
+                "La respuesta definida en FakeSunat solo aplica a $response->operation(), pero la operación fue $operation()."
+            );
         }
 
         return $response;
-    }
-
-    private function next(): FakeResponse
-    {
-        return array_shift($this->responses) ?? new FakeResponse('0', 'Aceptado');
     }
 }

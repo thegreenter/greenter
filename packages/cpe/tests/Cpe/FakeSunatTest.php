@@ -93,6 +93,37 @@ class FakeSunatTest extends TestCase
         $this->assertSame('F001-1', $result->cdr->getId());
     }
 
+    public function testRejectWithoutCdr(): void
+    {
+        $fake = (new FakeSunat())->reject('2335', 'Alterado', cdr: false);
+
+        $result = $fake->sunat->send($this->document('InvoicePagoCreditoStore'));
+
+        $this->assertSame(Status::Rejected, $result->status);
+        $this->assertSame('2335', $result->error->code);
+        $this->assertSame('Alterado', $result->error->message);
+        $this->assertNull($result->cdr);
+        $this->assertNull($result->cdrZip);
+    }
+
+    public function testAcceptWithoutCdr(): void
+    {
+        $result = (new FakeSunat())->acceptWithoutCdr()->sunat->cdr('20123456789-01-F001-1');
+
+        $this->assertSame(Status::Accepted, $result->status);
+        $this->assertNull($result->cdr);
+        $this->assertNull($result->error);
+    }
+
+    public function testAcceptWithoutCdrOnlyForCdr(): void
+    {
+        $fake = (new FakeSunat())->acceptWithoutCdr();
+
+        $this->expectException(CpeException::class);
+        $this->expectExceptionMessage('solo aplica a cdr(), pero la operación fue status()');
+        $fake->sunat->status('fe:1');
+    }
+
     public function testPendingOnlyForStatus(): void
     {
         $fake = (new FakeSunat())->pending();

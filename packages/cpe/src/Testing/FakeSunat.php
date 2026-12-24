@@ -71,18 +71,29 @@ final class FakeSunat
     }
 
     /**
-     * Rechazado, con CDR.
+     * Aceptado, pero la consulta no incluye el CDR. Solo aplica a `cdr()`.
+     */
+    public function acceptWithoutCdr(): self
+    {
+        $this->gateway->push(new FakeResponse(FakeResponse::REGISTERED, operation: 'cdr'));
+
+        return $this;
+    }
+
+    /**
+     * Rechazado.
      *
      * @param string $code Código de SUNAT, de 2000 a 3999
+     * @param bool   $cdr  false si SUNAT responde con un error SOAP: `$result->cdr` y `$result->cdrZip` son null
      *
      * @throws CpeException Si el código no es de un rechazo
      */
-    public function reject(string $code = '2335', string $message = 'Rechazo simulado'): self
+    public function reject(string $code = '2335', string $message = 'Rechazo simulado', bool $cdr = true): self
     {
         if (preg_match('/^[23]\d{3}$/D', $code) !== 1) {
             throw new CpeException("El código '$code' no es de un rechazo, debe estar entre 2000 y 3999.");
         }
-        $this->gateway->push(new FakeResponse($code, $message));
+        $this->gateway->push(new FakeResponse($code, $message, error: $cdr ? null : $code));
 
         return $this;
     }
@@ -92,7 +103,7 @@ final class FakeSunat
      */
     public function pending(): self
     {
-        $this->gateway->push(new FakeResponse(FakeResponse::PENDING));
+        $this->gateway->push(new FakeResponse(FakeResponse::PENDING, operation: 'status'));
 
         return $this;
     }
@@ -102,7 +113,7 @@ final class FakeSunat
      */
     public function fail(ErrorType $type = ErrorType::Connection, string $message = 'Error simulado'): self
     {
-        $this->gateway->push(new FakeResponse(error: $type, message: $message));
+        $this->gateway->push(new FakeResponse(message: $message, error: FakeResponse::errorCode($type)));
 
         return $this;
     }

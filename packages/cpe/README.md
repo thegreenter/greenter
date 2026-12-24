@@ -53,7 +53,9 @@ En un comando o una cola, `TicketWaiter` consulta cada 3 segundos hasta obtener 
 ```php
 $waiter = new TicketWaiter($sunat); // también acepta timeout e interval, en segundos
 
-$result = $waiter->wait($result->ticket);
+if ($result->status === Status::Pending) {
+    $result = $waiter->wait($result->ticket);
+}
 ```
 
 Si se agota el tiempo, el resultado sigue `Pending` (o es un error que se puede reintentar): consultarlo después. No
@@ -181,6 +183,9 @@ $fake->reject('2335', 'Documento alterado');  // respuesta de la siguiente opera
 $fake->fail(ErrorType::Connection);           // y de la que sigue
 $fake->accept('4252 - Observación');
 ```
+
+SUNAT también puede rechazar sin CDR, con un error SOAP: pruébalo con `$fake->reject('2335', cdr: false)`. Al consultar
+con `cdr()`, `$fake->acceptWithoutCdr()` simula un comprobante aceptado cuyo CDR no está en la respuesta.
 
 Para un resumen, baja o guía, `send()` devuelve un ticket y la siguiente respuesta es la de su consulta:
 `$fake->accept()->pending()->reject()` equivale a enviar, consultar en proceso y consultar rechazado. Si tu aplicación usa
