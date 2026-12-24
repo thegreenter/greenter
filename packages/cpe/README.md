@@ -5,6 +5,8 @@
 Genera, firma y envía comprobantes electrónicos a SUNAT con una sola clase. Elige el XML, el servicio y el endpoint
 según el documento, y devuelve siempre el mismo tipo de resultado.
 
+¿Primera vez? Empieza por [tu primera factura](https://github.com/thegreenter/greenter/blob/master/packages/cpe/docs/primera-factura.md).
+
 ## Uso
 
 ```php
@@ -45,6 +47,15 @@ El ticket recuerda su servicio, por eso se puede guardar como texto y consultar 
 ```php
 $result = $sunat->status('fe:1700000000001');
 ```
+
+En un comando o una cola, `wait()` consulta cada 3 segundos hasta obtener el resultado, o hasta un minuto:
+
+```php
+$result = $sunat->wait($result->ticket); // también acepta timeout e interval, en segundos
+```
+
+Si se agota el tiempo, el resultado sigue `Pending` (o es un error que se puede reintentar): consultarlo después. No
+usarlo en una petición web, porque detiene el proceso.
 
 ### Recuperar el CDR
 
@@ -148,6 +159,30 @@ Al consultar un ticket, reintentar es volver a llamar a `status()` con el mismo 
 respuesta. Si al reenviarlo SUNAT responde que ya fue presentado (`0402`, `1033`, `2109`, `2223`, `2282`, `2323`,
 `2324` o `2403`), el estado será `Failed` o `Rejected`, pero el envío original pudo ser aceptado: verificarlo con
 `cdr()`, o en SUNAT si es una boleta o un resumen, antes de emitirlo con otro número.
+
+## Probar tu aplicación
+
+`FakeSunat` simula las respuestas de SUNAT, sin conexión ni certificado. El XML se genera y firma de verdad, pero no se
+valida como en SUNAT.
+
+```php
+use Greenter\Cpe\ErrorType;
+use Greenter\Cpe\Testing\FakeSunat;
+
+$fake = new FakeSunat();
+$ventas = new MiServicioDeVentas($fake->sunat); // un objeto Sunat, como en producción
+
+$ventas->emitir($pedido); // aceptado por defecto
+$fake->sent()[0]->name;   // 20123456789-01-F001-1
+
+$fake->reject('2335', 'Documento alterado');  // respuesta de la siguiente operación
+$fake->fail(ErrorType::Connection);           // y de la que sigue
+$fake->accept('4252 - Observación');
+```
+
+Para un resumen, baja o guía, `send()` devuelve un ticket y la siguiente respuesta es la de su consulta:
+`$fake->accept()->pending()->reject()` equivale a enviar, consultar en proceso y consultar rechazado. `wait()` no se
+detiene: `$fake->waited()` indica cuántos segundos habría esperado.
 
 ## Recursos
 - [Documentación](https://greenter.dev/)

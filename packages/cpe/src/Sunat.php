@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Greenter\Cpe;
 
+use Closure;
 use Greenter\Model\DocumentInterface;
 use Greenter\Ws\Builder\DocumentNoSupportException;
 use Greenter\XmlUtils\InvalidXmlException;
@@ -17,14 +18,25 @@ final class Sunat
     private XmlGenerator $generator;
 
     /**
+     * @var Closure(int): void
+     */
+    private Closure $sleep;
+
+    /**
      * Para uso habitual: {@see Sunat::beta()} o {@see Sunat::production()}.
+     *
+     * @param (Closure(int): void)|null $sleep Pausa de `wait()`, recibe los segundos
      */
     public function __construct(
         private readonly Signer $signer,
         private readonly Gateway $gateway,
-        ?XmlGenerator $generator = null
+        ?XmlGenerator $generator = null,
+        ?Closure $sleep = null
     ) {
         $this->generator = $generator ?? new XmlGenerator();
+        $this->sleep = $sleep ?? static function (int $seconds): void {
+            sleep($seconds);
+        };
         $this->results = new ResultMapper();
     }
 
@@ -145,6 +157,44 @@ final class Sunat
         $ticket = is_string($ticket) ? Ticket::parse($ticket) : $ticket;
 
         return $this->results->fromStatus($this->gateway->status($ticket), $ticket);
+    }
+
+    /**
+     * Consulta un envío pendiente hasta que SUNAT lo procese, o se agote el tiempo.
+     *
+     * Detiene el proceso mientras espera: usarlo en comandos o colas, no en una petición web.
+     *
+     * @param Ticket|string $ticket   {@see Result::$ticket}, o su texto (ejm: `fe:1700000000001`)
+     * @param int           $timeout  Segundos de espera en total. Una consulta ya iniciada no se interrumpe
+     * @param int           $interval Segundos entre consultas
+     *
+     * @return Result El de la última consulta. Si se agotó el tiempo sigue `Pending`, o `Failed` con un error que se
+     *                puede reintentar: volver a consultar después
+     *
+     * @throws CpeException               Si el texto del ticket o los tiempos no son válidos
+     * @throws DocumentNoSupportException Si el servicio del ticket no está soportado
+     */
+    public function wait(Ticket|string $ticket, int $timeout = 60, int $interval = 3): Result
+    {
+        if ($timeout < 0 || $interval < 1) {
+            throw new CpeException('El tiempo de espera no puede ser negativo, y el intervalo debe ser de 1 segundo o más.');
+        }
+
+        $remaining = (float)$timeout;
+        while (true) {
+            $start = microtime(true);
+            $result = $this->status($ticket);
+            $remaining -= microtime(true) - $start;
+
+            $isFinal = $result->status !== Status::Pending && $result->error?->retryable !== true;
+            if ($isFinal || $remaining <= 0) {
+                return $result;
+            }
+
+            $pause = min($interval, (int)ceil($remaining));
+            ($this->sleep)($pause);
+            $remaining -= $pause;
+        }
     }
 
     /**
