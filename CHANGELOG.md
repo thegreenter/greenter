@@ -19,6 +19,7 @@ Los cambios notables de cada lanzamiento serán documentados en este archivo.
 - **BC** `Shipment::setContenedores()` solo acepta `Contenedor[]` (antes también textos), con otro valor lanza `InvalidArgumentException`.
 - **BC** La versión mínima de PHP es `8.1`.
 - **BC** Requerir `twig/twig` `^3.31.1` (sin versiones con CVEs conocidos) y `symfony/validator` `^6.4 || ^7.4.23`.
+- `greenter/ws`: requerir `nelexa/zip` `^4.1` (corrige dos fallos de seguridad en `extractTo()`, que Greenter no usa).
 - **BC** Se elimina `FeFactory`, `FactoryInterface` y `See::getFactory()`: usar `DocumentProcessor`, `See::getLastXml()` y `See::getProcessor()`.
 - **BC** `greenter/ws`: se eliminan las propiedades públicas `compressor`, `decompressor` y `cdrReader` de `BaseSunat`, usar `setCompressor()`, `setDecompressor()` y `setCdrReader()`.
 - **BC** **Seguridad** `SoapClient` verifica el certificado TLS del servidor por defecto (ver UPGRADE-6.0.md si el servidor usa una CA propia).
