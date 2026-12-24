@@ -8,20 +8,20 @@ namespace Greenter\Xml\Filter;
  */
 class FormatFilter
 {
-    public function number($number, $decimals = 2): ?string
+    public static function number($number, $decimals = 2): ?string
     {
         return number_format($number, $decimals, '.', '');
     }
 
-    public function numberLimit($number, $decimals): ?string
+    public static function numberLimit($number, $decimals): ?string
     {
         $numString = (string)$number;
-        $applyFormat = $this->getDecimalsLength($numString) > $decimals || strpos($numString, "E") !== false;
+        $applyFormat = self::getDecimalsLength($numString) > $decimals || strpos($numString, "E") !== false;
 
-        return $applyFormat ? $this->number($number, $decimals) : $number;
+        return $applyFormat ? self::number($number, $decimals) : $number;
     }
 
-    private function getDecimalsLength(string $number): int
+    private static function getDecimalsLength(string $number): int
     {
         $lasPosition = strrchr($number, '.');
         if ($lasPosition === false) {

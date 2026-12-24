@@ -12,9 +12,10 @@ namespace Greenter\Xml\Builder;
 
 use Greenter\Model\TimeZonePe;
 use Greenter\Xml\Filter\FormatFilter;
+use Greenter\Xml\Twig\TemplateLoader;
+use Greenter\Xml\Twig\WhitespaceNodeVisitor;
 use Twig\Environment;
 use Twig\Extension\CoreExtension;
-use Twig\Loader\FilesystemLoader;
 use Twig\TwigFilter;
 
 /**
@@ -30,7 +31,8 @@ class TwigBuilder
     /**
      * TwigBuilder constructor.
      *
-     * @param array $options [optional] Recommended: 'cache' => '/dir/cache'
+     * @param array $options [optional] Recomendado en producción: 'cache' => '/dir/cache', sin caché las
+     *                       plantillas se compilan en cada proceso
      */
     public function __construct(array $options = [])
     {
@@ -47,31 +49,17 @@ class TwigBuilder
      */
     public function render($template, $doc): string
     {
-        $xml = $this->twig->render($template, [
+        return trim($this->twig->render($template, [
             'doc' => $doc,
-        ]);
-
-        return $this->removeWhitespaceBetweenTags($xml);
-    }
-
-    /**
-     * Elimina los espacios en blanco entre etiquetas, igual que el filtro spaceless de Twig
-     * (deprecado desde Twig 3.12 y eliminado en Twig 4).
-     *
-     * @param string $xml
-     *
-     * @return string
-     */
-    private function removeWhitespaceBetweenTags(string $xml): string
-    {
-        return trim(preg_replace('/>\s+</', '><', $xml));
+        ]));
     }
 
     private function createTwig(array $options)
     {
-        $loader = new FilesystemLoader(__DIR__.'/../Templates');
+        $loader = new TemplateLoader(__DIR__.'/../Templates');
 
         $twigEnv = new Environment($loader, $options);
+        $twigEnv->addNodeVisitor(new WhitespaceNodeVisitor());
         $this->loadFilterAndFunctions($twigEnv);
         $this->configureTimezone($twigEnv);
 
@@ -91,9 +79,9 @@ class TwigBuilder
      */
     private function loadFilterAndFunctions(Environment $twig)
     {
-        $formatFilter = new FormatFilter();
-
-        $twig->addFilter(new TwigFilter('n_format', [$formatFilter, 'number']));
-        $twig->addFilter(new TwigFilter('n_format_limit', [$formatFilter, 'numberLimit']));
+        // Métodos estáticos: la plantilla compilada los llama directamente
+        $twig->addFilter(new TwigFilter('n_format', [FormatFilter::class, 'number'], ['is_safe' => ['html']]));
+        // Sin is_safe: devuelve el valor original si no excede los decimales
+        $twig->addFilter(new TwigFilter('n_format_limit', [FormatFilter::class, 'numberLimit']));
     }
 }
