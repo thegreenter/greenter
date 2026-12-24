@@ -126,11 +126,11 @@ final class ResultMapper
     }
 
     /**
-     * ws deja el mensaje vacío si SUNAT solo informa el código.
+     * Si SUNAT solo informa el código, el mensaje está vacío o es el mismo código.
      */
     private function createError(string $code, string $message, ?int $httpStatus = null): Error
     {
-        if ($message === '') {
+        if ($message === '' || ctype_digit($message)) {
             $message = ctype_digit($code)
                 ? "SUNAT respondió con el código $code, sin descripción."
                 : 'SUNAT no informó el resultado del comprobante.';

@@ -29,6 +29,9 @@ switch ($result->status) {
 }
 ```
 
+El certificado también puede ser un archivo PFX o P12: `Certificate::fromPfx(file_get_contents('certificado.pfx'), 'clave')`.
+OpenSSL 3 no abre los que usan un cifrado antiguo; el error indica cómo convertirlos a PEM.
+
 | Documento | Respuesta de `send()` |
 |---|---|
 | Factura, boleta, notas, retención y percepción | Inmediata |

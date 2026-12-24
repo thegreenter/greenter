@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Greenter\Cpe;
 
+use Closure;
 use Greenter\Cpe\CpeException;
 use Greenter\Cpe\ErrorType;
 use Greenter\Cpe\Status;
@@ -204,6 +205,27 @@ class SunatSendTest extends TestCase
 
         $this->expectException(DocumentNoSupportException::class);
         $sunat->send($signed);
+    }
+
+    /**
+     * Algunos servicios solo informan el código, sin mensaje.
+     *
+     * @dataProvider onlyCodeProvider
+     */
+    public function testOnlyCode(Closure $response): void
+    {
+        $result = $this->sunat($response)->send($this->document('InvoiceStore'));
+
+        $this->assertSame('2108', $result->error->code);
+        $this->assertSame('SUNAT respondió con el código 2108, sin descripción.', $result->error->message);
+    }
+
+    public function onlyCodeProvider(): array
+    {
+        return [
+            'fault' => [fn () => throw new SoapFault('Client', '2108')],
+            'CDR' => [fn () => (object)['applicationResponse' => self::cdrZip('2108', '')]],
+        ];
     }
 
     public function testUnsignedXml(): void
