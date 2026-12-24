@@ -13,7 +13,8 @@
     {% for leg in doc.leyendas %}
         <cbc:Note languageLocaleID="{{ leg.codigo }}"><![CDATA[{{ leg.valor|raw }}]]></cbc:Note>
     {% endfor %}
-    <cbc:DocumentCurrencyCode>{{ doc.moneda }}</cbc:DocumentCurrencyCode>
+    {% set moneda = doc.moneda %}
+    <cbc:DocumentCurrencyCode>{{ moneda }}</cbc:DocumentCurrencyCode>
     <cac:DiscrepancyResponse>
         <cbc:ReferenceID>{{ doc.docAfectado.numero }}</cbc:ReferenceID>
         <cbc:ResponseCode>{{ doc.codMotivo }}</cbc:ResponseCode>
@@ -120,11 +121,11 @@
     </cac:PaymentTerms>
     {% endif %}
     <cac:TaxTotal>
-        <cbc:TaxAmount currencyID="{{ doc.moneda }}">{{ doc.totalImpuestos|n_format }}</cbc:TaxAmount>
+        <cbc:TaxAmount currencyID="{{ moneda }}">{{ doc.totalImpuestos|n_format }}</cbc:TaxAmount>
         {% if doc.isc %}
             <cac:TaxSubtotal>
-                <cbc:TaxableAmount currencyID="{{ doc.moneda }}">{{ doc.baseIsc|n_format }}</cbc:TaxableAmount>
-                <cbc:TaxAmount currencyID="{{ doc.moneda }}">{{ doc.isc|n_format }}</cbc:TaxAmount>
+                <cbc:TaxableAmount currencyID="{{ moneda }}">{{ doc.baseIsc|n_format }}</cbc:TaxableAmount>
+                <cbc:TaxAmount currencyID="{{ moneda }}">{{ doc.isc|n_format }}</cbc:TaxAmount>
                 <cac:TaxCategory>
                     <cac:TaxScheme>
                         <cbc:ID>2000</cbc:ID>
@@ -136,8 +137,8 @@
         {% endif %}
         {% if doc.totalGravadas is not null %}
             <cac:TaxSubtotal>
-                <cbc:TaxableAmount currencyID="{{ doc.moneda }}">{{ doc.totalGravadas|n_format }}</cbc:TaxableAmount>
-                <cbc:TaxAmount currencyID="{{ doc.moneda }}">{{ doc.igv|n_format }}</cbc:TaxAmount>
+                <cbc:TaxableAmount currencyID="{{ moneda }}">{{ doc.totalGravadas|n_format }}</cbc:TaxableAmount>
+                <cbc:TaxAmount currencyID="{{ moneda }}">{{ doc.igv|n_format }}</cbc:TaxAmount>
                 <cac:TaxCategory>
                     <cac:TaxScheme>
                         <cbc:ID>1000</cbc:ID>
@@ -149,8 +150,8 @@
         {% endif %}
         {% if doc.totalInafectas is not null %}
             <cac:TaxSubtotal>
-                <cbc:TaxableAmount currencyID="{{ doc.moneda }}">{{ doc.totalInafectas|n_format }}</cbc:TaxableAmount>
-                <cbc:TaxAmount currencyID="{{ doc.moneda }}">0.00</cbc:TaxAmount>
+                <cbc:TaxableAmount currencyID="{{ moneda }}">{{ doc.totalInafectas|n_format }}</cbc:TaxableAmount>
+                <cbc:TaxAmount currencyID="{{ moneda }}">0.00</cbc:TaxAmount>
                 <cac:TaxCategory>
                     <cac:TaxScheme>
                         <cbc:ID>9998</cbc:ID>
@@ -162,8 +163,8 @@
         {% endif %}
         {% if doc.totalExoneradas is not null %}
             <cac:TaxSubtotal>
-                <cbc:TaxableAmount currencyID="{{ doc.moneda }}">{{ doc.totalExoneradas|n_format }}</cbc:TaxableAmount>
-                <cbc:TaxAmount currencyID="{{ doc.moneda }}">0.00</cbc:TaxAmount>
+                <cbc:TaxableAmount currencyID="{{ moneda }}">{{ doc.totalExoneradas|n_format }}</cbc:TaxableAmount>
+                <cbc:TaxAmount currencyID="{{ moneda }}">0.00</cbc:TaxAmount>
                 <cac:TaxCategory>
                     <cac:TaxScheme>
                         <cbc:ID>9997</cbc:ID>
@@ -175,8 +176,8 @@
         {% endif %}
         {% if doc.totalGratuitas is not null %}
             <cac:TaxSubtotal>
-                <cbc:TaxableAmount currencyID="{{ doc.moneda }}">{{ doc.totalGratuitas|n_format }}</cbc:TaxableAmount>
-                <cbc:TaxAmount currencyID="{{ doc.moneda }}">{{ doc.igvGratuitas|n_format }}</cbc:TaxAmount>
+                <cbc:TaxableAmount currencyID="{{ moneda }}">{{ doc.totalGratuitas|n_format }}</cbc:TaxableAmount>
+                <cbc:TaxAmount currencyID="{{ moneda }}">{{ doc.igvGratuitas|n_format }}</cbc:TaxAmount>
                 <cac:TaxCategory>
                     <cac:TaxScheme>
                         <cbc:ID>9996</cbc:ID>
@@ -188,8 +189,8 @@
         {% endif %}
         {% if doc.totalExportacion is not null %}
             <cac:TaxSubtotal>
-                <cbc:TaxableAmount currencyID="{{ doc.moneda }}">{{ doc.totalExportacion|n_format }}</cbc:TaxableAmount>
-                <cbc:TaxAmount currencyID="{{ doc.moneda }}">0.00</cbc:TaxAmount>
+                <cbc:TaxableAmount currencyID="{{ moneda }}">{{ doc.totalExportacion|n_format }}</cbc:TaxableAmount>
+                <cbc:TaxAmount currencyID="{{ moneda }}">0.00</cbc:TaxAmount>
                 <cac:TaxCategory>
                     <cac:TaxScheme>
                         <cbc:ID>9995</cbc:ID>
@@ -201,8 +202,8 @@
         {% endif %}
         {% if doc.ivap %}
             <cac:TaxSubtotal>
-                <cbc:TaxableAmount currencyID="{{ doc.moneda }}">{{ doc.baseIvap|n_format }}</cbc:TaxableAmount>
-                <cbc:TaxAmount currencyID="{{ doc.moneda }}">{{ doc.ivap|n_format }}</cbc:TaxAmount>
+                <cbc:TaxableAmount currencyID="{{ moneda }}">{{ doc.baseIvap|n_format }}</cbc:TaxableAmount>
+                <cbc:TaxAmount currencyID="{{ moneda }}">{{ doc.ivap|n_format }}</cbc:TaxAmount>
                 <cac:TaxCategory>
                     <cac:TaxScheme>
                         <cbc:ID>1016</cbc:ID>
@@ -214,8 +215,8 @@
         {% endif %}
         {% if doc.otrosTributos %}
             <cac:TaxSubtotal>
-                <cbc:TaxableAmount currencyID="{{ doc.moneda }}">{{ doc.baseOtros|n_format }}</cbc:TaxableAmount>
-                <cbc:TaxAmount currencyID="{{ doc.moneda }}">{{ doc.otrosTributos|n_format }}</cbc:TaxAmount>
+                <cbc:TaxableAmount currencyID="{{ moneda }}">{{ doc.baseOtros|n_format }}</cbc:TaxableAmount>
+                <cbc:TaxAmount currencyID="{{ moneda }}">{{ doc.otrosTributos|n_format }}</cbc:TaxAmount>
                 <cac:TaxCategory>
                     <cac:TaxScheme>
                         <cbc:ID>9999</cbc:ID>
@@ -227,7 +228,7 @@
         {% endif %}
         {% if doc.icbper %}
             <cac:TaxSubtotal>
-                <cbc:TaxAmount currencyID="{{ doc.moneda }}">{{ doc.icbper|n_format }}</cbc:TaxAmount>
+                <cbc:TaxAmount currencyID="{{ moneda }}">{{ doc.icbper|n_format }}</cbc:TaxAmount>
                 <cac:TaxCategory>
                     <cac:TaxScheme>
                         <cbc:ID>7152</cbc:ID>
@@ -240,43 +241,43 @@
     </cac:TaxTotal>
     <cac:RequestedMonetaryTotal>
         {% if doc.valorVenta is not null %}
-            <cbc:LineExtensionAmount currencyID="{{ doc.moneda }}">{{ doc.valorVenta|n_format }}</cbc:LineExtensionAmount>
+            <cbc:LineExtensionAmount currencyID="{{ moneda }}">{{ doc.valorVenta|n_format }}</cbc:LineExtensionAmount>
         {% endif %}
         {% if doc.precioVenta is not null %}
-            <cbc:TaxInclusiveAmount currencyID="{{ doc.moneda }}">{{ doc.precioVenta|n_format }}</cbc:TaxInclusiveAmount>
+            <cbc:TaxInclusiveAmount currencyID="{{ moneda }}">{{ doc.precioVenta|n_format }}</cbc:TaxInclusiveAmount>
         {% endif %}
         {% if doc.otrosCargos is not null %}
-        <cbc:ChargeTotalAmount currencyID="{{ doc.moneda }}">{{ doc.otrosCargos|n_format }}</cbc:ChargeTotalAmount>
+        <cbc:ChargeTotalAmount currencyID="{{ moneda }}">{{ doc.otrosCargos|n_format }}</cbc:ChargeTotalAmount>
         {% endif %}
         {% if doc.redondeo is not null %}
-        <cbc:PayableRoundingAmount currencyID="{{ doc.moneda }}">{{ doc.redondeo|n_format }}</cbc:PayableRoundingAmount>
+        <cbc:PayableRoundingAmount currencyID="{{ moneda }}">{{ doc.redondeo|n_format }}</cbc:PayableRoundingAmount>
         {% endif %}
-        <cbc:PayableAmount currencyID="{{ doc.moneda }}">{{ doc.total|n_format }}</cbc:PayableAmount>
+        <cbc:PayableAmount currencyID="{{ moneda }}">{{ doc.total|n_format }}</cbc:PayableAmount>
     </cac:RequestedMonetaryTotal>
     {% for detail in doc.items %}
     <cac:DebitNoteLine>
         <cbc:ID>{{ loop.index }}</cbc:ID>
         <cbc:DebitedQuantity unitCode="{{ detail.unidad }}">{{ detail.cantidad }}</cbc:DebitedQuantity>
-        <cbc:LineExtensionAmount currencyID="{{ doc.moneda }}">{{ detail.valorVenta|n_format }}</cbc:LineExtensionAmount>
+        <cbc:LineExtensionAmount currencyID="{{ moneda }}">{{ detail.valorVenta|n_format }}</cbc:LineExtensionAmount>
         <cac:PricingReference>
             {% if detail.valorGratuito %}
             <cac:AlternativeConditionPrice>
-                <cbc:PriceAmount currencyID="{{ doc.moneda }}">{{  detail.valorGratuito|n_format_limit(10) }}</cbc:PriceAmount>
+                <cbc:PriceAmount currencyID="{{ moneda }}">{{  detail.valorGratuito|n_format_limit(10) }}</cbc:PriceAmount>
                 <cbc:PriceTypeCode>02</cbc:PriceTypeCode>
             </cac:AlternativeConditionPrice>
             {% else %}
             <cac:AlternativeConditionPrice>
-                <cbc:PriceAmount currencyID="{{ doc.moneda }}">{{ detail.precioUnitario|n_format_limit(10) }}</cbc:PriceAmount>
+                <cbc:PriceAmount currencyID="{{ moneda }}">{{ detail.precioUnitario|n_format_limit(10) }}</cbc:PriceAmount>
                 <cbc:PriceTypeCode>01</cbc:PriceTypeCode>
             </cac:AlternativeConditionPrice>
             {% endif %}
         </cac:PricingReference>
         <cac:TaxTotal>
-            <cbc:TaxAmount currencyID="{{ doc.moneda }}">{{ detail.totalImpuestos|n_format }}</cbc:TaxAmount>
+            <cbc:TaxAmount currencyID="{{ moneda }}">{{ detail.totalImpuestos|n_format }}</cbc:TaxAmount>
             {% if detail.isc %}
             <cac:TaxSubtotal>
-                <cbc:TaxableAmount currencyID="{{ doc.moneda }}">{{ detail.baseIsc|n_format }}</cbc:TaxableAmount>
-                <cbc:TaxAmount currencyID="{{ doc.moneda }}">{{ detail.isc|n_format }}</cbc:TaxAmount>
+                <cbc:TaxableAmount currencyID="{{ moneda }}">{{ detail.baseIsc|n_format }}</cbc:TaxableAmount>
+                <cbc:TaxAmount currencyID="{{ moneda }}">{{ detail.isc|n_format }}</cbc:TaxAmount>
                 <cac:TaxCategory>
                     <cbc:Percent>{{ detail.porcentajeIsc|n_format_limit(5) }}</cbc:Percent>
                     <cbc:TierRange>{{ detail.sistemaIsc }}</cbc:TierRange>
@@ -289,8 +290,8 @@
             </cac:TaxSubtotal>
             {% endif %}
             <cac:TaxSubtotal>
-                <cbc:TaxableAmount currencyID="{{ doc.moneda }}">{{ detail.baseIgv|n_format }}</cbc:TaxableAmount>
-                <cbc:TaxAmount currencyID="{{ doc.moneda }}">{{ detail.igv|n_format }}</cbc:TaxAmount>
+                <cbc:TaxableAmount currencyID="{{ moneda }}">{{ detail.baseIgv|n_format }}</cbc:TaxableAmount>
+                <cbc:TaxAmount currencyID="{{ moneda }}">{{ detail.igv|n_format }}</cbc:TaxAmount>
                 <cac:TaxCategory>
                     <cbc:Percent>{{ detail.porcentajeIgv|n_format_limit(5) }}</cbc:Percent>
                     <cbc:TaxExemptionReasonCode>{{ detail.afectacionIgv }}</cbc:TaxExemptionReasonCode>
@@ -304,8 +305,8 @@
             </cac:TaxSubtotal>
             {% if detail.otrosTributos %}
             <cac:TaxSubtotal>
-                <cbc:TaxableAmount currencyID="{{ doc.moneda }}">{{ detail.baseOtros|n_format }}</cbc:TaxableAmount>
-                <cbc:TaxAmount currencyID="{{ doc.moneda }}">{{ detail.otrosTributos|n_format }}</cbc:TaxAmount>
+                <cbc:TaxableAmount currencyID="{{ moneda }}">{{ detail.baseOtros|n_format }}</cbc:TaxableAmount>
+                <cbc:TaxAmount currencyID="{{ moneda }}">{{ detail.otrosTributos|n_format }}</cbc:TaxAmount>
                 <cac:TaxCategory>
                     <cbc:Percent>{{ detail.porcentajeOtros|n_format_limit(5) }}</cbc:Percent>
                     <cac:TaxScheme>
@@ -318,10 +319,10 @@
             {% endif %}
             {% if detail.icbper %}
             <cac:TaxSubtotal>
-                <cbc:TaxAmount currencyID="{{ doc.moneda }}">{{ detail.icbper|n_format }}</cbc:TaxAmount>
+                <cbc:TaxAmount currencyID="{{ moneda }}">{{ detail.icbper|n_format }}</cbc:TaxAmount>
                 <cbc:BaseUnitMeasure unitCode="NIU">{{ detail.cantidad }}</cbc:BaseUnitMeasure>
                 <cac:TaxCategory>
-                    <cbc:PerUnitAmount currencyID="{{ doc.moneda }}">{{ detail.factorIcbper|n_format }}</cbc:PerUnitAmount>
+                    <cbc:PerUnitAmount currencyID="{{ moneda }}">{{ detail.factorIcbper|n_format }}</cbc:PerUnitAmount>
                     <cac:TaxScheme>
                         <cbc:ID>7152</cbc:ID>
                         <cbc:Name>ICBPER</cbc:Name>
@@ -375,7 +376,7 @@
             {% endif %}
         </cac:Item>
         <cac:Price>
-            <cbc:PriceAmount currencyID="{{ doc.moneda }}">{{ detail.valorUnitario|n_format_limit(10) }}</cbc:PriceAmount>
+            <cbc:PriceAmount currencyID="{{ moneda }}">{{ detail.valorUnitario|n_format_limit(10) }}</cbc:PriceAmount>
         </cac:Price>
     </cac:DebitNoteLine>
    {% endfor %}
