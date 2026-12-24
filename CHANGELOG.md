@@ -3,6 +3,7 @@
 Los cambios notables de cada lanzamiento serán documentados en este archivo.
 
 ## Unreleased (6.0)
+- `greenter/cpe`: `TicketWaiter` consulta un ticket hasta obtener el resultado, y `Testing\FakeSunat` simula las respuestas de SUNAT para probar aplicaciones.
 - `greenter/cpe`: `Certificate::fromPfx()` carga el certificado desde un PFX o P12.
 - `greenter/cpe`: envío y consulta de guías de remisión con `GreCredentials`. `Sunat::beta()` exige la url de un API de pruebas, SUNAT no tiene uno.
 - API GRE: el rechazo de las credenciales al obtener el token (HTTP 400 `access_denied`) se informa con el código `0102`, igual que un HTTP 401 (antes `API`). Los errores `API` incluyen el código HTTP en `Error::getHttpStatus()`.

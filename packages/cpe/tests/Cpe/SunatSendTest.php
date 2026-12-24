@@ -27,10 +27,11 @@ class SunatSendTest extends TestCase
     {
         $document = $this->document($store);
         $sent = [];
-        $sunat = $this->sunat(function (string $url, string $operation, array $params) use (&$sent) {
+        $cdrZip = self::cdrZip('0');
+        $sunat = $this->sunat(function (string $url, string $operation, array $params) use (&$sent, $cdrZip) {
             $sent = [$url, $operation, $params];
 
-            return (object)['applicationResponse' => self::cdrZip('0')];
+            return (object)['applicationResponse' => $cdrZip];
         });
 
         $result = $sunat->send($document);
@@ -39,7 +40,7 @@ class SunatSendTest extends TestCase
         $this->assertNull($result->error);
         $this->assertNull($result->ticket);
         $this->assertSame('0', $result->cdr->getCode());
-        $this->assertSame(self::cdrZip('0'), $result->cdrZip);
+        $this->assertSame($cdrZip, $result->cdrZip);
         $this->assertSame([$endpoint, 'sendBill'], [$sent[0], $sent[1]]);
         $this->assertSame($document->getName().'.zip', $sent[2]['fileName']);
 
