@@ -7,6 +7,7 @@ namespace Tests\Greenter\Cpe;
 use Greenter\Cpe\CpeException;
 use Greenter\Cpe\ErrorType;
 use Greenter\Cpe\Status;
+use Greenter\Cpe\Testing\FakeCertificate;
 use Greenter\Cpe\Testing\FakeSunat;
 use PHPUnit\Framework\TestCase;
 
@@ -105,5 +106,12 @@ class FakeSunatTest extends TestCase
     {
         $this->expectException(CpeException::class);
         (new FakeSunat())->reject('0109');
+    }
+
+    public function testCertificateWithoutOpensslConfig(): void
+    {
+        $this->expectException(CpeException::class);
+        $this->expectExceptionMessage('openssl.cnf');
+        FakeCertificate::create(['config' => __DIR__.'/no-existe.cnf']);
     }
 }

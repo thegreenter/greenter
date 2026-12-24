@@ -36,12 +36,14 @@ final class FakeSunat
 
     /**
      * @param Signer|null $signer Por defecto un certificado autofirmado, creado en memoria
+     *
+     * @throws CpeException Si OpenSSL no puede crear el certificado
      */
     public function __construct(?Signer $signer = null)
     {
         $this->gateway = new FakeGateway();
         $this->sunat = new Sunat(
-            $signer ?? self::$certificate ??= self::createCertificate(),
+            $signer ?? self::$certificate ??= FakeCertificate::create(),
             $this->gateway
         );
     }
@@ -121,21 +123,5 @@ final class FakeSunat
     public function waited(): int
     {
         return $this->waited;
-    }
-
-    private static function createCertificate(): Certificate
-    {
-        $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
-        $request = $key !== false ? openssl_csr_new(['commonName' => 'FakeSunat'], $key) : false;
-        $certificate = $request instanceof \OpenSSLCertificateSigningRequest
-            ? openssl_csr_sign($request, null, $key, 1)
-            : false;
-        if ($certificate === false || !openssl_x509_export($certificate, $pem) || !openssl_pkey_export($key, $privateKey)) {
-            throw new CpeException(
-                'OpenSSL no pudo crear el certificado de prueba (revisar openssl.cnf). Indicar uno en new FakeSunat($certificate).'
-            );
-        }
-
-        return Certificate::fromPem($privateKey.$pem);
     }
 }
