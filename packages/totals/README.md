@@ -1,0 +1,63 @@
+# Totals - Greenter
+
+[![src greenter](https://greenter.dev/img/greenter_badge.svg)](https://github.com/thegreenter/greenter)
+
+Calcula los importes e impuestos de una factura, boleta o nota a partir de sus líneas.
+
+## Instalación
+
+```bash
+composer require greenter/totals
+```
+
+## Uso
+
+```php
+use Greenter\Model\Sale\SaleDetail;
+use Greenter\Totals\TotalsCalculator;
+
+$factura->setItems([
+    (new SaleDetail())
+        ->setDescripcion('PRODUCTO 1')
+        ->setUnidad('NIU')
+        ->setCantidad(3)
+        ->setAfectacionIgv('10')
+        ->setPrecioUnitario(9.99),
+]);
+
+$factura = (new TotalsCalculator())->calculate($factura);
+
+$factura->getTotal(); // 29.97
+```
+
+`calculate()` devuelve una copia, el documento original no cambia. Si faltan datos, ya hay importes calculados o el
+documento usa algo que aún no se calcula, lanza `TotalsException`.
+
+### Qué indicar en cada línea
+
+Cantidad, afectación al IGV y **solo uno** de estos importes:
+
+| Campo | Cuándo |
+|---|---|
+| `precioUnitario` | El precio incluye IGV. El total es exactamente lo que paga el cliente |
+| `valorUnitario` | El precio no incluye IGV |
+| `valorGratuito` | Operaciones gratuitas: valor referencial, sin IGV |
+
+- **Otra tasa de IGV:** `setPorcentajeIgv(10.5)` en todas las líneas gravadas; SUNAT no permite mezclar tasas. Por
+  defecto es 18, y 4 en IVAP.
+- **Bolsas plásticas:** `setIcbper(1.50)`, el impuesto de toda la línea (cantidad por `factorIcbper`).
+
+### Qué falta asignar
+
+- **Percepción, detracción, cuotas y leyendas:** asignarlas a la copia, a partir de su total.
+- **Descuentos, cargos, ISC, otros tributos, anticipos y redondeo:** aún no se calculan.
+
+## Redondeo
+
+Las líneas siempre suman los totales del comprobante. Para lograrlo, el redondeo se reparte entre ellas, y dos líneas
+iguales pueden diferir en un céntimo de base e IGV. Si cada línea se redondea por separado, el error se acumula y SUNAT
+rechaza el comprobante cuando pasa de S/ 1.00: ocurre, por ejemplo, con 400 líneas de S/ 1.99.
+
+## Recursos
+- [Documentación](https://greenter.dev/)
+- [Reportar un error](https://github.com/thegreenter/greenter/issues) o enviar un [pull request](https://github.com/thegreenter/greenter/pulls) al [repositorio principal de greenter](https://github.com/thegreenter/greenter).

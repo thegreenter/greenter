@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Greenter\Totals;
+
+use Greenter\Model\Sale\Invoice;
+use Greenter\Model\Sale\SaleDetail;
+
+trait TotalsTestTrait
+{
+    /**
+     * @param array<string, mixed> $fields Campos adicionales, ejm: `['precioUnitario' => 118]`
+     */
+    private static function line(array $fields): SaleDetail
+    {
+        $line = (new SaleDetail())->setCodigo('P1')->setDescripcion('PRODUCTO')->setUnidad('NIU');
+        foreach ($fields + ['cantidad' => 1, 'afectacionIgv' => '10'] as $field => $value) {
+            $line->{'set'.ucfirst($field)}($value);
+        }
+
+        return $line;
+    }
+
+    private static function price(float $price, string $code = '10', float $quantity = 1): SaleDetail
+    {
+        return self::line(['precioUnitario' => $price, 'afectacionIgv' => $code, 'cantidad' => $quantity]);
+    }
+
+    private static function free(float $value, string $code, float $quantity = 1): SaleDetail
+    {
+        return self::line(['valorGratuito' => $value, 'afectacionIgv' => $code, 'cantidad' => $quantity]);
+    }
+
+    /**
+     * @param SaleDetail[] $lines
+     */
+    private static function invoice(array $lines): Invoice
+    {
+        return (new Invoice())->setItems($lines);
+    }
+
+    /**
+     * @return SaleDetail[]
+     */
+    private static function randomLines(int $seed, int $count, string $source): array
+    {
+        mt_srand($seed);
+        $lines = [];
+        for ($i = 0; $i < $count; $i++) {
+            $lines[] = self::line([
+                $source => mt_rand(1, 30000) / 100,
+                'cantidad' => [1, 2, 3, 0.75, 12][mt_rand(0, 4)],
+                'afectacionIgv' => ['10', '10', '20', '30'][mt_rand(0, 3)],
+            ]);
+        }
+
+        return $lines;
+    }
+}

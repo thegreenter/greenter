@@ -8,7 +8,7 @@ tiene validez tributaria.
 Necesitas PHP 8.1 o superior, con las extensiones `soap`, `openssl`, `dom` y `zlib`.
 
 ```bash
-composer require greenter/cpe
+composer require greenter/cpe greenter/totals
 ```
 
 ## 2. Crear un certificado de prueba
@@ -32,7 +32,8 @@ use Greenter\Cpe\{Certificate, ClaveSol, Status, Sunat};
 use Greenter\Model\Client\Client;
 use Greenter\Model\Company\{Address, Company};
 use Greenter\Model\Sale\FormaPagos\FormaPagoContado;
-use Greenter\Model\Sale\{Invoice, Legend, SaleDetail};
+use Greenter\Model\Sale\{Invoice, SaleDetail};
+use Greenter\Totals\TotalsCalculator;
 
 // Conexión con el entorno de pruebas
 $sunat = Sunat::beta(
@@ -64,14 +65,8 @@ $producto = (new SaleDetail())
     ->setDescripcion('PRODUCTO 1')
     ->setUnidad('NIU') // NIU: unidad
     ->setCantidad(1)
-    ->setValorUnitario(100)  // sin IGV
-    ->setPrecioUnitario(118) // con IGV
-    ->setValorVenta(100)
     ->setAfectacionIgv('10') // 10: gravado
-    ->setBaseIgv(100)
-    ->setPorcentajeIgv(18)
-    ->setIgv(18)
-    ->setTotalImpuestos(18);
+    ->setPrecioUnitario(118); // con IGV
 
 $factura = (new Invoice())
     ->setTipoOperacion('0101') // 0101: venta interna
@@ -83,16 +78,10 @@ $factura = (new Invoice())
     ->setMoneda('PEN')
     ->setEmisor($emisor)
     ->setCliente($cliente)
-    ->setItems([$producto])
-    ->setTotalGravadas(100)
-    ->setIgv(18)
-    ->setTotalImpuestos(18)
-    ->setValorVenta(100)
-    ->setPrecioVenta(118)
-    ->setTotal(118)
-    ->setLeyendas([
-        (new Legend())->setCodigo('1000')->setValor('SON CIENTO DIECIOCHO CON 00/100 SOLES'),
-    ]);
+    ->setItems([$producto]);
+
+// Calcula el IGV y los totales
+$factura = (new TotalsCalculator())->calculate($factura);
 
 $result = $sunat->send($factura);
 
@@ -117,8 +106,7 @@ Verás `Aceptada: La Factura numero F001-1, ha sido aceptada`, y en la carpeta q
 
 - **`Failed HTTP`:** no hubo respuesta de SUNAT. Revisa tu conexión y vuelve a intentarlo; el entorno de pruebas a veces
   no está disponible.
-- **`Rejected`:** SUNAT encontró un error en los datos. El mensaje indica cuál; lo más común es un total que no coincide
-  con la suma de los productos.
+- **`Rejected`:** SUNAT encontró un error en los datos. El mensaje indica cuál.
 
 ## Pasar a producción
 
