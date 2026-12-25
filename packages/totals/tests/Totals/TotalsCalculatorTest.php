@@ -10,6 +10,7 @@ use Greenter\Model\Sale\Legend;
 use Greenter\Model\Sale\Note;
 use Greenter\Model\Sale\Prepayment;
 use Greenter\Model\Sale\SaleDetail;
+use Greenter\Totals\AmountInWords;
 use Greenter\Totals\TotalsCalculator;
 use Greenter\Totals\TotalsException;
 use PHPUnit\Framework\TestCase;
@@ -481,6 +482,74 @@ class TotalsCalculatorTest extends TestCase
     }
 
     /**
+     * @dataProvider otherTaxesProvider
+     *
+     * @param array{float, float, float} $others  Base, tasa y monto
+     * @param array{float, float, float} $amounts Valor de venta, base IGV e IGV
+     * @param array{float, float}        $units   Valor y precio unitario
+     */
+    public function testOtherTaxes(array $fields, array $others, array $amounts, array $units, float $taxes, float $total): void
+    {
+        $result = $this->calculator->calculate(self::invoice([self::line($fields + ['cantidad' => 10])]));
+        $line = $result->getItems()[0];
+
+        $this->assertSame($others, [$line->getBaseOtros(), $line->getPorcentajeOtros(), $line->getOtrosTributos()]);
+        $this->assertSame($amounts, [$line->getValorVenta(), $line->getBaseIgv(), $line->getIgv()]);
+        $this->assertSame($units, [$line->getValorUnitario(), $line->getPrecioUnitario()]);
+        $this->assertSame([$others[0], $others[2]], [$result->getBaseOtros(), $result->getOtrosTributos()]);
+        $this->assertSame([$taxes, $taxes, $total], [$line->getTotalImpuestos(), $result->getTotalImpuestos(), $result->getTotal()]);
+    }
+
+    public function otherTaxesProvider(): array
+    {
+        $isc = ['sistemaIsc' => '01', 'porcentajeIsc' => 10];
+        $rate = [[1000.0, 2.0, 20.0], [1000.0, 1000.0, 180.0], [100.0, 120.0], 200.0, 1200.0];
+        $fixed = [[1000.0, 1.5, 15.0], [1000.0, 1000.0, 180.0], [100.0, 119.5], 195.0, 1195.0];
+        $both = [[1000.0, 2.0, 20.0], [1000.0, 1100.0, 198.0], [100.0, 131.8], 318.0, 1318.0];
+
+        return [
+            'tasa, con valor' => [['valorUnitario' => 100, 'porcentajeOtros' => 2], ...$rate],
+            'tasa, con precio' => [['precioUnitario' => 120, 'porcentajeOtros' => 2], ...$rate],
+            'monto, con valor' => [['valorUnitario' => 100, 'otrosTributos' => 15], ...$fixed],
+            'monto, con precio' => [['precioUnitario' => 119.5, 'otrosTributos' => 15], ...$fixed],
+            'con isc y valor' => [['valorUnitario' => 100, 'porcentajeOtros' => 2] + $isc, ...$both],
+            'con isc y precio' => [['precioUnitario' => 131.8, 'porcentajeOtros' => 2] + $isc, ...$both],
+            'con descuento' => [
+                ['precioUnitario' => 120, 'porcentajeOtros' => 2, 'descuentos' => [self::factor('00', 0.1)]],
+                [900.0, 2.0, 18.0], [900.0, 900.0, 162.0], [100.0, 108.0], 180.0, 1080.0,
+            ],
+        ];
+    }
+
+    /**
+     * @testWith [10.07, 0.1, null, 10, -0.07]
+     *           [10.1, 0.1, null, 10.1, null]
+     *           [10.99, 1, null, 10, -0.99]
+     *           [0.07, 0.1, null, 0.07, null]
+     *           [10.07, 0, null, 10.07, null]
+     *           [10.07, 0, -0.07, 10, -0.07]
+     *           [10.07, 0.1, 0.03, 10.1, 0.03]
+     */
+    public function testRounding(float $price, float $roundTo, ?float $given, float $total, ?float $rounding): void
+    {
+        $result = (new TotalsCalculator($roundTo))->calculate(self::invoice([self::price($price)])->setRedondeo($given));
+
+        $this->assertSame([$total, $rounding], [$result->getTotal(), $result->getRedondeo()]);
+        $this->assertSame($price, $result->getPrecioVenta());
+        $this->assertSame(AmountInWords::format($total, 'PEN'), $result->getLeyendas()[0]->getValor());
+    }
+
+    /**
+     * @testWith [-0.1]
+     *           [1.5]
+     */
+    public function testInvalidRoundTo(float $roundTo): void
+    {
+        $this->expectException(TotalsException::class);
+        new TotalsCalculator($roundTo);
+    }
+
+    /**
      * @dataProvider prepaymentProvider
      *
      * @param array{string, float} $discount Código y monto del descuento generado
@@ -692,7 +761,8 @@ class TotalsCalculatorTest extends TestCase
             'sin líneas' => [self::invoice([]), 'no tiene líneas'],
             'ya calculado' => [self::invoice([self::price(1)])->setTotal(1), 'El documento ya tiene total'],
             'línea calculada' => [$line(['precioUnitario' => 1, 'igv' => 1]), 'Línea 2: ya tiene igv'],
-            'redondeo' => [self::invoice([self::price(1)])->setRedondeo(0.1), 'El documento usa redondeo'],
+            'redondeo mayor' => [self::invoice([self::price(10)])->setRedondeo(-1.01), 'El redondeo debe ser de 1.00 como máximo'],
+            'redondeo negativo' => [self::invoice([self::price(0.5)])->setRedondeo(-0.51), 'no dejar un total negativo'],
             'total de anticipos' => [self::invoice([self::price(1)])->setTotalAnticipos(5), 'ya tiene totalAnticipos'],
             'anticipo sin total' => [$prepaid([self::price(10)], self::prepayment(1), self::prepayment(0)), 'Anticipo 2: el total debe ser mayor'],
             'anticipo mayor' => [$prepaid([self::price(10)], self::prepayment(10.01)), 'Los anticipos (10.01) superan las operaciones de tipo Gravada (10)'],
@@ -769,7 +839,15 @@ class TotalsCalculatorTest extends TestCase
                 $line(['valorGratuito' => 1, 'afectacionIgv' => '11', 'sistemaIsc' => '01', 'porcentajeIsc' => 10]), 'el ISC solo se calcula en',
             ],
             'isc del documento' => [self::invoice([self::price(1)])->setIsc(1), 'El documento ya tiene isc'],
-            'otros tributos' => [$line(['precioUnitario' => 1, 'porcentajeOtros' => 10]), 'Línea 2: usa porcentajeOtros'],
+            'otros tributos con dos importes' => [
+                $line(['precioUnitario' => 1, 'porcentajeOtros' => 10, 'otrosTributos' => 0.1]), 'indicar solo porcentajeOtros u otrosTributos',
+            ],
+            'otros tributos con base' => [$line(['precioUnitario' => 1, 'baseOtros' => 1]), 'indicar solo porcentajeOtros u otrosTributos'],
+            'otros tributos negativos' => [$line(['precioUnitario' => 1, 'otrosTributos' => -1]), 'mayor a cero'],
+            'otros tributos mayores' => [$line(['precioUnitario' => 1, 'otrosTributos' => 1]), 'los otros tributos deben ser menores'],
+            'otros tributos en exportación' => [
+                $line(['precioUnitario' => 1, 'afectacionIgv' => '40', 'porcentajeOtros' => 1]), 'no se calculan en operaciones de exportación',
+            ],
             'factor sin icbper' => [$line(['precioUnitario' => 1, 'factorIcbper' => 0.1]), 'Línea 2: tiene factorIcbper pero falta icbper'],
             'icbper' => [$line(['precioUnitario' => 1, 'cantidad' => 3, 'icbper' => 0.5]), 'cantidad por factorIcbper (1.5)'],
         ];

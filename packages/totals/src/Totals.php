@@ -32,6 +32,9 @@ final class Totals
     private float $icbper = 0.0;
     private float $baseIsc = 0.0;
     private float $isc = 0.0;
+    private float $baseOthers = 0.0;
+    private float $others = 0.0;
+    private float $rounding = 0.0;
 
     /**
      * Descuentos que no bajan el IGV.
@@ -70,6 +73,12 @@ final class Totals
         $this->isc = round($this->isc + $amount, 2);
     }
 
+    public function addOthers(float $base, float $amount): void
+    {
+        $this->baseOthers = round($this->baseOthers + $base, 2);
+        $this->others = round($this->others + $amount, 2);
+    }
+
     /**
      * Base que paga IGV o IVAP, 0 si no hay. SUNAT no permite mezclarlos (2644).
      */
@@ -104,6 +113,14 @@ final class Totals
     public function chargePayable(float $amount): void
     {
         $this->charges = round($this->charges + $amount, 2);
+    }
+
+    /**
+     * Redondea el importe por pagar.
+     */
+    public function round(float $amount): void
+    {
+        $this->rounding = $amount;
     }
 
     /**
@@ -150,7 +167,7 @@ final class Totals
      */
     public function payable(): float
     {
-        return round($this->value() + $this->taxes() + $this->charges - $this->discounts - $this->prepaid(), 2);
+        return round($this->value() + $this->taxes() + $this->charges - $this->discounts - $this->prepaid() + $this->rounding, 2);
     }
 
     public function fill(Invoice|Note $document): void
@@ -167,6 +184,9 @@ final class Totals
             ->setIgv($this->unpaidTax(Operation::Gravada) ?? 0.0)
             ->setBaseIsc($this->baseIsc ?: null)
             ->setIsc($this->isc ?: null)
+            ->setBaseOtros($this->baseOthers ?: null)
+            ->setOtrosTributos($this->others ?: null)
+            ->setRedondeo($this->rounding ?: null)
             ->setIcbper($this->icbper ?: null)
             ->setTotalImpuestos(round($this->taxes() - array_sum($this->prepaidTaxes), 2))
             ->setOtrosCargos($this->charges ?: null)
@@ -189,7 +209,7 @@ final class Totals
 
     private function taxes(): float
     {
-        return round($this->tax(Operation::Gravada) + $this->tax(Operation::Ivap) + $this->isc + $this->icbper, 2);
+        return round($this->tax(Operation::Gravada) + $this->tax(Operation::Ivap) + $this->isc + $this->others + $this->icbper, 2);
     }
 
     private function taxable(): Operation

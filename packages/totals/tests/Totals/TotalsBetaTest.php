@@ -75,6 +75,12 @@ class TotalsBetaTest extends TestCase
             'isc por precio al público' => [[
                 self::line(['precioUnitario' => 59.9, 'cantidad' => 3, 'sistemaIsc' => '03', 'porcentajeIsc' => 30, 'baseIsc' => 180]),
             ]],
+            'otros tributos' => [[
+                self::line(['precioUnitario' => 59.9, 'cantidad' => 3, 'porcentajeOtros' => 1.75]),
+                self::line(['precioUnitario' => 700, 'otrosTributos' => 12.34, 'sistemaIsc' => '01', 'porcentajeIsc' => 10]),
+                self::line(['valorUnitario' => 33.33, 'afectacionIgv' => '20', 'porcentajeOtros' => 5]),
+                self::line(['valorUnitario' => 33.33, 'afectacionIgv' => '30', 'otrosTributos' => 5]),
+            ]],
             'icbper' => [[self::line(['precioUnitario' => 0.2, 'cantidad' => 3, 'icbper' => 1.5])]],
         ];
     }
@@ -146,15 +152,23 @@ class TotalsBetaTest extends TestCase
         $this->assertAccepted($invoice);
     }
 
+    public function testRounding(): void
+    {
+        $this->assertAccepted($this->complete(new Invoice(), [self::price(100.07)])
+            ->setTipoOperacion('0101')
+            ->setTipoDoc('01')
+            ->setFormaPago(new FormaPagoContado()), new TotalsCalculator(roundTo: 0.10));
+    }
+
     public function testNote(): void
     {
         $note = (new Note())
             ->setCodMotivo('01')
             ->setMotivo('ANULACION')
             ->setDocAfectado((new Document())->setTipo('01')->setNumero('F001-1'));
-        $lines = [...self::randomLines(3, 100, 'precioUnitario', true, true), self::free(10, '11')];
+        $lines = [...self::randomLines(3, 100, 'precioUnitario', true, true), self::free(10, '11'), self::line(['precioUnitario' => 50, 'porcentajeOtros' => 2])];
 
-        $this->assertAccepted($this->complete($note, $lines)->setTipoDoc('07')->setOtrosCargos(150));
+        $this->assertAccepted($this->complete($note, $lines)->setTipoDoc('07')->setOtrosCargos(150), new TotalsCalculator(roundTo: 0.10));
     }
 
     /**
@@ -180,14 +194,14 @@ class TotalsBetaTest extends TestCase
         return $document;
     }
 
-    private function assertAccepted(Invoice|Note $document): void
+    private function assertAccepted(Invoice|Note $document, TotalsCalculator $calculator = new TotalsCalculator()): void
     {
         $sunat = Sunat::beta(
             Certificate::fromPem(self::pem()),
             new ClaveSol('20123456789', 'MODDATOS', 'moddatos')
         );
 
-        $result = $sunat->send((new TotalsCalculator())->calculate($document));
+        $result = $sunat->send($calculator->calculate($document));
 
         $this->assertSame(Status::Accepted, $result->status, $result->error?->code.' '.$result->error?->message);
         $this->assertSame([], $result->observations);

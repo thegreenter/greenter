@@ -32,7 +32,7 @@ $factura->getLeyendas()[0]->getValor(); // SON VEINTINUEVE CON 97/100 SOLES
 ```
 
 `calculate()` devuelve una copia, el documento original no cambia. Si faltan datos, ya hay importes calculados o el
-documento usa algo que aún no se calcula, lanza `TotalsException`.
+documento usa algo que no se puede calcular, lanza `TotalsException`.
 
 ### Qué indicar en cada línea
 
@@ -40,8 +40,8 @@ Cantidad, afectación al IGV y **solo uno** de estos importes:
 
 | Campo | Cuándo |
 |---|---|
-| `precioUnitario` | El precio incluye IGV, e ISC si lo paga. El total es exactamente lo que paga el cliente |
-| `valorUnitario` | El precio no incluye IGV ni ISC |
+| `precioUnitario` | El precio incluye IGV, ISC y otros tributos, si los paga. El total es exactamente lo que paga el cliente |
+| `valorUnitario` | El precio no incluye impuestos |
 | `valorGratuito` | Operaciones gratuitas: valor referencial, sin IGV |
 
 - **Otra tasa de IGV:** `setPorcentajeIgv(10.5)` en todas las líneas gravadas; SUNAT no permite mezclar tasas. Por
@@ -62,6 +62,11 @@ Según el sistema (catálogo 08), indicar en la línea `sistemaIsc` y:
 - El calculador completa el resto, incluida la tasa equivalente que SUNAT exige en el monto fijo.
 - El descuento global `02` y los anticipos no bajan el ISC, porque SUNAT exige que sus líneas sumen el total.
 - Solo en operaciones gravadas, exoneradas o inafectas.
+
+### Otros tributos
+
+Indicar en la línea solo uno: `porcentajeOtros`, sobre el valor de venta, u `otrosTributos`, el importe de toda la línea.
+No pagan IGV, y no se admiten en operaciones de exportación ni gratuitas.
 
 ### Descuentos y cargos
 
@@ -110,6 +115,16 @@ $factura->setAnticipos([
   `05` (exoneradas) y `06` (inafectas o exportación), que juntos sumen el total de los anticipos.
 - El comprobante del anticipo es una factura o boleta normal, con una línea por el importe recibido.
 
+### Redondeo del importe total
+
+Para cobrar en efectivo, el calculador puede redondear el total hacia abajo, a favor del cliente:
+
+```php
+$factura = (new TotalsCalculator(roundTo: 0.10))->calculate($factura); // 10.07 => 10.00, con redondeo -0.07
+```
+
+También se puede indicar el importe, positivo o negativo: `$factura->setRedondeo(-0.07)`. SUNAT admite hasta 1.00.
+
 ### Monto en letras
 
 `calculate()` añade la leyenda `1000` con el total en letras, según la moneda del documento. Si ya la tiene, no la cambia.
@@ -123,14 +138,13 @@ AmountInWords::format(118.5, 'PEN'); // SON CIENTO DIECIOCHO CON 50/100 SOLES
 
 - **Percepción, detracción y cuotas:** asignarlas a la copia, a partir de su total.
 - **Las demás leyendas:** dependen de la operación. En IVAP, SUNAT observa el comprobante si falta la `2007`.
-- **Otros tributos y redondeo:** aún no se calculan.
 
 ## Cómo se calcula
 
 [Explicación del cálculo](https://github.com/thegreenter/greenter/blob/master/packages/totals/docs/calculo.md), sin código:
 diagrama, reglas por tipo de operación y un ejemplo completo.
 
-## Redondeo
+## Redondeo de las líneas
 
 Las líneas siempre suman los totales del comprobante. Para lograrlo, el redondeo se reparte entre ellas, y dos líneas
 iguales pueden diferir en un céntimo de base e IGV. Si cada línea se redondea por separado, el error se acumula y SUNAT

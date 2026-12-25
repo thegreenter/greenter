@@ -66,8 +66,8 @@ final class LineAdjustments
     /**
      * Completa la línea, y suma los que no cambian el IGV.
      *
-     * @param float $tax    IGV e ISC
-     * @param float $factor Lo que incluye el importe de la línea: 1.18 si tiene IGV, 1 si no
+     * @param float $tax    IGV, ISC y otros tributos
+     * @param float $factor Lo que incluye el importe de la línea: 1.18 si solo tiene IGV, 1 si no tiene impuestos
      */
     public function apply(float $base, float $tax, float $factor, Totals $sums): void
     {

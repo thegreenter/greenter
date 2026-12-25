@@ -15,7 +15,7 @@ flowchart TD
     E --> F
     F --> G["Se suman las líneas por tipo de operación"]
     G --> J["Se aplican el descuento y el cargo globales que cambian el IGV"]
-    J --> H["Total = valor de venta + impuestos − los demás descuentos + los demás cargos − anticipos"]
+    J --> H["Total = valor de venta + impuestos − los demás descuentos + los demás cargos − anticipos ± redondeo"]
     H --> I["Se escribe el total en letras"]
 ```
 
@@ -70,7 +70,12 @@ S/ 649.00 e ISC de 10 % al valor:
 | Valor de venta | 550.00 ÷ 1.10 | 500.00 |
 | ISC | 550.00 − 500.00 | 50.00 |
 
-El descuento global 02 y los anticipos no bajan el ISC.
+### Si la línea paga otros tributos
+
+Son un porcentaje del valor de venta, o el importe indicado para la línea. No forman parte de la base del IGV: se suman a los
+impuestos de la línea. Si se indica el precio, ya los incluye y se separan antes que el IGV.
+
+El descuento global 02 y los anticipos no bajan el ISC ni los otros tributos.
 
 ## 2. El redondeo
 
@@ -162,10 +167,14 @@ Ejemplo: una venta gravada de S/ 2360.00, con un anticipo de S/ 1180.00.
 | IGV | Suma del IGV de las líneas gravadas, con el IGV del descuento 02 y el cargo 49, y sin el de los anticipos |
 | IGV de gratuitas | Suma aparte, solo informativa |
 | ISC | Suma del ISC de las líneas |
-| Total de impuestos | IGV + IVAP + ISC + ICBPER |
+| Otros tributos | Suma de los de las líneas |
+| Total de impuestos | IGV + IVAP + ISC + otros tributos + ICBPER |
 | Valor de venta | Suma de los tipos anteriores, **sin las gratuitas** y sin restar los anticipos |
 | Precio de venta | Valor de venta + impuestos, sin restar los anticipos |
-| Importe total | Precio de venta − descuentos 01 y 03 + cargos 45, 46, 48 y 50 − anticipos |
+| Importe total | Precio de venta − descuentos 01 y 03 + cargos 45, 46, 48 y 50 − anticipos ± redondeo |
+
+El redondeo es opcional. Se indica el importe, de S/ 1.00 como máximo, o el múltiplo al que se quiere bajar el total: con
+S/ 0.10, un total de 10.07 queda en 10.00 y el redondeo es −0.07. No cambia los impuestos.
 
 El importe total se escribe en letras en la leyenda `1000`, salvo que el comprobante ya la tenga.
 
@@ -194,6 +203,5 @@ En letras: `SON DOSCIENTOS OCHENTA Y OCHO CON 10/100 SOLES`.
 
 ## Qué no se calcula
 
-Otros tributos y redondeo del importe total. Si el comprobante los usa, el cálculo se
-detiene con un error, para no emitir un total equivocado. La percepción, la detracción y las cuotas se asignan después, a
-partir del importe total.
+- La percepción, la detracción y las cuotas: se asignan después, a partir del importe total.
+- El ISC y los otros tributos en operaciones gratuitas y de exportación, y el ISC en IVAP: el cálculo se detiene con un error.
