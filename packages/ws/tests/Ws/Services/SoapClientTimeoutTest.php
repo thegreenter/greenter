@@ -34,4 +34,51 @@ class SoapClientTimeoutTest extends TestCase
             fclose($server);
         }
     }
+
+    /**
+     * PHP fija la espera al conectar: debe cambiar también en la conexión que se reutiliza.
+     */
+    public function testChangesResponseTimeOfOpenConnection(): void
+    {
+        $process = proc_open(
+            [PHP_BINARY, __DIR__.'/../../Resources/keep-alive-server.php'],
+            [1 => ['pipe', 'w']],
+            $pipes
+        );
+        $previous = ini_set('default_socket_timeout', '10');
+
+        try {
+            $client = new SoapClient();
+            $client->setService('http://'.trim((string)fgets($pipes[1])).'/');
+            $this->assertSame('1', $this->getConnection($client, 'ok'));
+
+            $client->setTimeout(1);
+            $start = microtime(true);
+            try {
+                $this->getConnection($client, 'slow');
+                $this->fail('Debe agotar la espera');
+            } catch (SoapFault $e) {
+                $this->assertSame('HTTP', $e->faultcode);
+                $this->assertLessThan(1.8, microtime(true) - $start);
+            }
+
+            // Una conexión abierta con 1 segundo vuelve a la espera por defecto, sin reconectar.
+            $this->assertSame('2', $this->getConnection($client, 'ok'));
+            $client->setTimeout(null);
+            $this->assertSame('2', $this->getConnection($client, 'slow'));
+        } finally {
+            ini_set('default_socket_timeout', $previous);
+            fclose($pipes[1]);
+            proc_terminate($process);
+            proc_close($process);
+        }
+    }
+
+    /**
+     * @return string Número de la conexión que atendió la llamada
+     */
+    private function getConnection(SoapClient $client, string $ticket): string
+    {
+        return $client->call('getStatus', ['parameters' => ['ticket' => $ticket]])->status->statusCode;
+    }
 }

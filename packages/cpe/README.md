@@ -101,6 +101,17 @@ $xml = (new Greenter\Cpe\XmlGenerator())->build($invoice);
 En producción, indicar un directorio para las plantillas compiladas: `new XmlGenerator('/ruta/cache')`, que también
 es el tercer parámetro de `Sunat::beta()` y `Sunat::production()`.
 
+### Enviar varios comprobantes
+
+Crea `$sunat` una sola vez por emisor, fuera del bucle o al iniciar el proceso de la cola. Mantiene abierta la conexión con
+SUNAT, y abrirla de nuevo en cada envío puede tardar más que la propia petición:
+
+```php
+foreach ($invoices as $invoice) {
+    $result = $sunat->send($invoice); // solo el primero abre la conexión
+}
+```
+
 ### Tiempos de espera y CA propia
 
 ```php
