@@ -80,7 +80,7 @@ $factura = (new Invoice())
     ->setCliente($cliente)
     ->setItems([$producto]);
 
-// Calcula el IGV y los totales
+// Calcula el IGV, los totales y el monto en letras
 $factura = (new TotalsCalculator())->calculate($factura);
 
 $result = $sunat->send($factura);

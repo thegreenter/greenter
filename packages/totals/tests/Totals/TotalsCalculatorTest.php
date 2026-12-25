@@ -6,6 +6,7 @@ namespace Tests\Greenter\Totals;
 
 use Greenter\Model\Sale\Charge;
 use Greenter\Model\Sale\Invoice;
+use Greenter\Model\Sale\Legend;
 use Greenter\Model\Sale\Note;
 use Greenter\Model\Sale\SaleDetail;
 use Greenter\Totals\TotalsCalculator;
@@ -181,7 +182,7 @@ class TotalsCalculatorTest extends TestCase
     {
         $line = self::price(118);
         $note = (new Note())->setMotivo('ANULACION');
-        $note->setItems([$line]);
+        $note->setMoneda('PEN')->setItems([$line]);
 
         $result = $this->calculator->calculate($note);
 
@@ -190,7 +191,28 @@ class TotalsCalculatorTest extends TestCase
         $this->assertSame(118.0, $result->getTotal());
         $this->assertSame(100.0, $result->getValorVenta());
         $this->assertNull($note->getTotal());
+        $this->assertNull($note->getLeyendas());
         $this->assertNull($line->getValorVenta());
+    }
+
+    public function testAddsAmountInWords(): void
+    {
+        $invoice = self::invoice([self::price(118)]);
+        $invoice->setMoneda('USD')->setLeyendas([(new Legend())->setCodigo('2006')->setValor('DETRACCIÓN')]);
+
+        $legends = $this->calculator->calculate($invoice)->getLeyendas();
+
+        $this->assertSame(['1000', '2006'], array_map(static fn (Legend $legend) => $legend->getCodigo(), $legends));
+        $this->assertSame('SON CIENTO DIECIOCHO CON 00/100 DÓLARES AMERICANOS', $legends[0]->getValor());
+    }
+
+    public function testKeepsAmountInWords(): void
+    {
+        $legend = (new Legend())->setCodigo('1000')->setValor('CIENTO DIECIOCHO SOLES');
+        $invoice = self::invoice([self::price(118)]);
+        $invoice->setMoneda(null)->setLeyendas([$legend]);
+
+        $this->assertSame([$legend], $this->calculator->calculate($invoice)->getLeyendas());
     }
 
     /**
@@ -207,7 +229,11 @@ class TotalsCalculatorTest extends TestCase
     {
         $line = static fn (array $fields) => self::invoice([self::price(1), self::line($fields)]);
 
+        $noCurrency = self::invoice([self::price(1)]);
+        $noCurrency->setMoneda(null);
+
         return [
+            'sin moneda' => [$noCurrency, 'Falta la moneda'],
             'sin líneas' => [self::invoice([]), 'no tiene líneas'],
             'ya calculado' => [self::invoice([self::price(1)])->setTotal(1), 'El documento ya tiene total'],
             'línea calculada' => [$line(['precioUnitario' => 1, 'igv' => 1]), 'Línea 2: ya tiene igv'],

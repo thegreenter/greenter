@@ -28,6 +28,7 @@ $factura->setItems([
 $factura = (new TotalsCalculator())->calculate($factura);
 
 $factura->getTotal(); // 29.97
+$factura->getLeyendas()[0]->getValor(); // SON VEINTINUEVE CON 97/100 SOLES
 ```
 
 `calculate()` devuelve una copia, el documento original no cambia. Si faltan datos, ya hay importes calculados o el
@@ -47,9 +48,19 @@ Cantidad, afectación al IGV y **solo uno** de estos importes:
   defecto es 18, y 4 en IVAP.
 - **Bolsas plásticas:** `setIcbper(1.50)`, el impuesto de toda la línea (cantidad por `factorIcbper`).
 
+### Monto en letras
+
+`calculate()` añade la leyenda `1000` con el total en letras, según la moneda del documento. Si ya la tiene, no la cambia.
+También se puede usar por separado:
+
+```php
+AmountInWords::format(118.5, 'PEN'); // SON CIENTO DIECIOCHO CON 50/100 SOLES
+```
+
 ### Qué falta asignar
 
-- **Percepción, detracción, cuotas y leyendas:** asignarlas a la copia, a partir de su total.
+- **Percepción, detracción y cuotas:** asignarlas a la copia, a partir de su total.
+- **Las demás leyendas:** dependen de la operación. En IVAP, SUNAT observa el comprobante si falta la `2007`.
 - **Descuentos, cargos, ISC, otros tributos, anticipos y redondeo:** aún no se calculan.
 
 ## Redondeo

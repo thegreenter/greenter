@@ -6,6 +6,7 @@ namespace Greenter\Totals;
 
 use Greenter\Model\Sale\BaseSale;
 use Greenter\Model\Sale\Invoice;
+use Greenter\Model\Sale\Legend;
 use Greenter\Model\Sale\Note;
 use Greenter\Model\Sale\SaleDetail;
 
@@ -23,6 +24,11 @@ final class TotalsCalculator
 {
     private const PRICE_DECIMALS = 10;
 
+    /**
+     * Monto en letras (catálogo 52).
+     */
+    private const WORDS_LEGEND = '1000';
+
     private const LINE_RESULTS = ['valorVenta', 'baseIgv', 'igv', 'totalImpuestos'];
 
     private const LINE_UNSUPPORTED = ['descuentos', 'cargos', 'baseIsc', 'isc', 'baseOtros', 'otrosTributos'];
@@ -39,6 +45,8 @@ final class TotalsCalculator
 
     /**
      * No modifica el documento recibido, devuelve una copia con los importes.
+     *
+     * Añade la leyenda 1000 (monto en letras) si no la tiene.
      *
      * La percepción, la detracción y las cuotas no se calculan: asignarlas después, a partir del total.
      *
@@ -75,8 +83,22 @@ final class TotalsCalculator
         $result = clone $document;
         $sums->fill($result);
         $result->setItems($lines);
+        $this->addWords($result);
 
         return $result;
+    }
+
+    private function addWords(Invoice|Note $document): void
+    {
+        $legends = $document->getLeyendas() ?? [];
+        foreach ($legends as $legend) {
+            if ($legend->getCodigo() === self::WORDS_LEGEND) {
+                return;
+            }
+        }
+
+        $words = AmountInWords::format((float)$document->getTotal(), (string)$document->getMoneda());
+        $document->setLeyendas([(new Legend())->setCodigo(self::WORDS_LEGEND)->setValor($words), ...array_values($legends)]);
     }
 
     /**

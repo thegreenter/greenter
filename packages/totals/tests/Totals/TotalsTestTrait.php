@@ -37,7 +37,10 @@ trait TotalsTestTrait
      */
     private static function invoice(array $lines): Invoice
     {
-        return (new Invoice())->setItems($lines);
+        $invoice = new Invoice();
+        $invoice->setMoneda('PEN')->setItems($lines);
+
+        return $invoice;
     }
 
     /**
