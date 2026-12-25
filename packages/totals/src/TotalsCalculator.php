@@ -20,7 +20,9 @@ use Greenter\Model\Sale\SaleDetail;
  *
  * Opcionales: `porcentajeIgv` (por defecto 18, o 4 en IVAP) e `icbper`, el impuesto a las bolsas de toda la línea.
  *
- * Descuentos, con `factor` o `monto`: 00 y 01 en las líneas, 02 y 03 en la factura o boleta (catálogo 53).
+ * Descuentos y cargos, con `factor` o `monto` (catálogo 53):
+ * - En las líneas: 00 y 01, 47 y 48.
+ * - En la factura o boleta: 02 y 03, 45, 46, 49 y 50. En las notas, solo `otrosCargos`.
  */
 final class TotalsCalculator
 {
@@ -34,7 +36,7 @@ final class TotalsCalculator
     private const LINE_RESULTS = ['valorVenta', 'baseIgv', 'igv', 'totalImpuestos'];
 
     private const LINE_UNSUPPORTED = [
-        'cargos', 'sistemaIsc', 'porcentajeIsc', 'baseIsc', 'isc', 'porcentajeOtros', 'baseOtros', 'otrosTributos',
+        'sistemaIsc', 'porcentajeIsc', 'baseIsc', 'isc', 'porcentajeOtros', 'baseOtros', 'otrosTributos',
     ];
 
     private const DOCUMENT_RESULTS = [
@@ -43,7 +45,7 @@ final class TotalsCalculator
     ];
 
     private const DOCUMENT_UNSUPPORTED = [
-        'cargos', 'otrosCargos', 'anticipos', 'totalAnticipos',
+        'anticipos', 'totalAnticipos',
         'baseIsc', 'isc', 'baseOtros', 'otrosTributos', 'redondeo',
     ];
 
@@ -65,6 +67,9 @@ final class TotalsCalculator
     public function calculate(Invoice|Note $document): Invoice|Note
     {
         $this->assertEmpty($document, self::DOCUMENT_RESULTS, 'ya tiene %s: no se sobrescriben importes.');
+        if ($document instanceof Invoice) {
+            $this->assertEmpty($document, ['otrosCargos'], 'ya tiene %s: usar cargos.');
+        }
         $this->assertEmpty($document, self::DOCUMENT_UNSUPPORTED, 'usa %s, que aún no se calcula.');
         $items = $document->getItems() ?? [];
         if ($items === []) {
@@ -86,7 +91,9 @@ final class TotalsCalculator
 
         $result = clone $document;
         if ($result instanceof Invoice) {
-            $this->applyGlobalDiscounts($result, $sums);
+            GlobalAdjustments::apply($result, $sums);
+        } else {
+            $sums->chargePayable($this->noteCharges($result));
         }
         $sums->fill($result);
         $result->setItems($lines);
@@ -95,26 +102,17 @@ final class TotalsCalculator
         return $result;
     }
 
-    private function applyGlobalDiscounts(Invoice $invoice, Totals $sums): void
+    /**
+     * Las notas no detallan sus cargos globales: SUNAT solo lee el total.
+     */
+    private function noteCharges(Note $note): float
     {
-        $discounts = new Discounts($invoice->getDescuentos() ?? [], [Discounts::GLOBAL, Discounts::GLOBAL_AFTER_TAX]);
-
-        if ($discounts->has(Discounts::GLOBAL)) {
-            $base = $sums->taxableBase();
-            if ($base === 0.0) {
-                throw new TotalsException('el descuento 02 requiere líneas gravadas o de IVAP, usar 03.');
-            }
-            $amount = $discounts->amount(Discounts::GLOBAL, $base);
-            $discounts->fill(Discounts::GLOBAL, $base, $amount);
-            $sums->discountBase($amount);
+        $charges = round((float)$note->getOtrosCargos(), 2);
+        if ($charges < 0) {
+            throw new TotalsException('El documento tiene otrosCargos negativo.');
         }
 
-        $payable = $sums->payable();
-        $amount = $discounts->amount(Discounts::GLOBAL_AFTER_TAX, $payable);
-        $discounts->fill(Discounts::GLOBAL_AFTER_TAX, $payable, $amount);
-        $sums->discountPayable($amount);
-
-        $invoice->setDescuentos($discounts->all());
+        return $charges;
     }
 
     private function addWords(Invoice|Note $document): void
@@ -147,12 +145,12 @@ final class TotalsCalculator
         $operation = Operation::fromCode($code, !empty($line->getValorGratuito()));
         $rate = $this->rateOf($line, $code);
         [$source, $amount] = $this->amountOf($line, $operation);
-        $discounts = $this->discountsOf($line, $operation, $isNote);
+        $adjustments = new LineAdjustments($line, $operation, $isNote);
         $total = round($amount * $quantity, 2);
         if ($total < 0.01) {
             throw new TotalsException("$source por la cantidad debe ser 0.01 o más.");
         }
-        $total = round($total - $discounts->amount(Discounts::LINE, $total), 2);
+        $total = $adjustments->adjust($total);
 
         $group = $groups[$operation->name.$rate] ??= new RoundingGroup($rate);
         [$base, $tax] = $source === 'precioUnitario' ? $group->fromTotal($total) : $group->fromBase($total);
@@ -165,9 +163,7 @@ final class TotalsCalculator
             default => $line->setValorUnitario(0)->setPrecioUnitario(0),
         };
         $sums->add($operation, $rate, $base, $tax, $icbper);
-        if ($discounts->all() !== null) {
-            $sums->discountPayable($this->applyDiscounts($line, $discounts, $base, $tax, $isNote));
-        }
+        $adjustments->apply($base, $tax, $source === 'precioUnitario' ? $factor : 1, $sums);
 
         return $line
             ->setPorcentajeIgv($rate)
@@ -175,46 +171,6 @@ final class TotalsCalculator
             ->setBaseIgv($base)
             ->setIgv($tax)
             ->setTotalImpuestos(round($tax + $icbper, 2));
-    }
-
-    private function discountsOf(SaleDetail $line, Operation $operation, bool $isNote): Discounts
-    {
-        $discounts = new Discounts($line->getDescuentos() ?? [], [Discounts::LINE, Discounts::LINE_AFTER_TAX]);
-        if ($discounts->all() !== null && $operation === Operation::Gratuita) {
-            throw new TotalsException('una operación gratuita no lleva descuentos.');
-        }
-        if ($isNote && $discounts->has(Discounts::LINE_AFTER_TAX)) {
-            throw new TotalsException('SUNAT no admite el descuento 01 en las notas, usar 00.');
-        }
-
-        return $discounts;
-    }
-
-    /**
-     * El precio unitario queda con los descuentos (3270), y el valor unitario sin ellos (3271).
-     *
-     * @return float Descuento que no baja el IGV
-     */
-    private function applyDiscounts(SaleDetail $line, Discounts $discounts, float $base, float $tax, bool $isNote): float
-    {
-        $quantity = (float)$line->getCantidad();
-        $total = round($base + $tax, 2);
-        $afterTax = $discounts->amount(Discounts::LINE_AFTER_TAX, $total);
-        $line->setPrecioUnitario(round(($total - $afterTax) / $quantity, self::PRICE_DECIMALS));
-
-        if ($isNote) {
-            // SUNAT no lee los descuentos de las notas: el valor unitario ya debe tenerlo.
-            $line->setValorUnitario(round($base / $quantity, self::PRICE_DECIMALS))->setDescuentos(null);
-
-            return 0.0;
-        }
-
-        $gross = round((float)$line->getValorUnitario() * $quantity, 2);
-        $discounts->fill(Discounts::LINE, $gross, max(round($gross - $base, 2), 0.0));
-        $discounts->fill(Discounts::LINE_AFTER_TAX, $total, $afterTax);
-        $line->setDescuentos($discounts->all());
-
-        return $afterTax;
     }
 
     private function rateOf(SaleDetail $line, string $code): float

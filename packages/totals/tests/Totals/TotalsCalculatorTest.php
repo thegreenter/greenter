@@ -134,6 +134,19 @@ class TotalsCalculatorTest extends TestCase
         $this->assertSame([1508.9, 32.0, 1476.9], [$result->getPrecioVenta(), $result->getOtrosDescuentos(), $result->getTotal()]);
     }
 
+    /**
+     * El ejemplo del recargo al consumo de `docs/calculo.md`.
+     */
+    public function testDocumentedTip(): void
+    {
+        $invoice = self::invoice([self::price(59, '10', 2)])->setCargos([self::factor('46', 0.1)]);
+
+        $result = $this->calculator->calculate($invoice);
+
+        $this->assertSame([100.0, 18.0, 118.0], [$result->getValorVenta(), $result->getIgv(), $result->getPrecioVenta()]);
+        $this->assertSame([10.0, 128.0], [$result->getOtrosCargos(), $result->getTotal()]);
+    }
+
     public function testFreeIvapAndExport(): void
     {
         $invoice = $this->calculator->calculate(self::invoice([self::free(100, '17'), self::free(10, '40')]));
@@ -302,6 +315,93 @@ class TotalsCalculatorTest extends TestCase
         $this->assertSame([900.0, 36.0, 936.0], [$result->getBaseIvap(), $result->getIvap(), $result->getTotal()]);
     }
 
+    /**
+     * @dataProvider lineChargeProvider
+     *
+     * @param float[]                       $amounts Valor de venta, IGV y precio unitario
+     * @param array{?float, float, float}[] $charges Factor, base y monto: cargos y luego descuentos
+     */
+    public function testLineCharges(array $fields, array $amounts, array $charges, float $total, ?float $others): void
+    {
+        $result = $this->calculator->calculate(self::invoice([self::line($fields + ['cantidad' => 2])]));
+        $line = $result->getItems()[0];
+
+        $this->assertSame($amounts, [$line->getValorVenta(), $line->getIgv(), $line->getPrecioUnitario()]);
+        $this->assertSame(100.0, $line->getValorUnitario());
+        $this->assertSame($charges, self::charges([...$line->getCargos(), ...$line->getDescuentos() ?? []]));
+        $this->assertSame([$total, $others], [$result->getTotal(), $result->getOtrosCargos()]);
+    }
+
+    public function lineChargeProvider(): array
+    {
+        $price = ['precioUnitario' => 118];
+        $value = ['valorUnitario' => 100];
+
+        return [
+            'precio, factor' => [
+                $price + ['cargos' => [self::factor('47', 0.1)]], [220.0, 39.6, 129.8], [[0.1, 200.0, 20.0]], 259.6, null,
+            ],
+            'precio, monto con IGV' => [
+                $price + ['cargos' => [self::monto('47', 23.6)]], [220.0, 39.6, 129.8], [[null, 200.0, 20.0]], 259.6, null,
+            ],
+            'valor, monto sin IGV' => [
+                $value + ['cargos' => [self::monto('47', 20)]], [220.0, 39.6, 129.8], [[null, 200.0, 20.0]], 259.6, null,
+            ],
+            'con descuento' => [
+                $price + ['cargos' => [self::factor('47', 0.1)], 'descuentos' => [self::factor('00', 0.25)]],
+                [170.0, 30.6, 100.3], [[0.1, 200.0, 20.0], [0.25, 200.0, 50.0]], 200.6, null,
+            ],
+            'no sube el IGV' => [
+                $price + ['cargos' => [self::monto('48', 10)]], [200.0, 36.0, 123.0], [[null, 236.0, 10.0]], 246.0, 10.0,
+            ],
+            'no cambian el IGV' => [
+                $price + ['cargos' => [self::monto('48', 10)], 'descuentos' => [self::monto('01', 30)]],
+                [200.0, 36.0, 108.0], [[null, 236.0, 10.0], [null, 236.0, 30.0]], 216.0, 10.0,
+            ],
+        ];
+    }
+
+    public function testGlobalCharges(): void
+    {
+        $invoice = self::invoice([self::price(1180), self::price(500, '20')])
+            ->setDescuentos([self::factor('02', 0.05), self::factor('03', 0.1)])
+            ->setCargos([self::factor('49', 0.15), self::factor('46', 0.1), self::monto('45', 2), self::monto('50', 5)]);
+
+        $result = $this->calculator->calculate($invoice);
+
+        $this->assertSame([1100.0, 198.0, 1600.0], [$result->getTotalGravadas(), $result->getIgv(), $result->getValorVenta()]);
+        $this->assertSame(
+            [[0.15, 1000.0, 150.0], [0.1, 1600.0, 160.0], [null, 1798.0, 2.0], [null, 1798.0, 5.0]],
+            self::charges($result->getCargos())
+        );
+        $this->assertSame([[0.05, 1000.0, 50.0], [0.1, 1798.0, 179.8]], self::charges($result->getDescuentos()));
+        $this->assertSame([167.0, 179.8], [$result->getOtrosCargos(), $result->getOtrosDescuentos()]);
+        $this->assertSame([1798.0, 1785.2], [$result->getPrecioVenta(), $result->getTotal()]);
+    }
+
+    public function testNoteCharges(): void
+    {
+        $note = new Note();
+        $note->setMoneda('PEN')->setOtrosCargos(20)->setItems([
+            self::line(['precioUnitario' => 118, 'cantidad' => 2, 'cargos' => [self::factor('47', 0.1)]]),
+        ]);
+
+        $result = $this->calculator->calculate($note);
+        $line = $result->getItems()[0];
+
+        $this->assertSame([110.0, 129.8, null], [$line->getValorUnitario(), $line->getPrecioUnitario(), $line->getCargos()]);
+        $this->assertSame([259.6, 20.0, 279.6], [$result->getPrecioVenta(), $result->getOtrosCargos(), $result->getTotal()]);
+    }
+
+    public function testNoteRejectsNegativeCharges(): void
+    {
+        $note = new Note();
+        $note->setMoneda('PEN')->setOtrosCargos(-1)->setItems([self::price(1)]);
+
+        $this->expectException(TotalsException::class);
+        $this->calculator->calculate($note);
+    }
+
     public function testNoteDiscount(): void
     {
         $line = self::line(['precioUnitario' => 118, 'cantidad' => 2, 'descuentos' => [self::factor('00', 0.1)]]);
@@ -316,20 +416,24 @@ class TotalsCalculatorTest extends TestCase
         $this->assertSame(212.4, $result->getTotal());
     }
 
-    public function testNoteRejectsDiscountAfterTax(): void
+    /**
+     * @testWith ["descuentos", "01", "Línea 1: SUNAT no admite el descuento 01 en las notas, usar 00."]
+     *           ["cargos", "48", "Línea 1: SUNAT no admite el cargo 48 en las notas, usar 47"]
+     */
+    public function testNoteRejectsAdjustmentsAfterTax(string $field, string $code, string $message): void
     {
         $note = new Note();
-        $note->setMoneda('PEN')->setItems([self::line(['precioUnitario' => 118, 'descuentos' => [self::monto('01', 1)]])]);
+        $note->setMoneda('PEN')->setItems([self::line(['precioUnitario' => 118, $field => [self::monto($code, 1)]])]);
 
         $this->expectException(TotalsException::class);
-        $this->expectExceptionMessage('Línea 1: SUNAT no admite el descuento 01 en las notas, usar 00.');
+        $this->expectExceptionMessage($message);
         $this->calculator->calculate($note);
     }
 
     /**
-     * Las líneas suman los totales, también con descuentos.
+     * Las líneas suman los totales, también con descuentos y cargos.
      */
-    public function testRandomDiscounts(): void
+    public function testRandomAdjustments(): void
     {
         foreach (['precioUnitario', 'valorUnitario'] as $source) {
             $result = $this->calculator->calculate(self::invoice(self::randomLines(7, 500, $source, true)));
@@ -337,8 +441,7 @@ class TotalsCalculatorTest extends TestCase
             foreach ($result->getItems() as $line) {
                 $value += $line->getValorVenta();
                 $taxes += $line->getIgv();
-                $charge = $line->getDescuentos()[0] ?? null;
-                if ($charge) {
+                foreach ([...$line->getDescuentos() ?? [], ...$line->getCargos() ?? []] as $charge) {
                     $this->assertEqualsWithDelta($charge->getBase() * $charge->getFactor(), $charge->getMonto(), 0.03);
                 }
             }
@@ -401,14 +504,28 @@ class TotalsCalculatorTest extends TestCase
             'ya calculado' => [self::invoice([self::price(1)])->setTotal(1), 'El documento ya tiene total'],
             'línea calculada' => [$line(['precioUnitario' => 1, 'igv' => 1]), 'Línea 2: ya tiene igv'],
             'anticipos' => [self::invoice([self::price(1)])->setTotalAnticipos(5), 'El documento usa totalAnticipos'],
-            'cargo' => [$line(['precioUnitario' => 1, 'cargos' => [new Charge()]]), 'Línea 2: usa cargos'],
+            'cargo sin código' => [$line(['precioUnitario' => 1, 'cargos' => [new Charge()]]), "Línea 2: el cargo '' no se calcula aquí, usar 47 o 48"],
+            'cargo en porcentaje' => [
+                $line(['precioUnitario' => 1, 'cargos' => [self::factor('47', 10)]]),
+                'Línea 2: el factor del cargo 47 debe estar entre 0 y 1',
+            ],
+            'cargo en gratuita' => [
+                $line(['valorGratuito' => 1, 'afectacionIgv' => '11', 'cargos' => [self::monto('48', 1)]]),
+                'una operación gratuita no lleva descuentos ni cargos',
+            ],
+            'cargo de línea global' => [
+                self::invoice([self::price(1)])->setCargos([self::factor('47', 0.1)]),
+                "el cargo '47' no se calcula aquí, usar 45 o 46 o 49 o 50",
+            ],
+            'cargo global sin gravadas' => [self::invoice([self::price(1, '20')])->setCargos([self::factor('49', 0.1)]), 'usar 03 o 50'],
+            'otros cargos' => [self::invoice([self::price(1)])->setOtrosCargos(1), 'ya tiene otrosCargos: usar cargos'],
             'descuento global en línea' => [$discount(self::factor('02', 0.1)), "Línea 2: el descuento '02' no se calcula aquí, usar 00 o 01"],
             'descuento repetido' => [$discount(self::factor('00', 0.1), self::factor('00', 0.1)), 'el descuento 00 está repetido'],
             'descuento sin importe' => [$discount(self::factor('00', 0)), 'indicar solo factor o monto'],
             'descuento con factor y monto' => [$discount(self::factor('00', 0.1)->setMonto(1)), 'indicar solo factor o monto'],
             'descuento calculado' => [$discount(self::factor('00', 0.1)->setBase(1)), 'indicar solo factor o monto'],
-            'descuento total' => [$discount(self::factor('00', 1)), 'el descuento 00 debe ser positivo y menor al importe (10)'],
-            'descuento en porcentaje' => [$discount(self::factor('01', 10)), 'el descuento 01 debe ser positivo y menor'],
+            'descuento total' => [$discount(self::factor('00', 1)), 'el descuento 00 debe ser menor al importe (10)'],
+            'descuento en porcentaje' => [$discount(self::factor('01', 10)), 'el factor del descuento 01 debe estar entre 0 y 1'],
             'descuento negativo' => [$discount(self::monto('00', -1)), 'el descuento 00 debe ser positivo'],
             'descuento en gratuita' => [
                 $line(['valorGratuito' => 1, 'afectacionIgv' => '11', 'descuentos' => [self::factor('00', 0.1)]]),

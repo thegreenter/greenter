@@ -49,7 +49,7 @@ Cantidad, afectación al IGV y **solo uno** de estos importes:
 - **Bolsas plásticas:** `setIcbper(1.50)`, el impuesto de toda la línea (cantidad por `factorIcbper`).
   Sin `icbper` no se cobra: `factorIcbper` no basta, porque todas las líneas tienen 0.50 por defecto.
 
-### Descuentos
+### Descuentos y cargos
 
 Con `factor` o `monto`, el calculador completa el resto:
 
@@ -58,18 +58,25 @@ use Greenter\Model\Sale\Charge;
 
 $linea->setDescuentos([(new Charge())->setCodigo('00')->setFactor(0.10)]); // 10 % en la línea
 $factura->setDescuentos([(new Charge())->setCodigo('03')->setMonto(20)]);  // S/ 20 menos por pagar
+$factura->setCargos([(new Charge())->setCodigo('46')->setFactor(0.10)]);   // recargo al consumo
 ```
 
-| Código | Dónde | ¿Baja el IGV? | El monto se indica |
-|---|---|---|---|
-| `00` | Línea | Sí | Igual que el importe de la línea: con IGV si usa `precioUnitario` |
-| `01` | Línea | No | Con IGV |
-| `02` | Factura o boleta, solo si hay líneas gravadas o de IVAP | Sí, solo de esas líneas | Sin IGV |
-| `03` | Factura o boleta | No | Con IGV |
+| Dónde | Descuento | Cargo | ¿Cambia el IGV? | El monto se indica |
+|---|---|---|---|---|
+| Línea | `00` | `47` | Sí | Igual que el importe de la línea: con IGV si usa `precioUnitario` |
+| Línea | `01` | `48` | No | Es lo que baja o sube el total |
+| Factura o boleta | `02` | `49` | Sí, solo de las líneas gravadas o de IVAP | Sin IGV |
+| Factura o boleta | `03` | `50` | No | Es lo que baja o sube el total |
 
+- **Recargo al consumo o propinas:** cargo `46`. No paga IGV, y su factor se aplica al valor de venta, sin IGV.
+- **FISE:** cargo `45`. Funciona como el `50`.
 - El monto es de toda la línea, no de cada unidad.
-- En la copia, `precioUnitario` ya tiene los descuentos de la línea y `valorUnitario` no, como exige SUNAT.
-- En las notas solo se admite el `00`. SUNAT no lee ahí los descuentos, así que se resta del valor unitario.
+- En la copia, `precioUnitario` ya incluye los descuentos y cargos de la línea y `valorUnitario` no, como exige SUNAT.
+
+SUNAT no lee los descuentos ni cargos de las notas. En ellas:
+
+- El `00` y el `47` se incluyen en el valor unitario. El `01` y el `48` no se admiten.
+- Los demás cargos, como el recargo al consumo, se indican sumados: `$nota->setOtrosCargos(12.50)`.
 
 ### Monto en letras
 
@@ -84,7 +91,7 @@ AmountInWords::format(118.5, 'PEN'); // SON CIENTO DIECIOCHO CON 50/100 SOLES
 
 - **Percepción, detracción y cuotas:** asignarlas a la copia, a partir de su total.
 - **Las demás leyendas:** dependen de la operación. En IVAP, SUNAT observa el comprobante si falta la `2007`.
-- **Cargos, ISC, otros tributos, anticipos y redondeo:** aún no se calculan.
+- **ISC, otros tributos, anticipos y redondeo:** aún no se calculan.
 
 ## Cómo se calcula
 

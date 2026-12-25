@@ -7,34 +7,14 @@ namespace Greenter\Totals;
 use Greenter\Model\Sale\Charge;
 
 /**
- * Descuentos de una línea o del documento (catálogo 53).
+ * Descuentos o cargos de una línea o del documento (catálogo 53).
  *
  * Cada uno indica solo `factor` o `monto`. No modifica los recibidos.
  *
  * @internal
  */
-final class Discounts
+final class Adjustments
 {
-    /**
-     * De línea, baja el IGV.
-     */
-    public const LINE = '00';
-
-    /**
-     * De línea, no baja el IGV.
-     */
-    public const LINE_AFTER_TAX = '01';
-
-    /**
-     * Global, baja el IGV.
-     */
-    public const GLOBAL = '02';
-
-    /**
-     * Global, no baja el IGV.
-     */
-    public const GLOBAL_AFTER_TAX = '03';
-
     private const FACTOR_DECIMALS = 5;
 
     /**
@@ -43,23 +23,24 @@ final class Discounts
     private array $charges = [];
 
     /**
-     * @param Charge[] $charges
-     * @param string[] $codes   Códigos permitidos
+     * @param string        $name    `descuento` o `cargo`
+     * @param Charge[]|null $charges
+     * @param string[]      $codes   Códigos permitidos
      *
      * @throws TotalsException
      */
-    public function __construct(array $charges, array $codes)
+    public function __construct(private readonly string $name, ?array $charges, array $codes)
     {
-        foreach ($charges as $charge) {
+        foreach ($charges ?? [] as $charge) {
             $code = (string)$charge->getCodigo();
             if (!in_array($code, $codes, true)) {
-                throw new TotalsException("el descuento '$code' no se calcula aquí, usar ".implode(' o ', $codes).'.');
+                throw new TotalsException("el $name '$code' no se calcula aquí, usar ".implode(' o ', $codes).'.');
             }
             if (isset($this->charges[$code])) {
-                throw new TotalsException("el descuento $code está repetido, juntarlos en uno.");
+                throw new TotalsException("el $name $code está repetido, juntarlos en uno.");
             }
             if (!empty($charge->getBase()) || empty($charge->getFactor()) === empty($charge->getMonto())) {
-                throw new TotalsException("en el descuento $code indicar solo factor o monto.");
+                throw new TotalsException("en el $name $code indicar solo factor o monto.");
             }
             $this->charges[$code] = clone $charge;
         }
@@ -70,10 +51,15 @@ final class Discounts
         return isset($this->charges[$code]);
     }
 
+    public function isEmpty(): bool
+    {
+        return $this->charges === [];
+    }
+
     /**
-     * Importe a descontar, 0 si no tiene ese descuento.
+     * Importe según el factor o el monto, 0 si no tiene ese código.
      *
-     * @throws TotalsException Si es negativo, o no deja nada por cobrar
+     * @throws TotalsException Si es negativo, el factor pasa de 1, o el descuento no deja nada por cobrar
      */
     public function amount(string $code, float $base): float
     {
@@ -84,20 +70,26 @@ final class Discounts
         $charge = $this->charges[$code];
         $factor = $charge->getFactor();
         if (!empty($factor)) {
+            if ($factor < 0 || $factor > 1) {
+                throw new TotalsException("el factor del {$this->name} $code debe estar entre 0 y 1 (ejm: 0.10 es 10 %).");
+            }
             // El XML lleva 5 decimales, y SUNAT compara el monto con la base por el factor (3290).
             $factor = round($factor, self::FACTOR_DECIMALS);
             $charge->setFactor($factor);
         }
         $amount = round(empty($factor) ? (float)$charge->getMonto() : $base * $factor, 2);
-        if ($amount < 0 || $amount >= $base) {
-            throw new TotalsException("el descuento $code debe ser positivo y menor al importe ($base).");
+        if ($amount < 0) {
+            throw new TotalsException("el {$this->name} $code debe ser positivo.");
+        }
+        if ($this->name === 'descuento' && $amount >= $base) {
+            throw new TotalsException("el descuento $code debe ser menor al importe ($base).");
         }
 
         return $amount;
     }
 
     /**
-     * Completa el descuento, si lo tiene.
+     * Completa el descuento o cargo, si lo tiene.
      */
     public function fill(string $code, float $base, float $amount): void
     {

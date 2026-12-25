@@ -8,7 +8,7 @@ use Greenter\Model\Sale\Invoice;
 use Greenter\Model\Sale\Note;
 
 /**
- * Suma de las líneas por tipo de operación, menos los descuentos globales.
+ * Suma de las líneas por tipo de operación, con los descuentos y cargos globales.
  *
  * @internal
  */
@@ -36,6 +36,11 @@ final class Totals
      */
     private float $discounts = 0.0;
 
+    /**
+     * Cargos que no suben el IGV.
+     */
+    private float $charges = 0.0;
+
     public function add(Operation $operation, float $rate, float $base, float $tax, float $icbper): void
     {
         $name = $operation->name;
@@ -54,13 +59,15 @@ final class Totals
     }
 
     /**
-     * Baja la base y su impuesto.
+     * Cambia la base y su impuesto.
+     *
+     * @param float $amount Negativo para bajarla
      */
-    public function discountBase(float $amount): void
+    public function adjustBase(float $amount): void
     {
         $name = $this->taxable()->name;
-        $this->bases[$name] = round($this->bases[$name] - $amount, 2);
-        $this->taxes[$name] = round($this->taxes[$name] - round($amount * $this->rates[$name] / 100, 2), 2);
+        $this->bases[$name] = round($this->bases[$name] + $amount, 2);
+        $this->taxes[$name] = round($this->taxes[$name] + round($amount * $this->rates[$name] / 100, 2), 2);
     }
 
     /**
@@ -72,11 +79,19 @@ final class Totals
     }
 
     /**
+     * Sube solo el importe por pagar.
+     */
+    public function chargePayable(float $amount): void
+    {
+        $this->charges = round($this->charges + $amount, 2);
+    }
+
+    /**
      * Importe por pagar.
      */
     public function payable(): float
     {
-        return round($this->value() + $this->taxes() - $this->discounts, 2);
+        return round($this->value() + $this->taxes() + $this->charges - $this->discounts, 2);
     }
 
     public function fill(Invoice|Note $document): void
@@ -93,6 +108,7 @@ final class Totals
             ->setIgv($this->tax(Operation::Gravada) ?? 0.0)
             ->setIcbper($this->icbper ?: null)
             ->setTotalImpuestos($this->taxes())
+            ->setOtrosCargos($this->charges ?: null)
             ->setTotal($this->payable());
         $document
             ->setValorVenta($this->value())
@@ -103,9 +119,9 @@ final class Totals
     }
 
     /**
-     * Las gratuitas no se cobran.
+     * Valor de venta. Las gratuitas no se cobran.
      */
-    private function value(): float
+    public function value(): float
     {
         return round(array_sum($this->bases) - $this->base(Operation::Gratuita), 2);
     }

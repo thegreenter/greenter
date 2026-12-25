@@ -14,15 +14,15 @@ flowchart TD
     D --> F
     E --> F
     F --> G["Se suman las líneas por tipo de operación"]
-    G --> J["Se resta el descuento global que baja el IGV"]
-    J --> H["Total = valor de venta + impuestos − los demás descuentos"]
+    G --> J["Se aplican el descuento y el cargo globales que cambian el IGV"]
+    J --> H["Total = valor de venta + impuestos − los demás descuentos + los demás cargos"]
     H --> I["Se escribe el total en letras"]
 ```
 
 ## 1. Cada línea
 
-Primero se multiplica el importe por la cantidad, se redondea a 2 decimales y se resta el descuento de la línea que baja el
-IGV, si lo tiene. Lo que sigue depende del importe indicado:
+Primero se multiplica el importe por la cantidad, se redondea a 2 decimales y se aplican el descuento y el
+cargo de la línea que cambian el IGV, si los tiene. Lo que sigue depende del importe indicado:
 
 | Importe indicado | Base (valor de venta) | IGV |
 |---|---|---|
@@ -71,18 +71,22 @@ S/ 1.99, con IGV:
 - El acumulado se lleva aparte para cada tipo de operación y tasa.
 - La base de una línea nunca es 0, porque SUNAT la rechaza: el mínimo es 0.01 y las siguientes lo compensan.
 
-## 3. Los descuentos
+## 3. Los descuentos y cargos
 
-Se indican como porcentaje o como monto. Lo que cambia es **en qué momento se restan**:
+Se indican como porcentaje o como monto. Un cargo funciona igual que un descuento, pero suma. Lo que
+cambia es **en qué momento se aplican**:
 
-| Descuento | Código | Se resta de | Efecto |
-|---|---|---|---|
-| De línea, baja el IGV | 00 | El importe de la línea, antes de separar la base y el IGV | Bajan la base y el IGV de la línea |
-| De línea, no baja el IGV | 01 | La base + IGV de la línea | Baja solo el total por pagar |
-| Global, baja el IGV | 02 | La suma de bases gravadas (o de IVAP) | Bajan esa suma y su IGV; las líneas no cambian |
-| Global, no baja el IGV | 03 | El total por pagar, ya con los otros descuentos | Baja solo el total por pagar |
+| Tipo | Descuento | Cargo | Se aplica a | Efecto |
+|---|---|---|---|---|
+| De línea, cambia el IGV | 00 | 47 | El importe de la línea, antes de separar la base y el IGV | Cambian la base y el IGV de la línea |
+| De línea, no cambia el IGV | 01 | 48 | La base + IGV de la línea | Cambia solo el total por pagar |
+| Global, cambia el IGV | 02 | 49 | La suma de bases gravadas (o de IVAP) | Cambian esa suma y su IGV; las líneas no cambian |
+| Global, no cambia el IGV | 03 | 50, y 45 (FISE) | El total por pagar, ya con los tres tipos anteriores | Cambia solo el total por pagar |
+| Recargo al consumo o propinas | | 46 | El valor de venta, sin IGV | Cambia solo el total por pagar |
 
-Ejemplo con los cuatro: un producto gravado de S/ 1180.00 y uno exonerado de S/ 500.00.
+Si hay un descuento y un cargo del mismo tipo, ambos se calculan sobre el mismo importe: el orden no importa.
+
+Ejemplo con los cuatro descuentos: un producto gravado de S/ 1180.00 y uno exonerado de S/ 500.00.
 
 | Paso | Cálculo | Resultado |
 |---|---|---|
@@ -95,19 +99,29 @@ Ejemplo con los cuatro: un producto gravado de S/ 1180.00 y uno exonerado de S/ 
 | Descuento 03 de S/ 20.00 | Se resta al final | |
 | **Importe total** | 1508.90 − 12.00 − 20.00 | **1476.90** |
 
-En las notas solo se usa el descuento 00, y se incluye en el valor unitario porque SUNAT no lee ahí los descuentos.
+Ejemplo con recargo al consumo de 10 %: dos menús de S/ 59.00, con IGV.
+
+| Paso | Cálculo | Resultado |
+|---|---|---|
+| Valor de venta | 118.00 ÷ 1.18 | 100.00 |
+| IGV | 118.00 − 100.00 | 18.00 |
+| Recargo al consumo | 100.00 × 10 % | 10.00 |
+| **Importe total** | 118.00 + 10.00 | **128.00** |
+
+SUNAT no lee los descuentos ni cargos de las notas. En ellas, el 00 y el 47 se incluyen en el valor unitario, y los demás
+cargos se indican sumados en un solo importe.
 
 ## 4. Los totales
 
 | Total | Cómo se obtiene |
 |---|---|
-| Gravadas, exoneradas, inafectas, exportación, IVAP y gratuitas | Suma de las bases de cada tipo, menos el descuento 02 en gravadas o IVAP |
-| IGV | Suma del IGV de las líneas gravadas, menos el IGV del descuento 02 |
+| Gravadas, exoneradas, inafectas, exportación, IVAP y gratuitas | Suma de las bases de cada tipo, con el descuento 02 y el cargo 49 en gravadas o IVAP |
+| IGV | Suma del IGV de las líneas gravadas, con el IGV del descuento 02 y el cargo 49 |
 | IGV de gratuitas | Suma aparte, solo informativa |
 | Total de impuestos | IGV + IVAP + ICBPER |
 | Valor de venta | Suma de los totales anteriores por tipo, **sin las gratuitas** |
 | Precio de venta | Valor de venta + total de impuestos |
-| Importe total | Precio de venta − descuentos 01 y 03 |
+| Importe total | Precio de venta − descuentos 01 y 03 + cargos 45, 46, 48 y 50 |
 
 El importe total se escribe en letras en la leyenda `1000`, salvo que el comprobante ya la tenga.
 
@@ -136,6 +150,6 @@ En letras: `SON DOSCIENTOS OCHENTA Y OCHO CON 10/100 SOLES`.
 
 ## Qué no se calcula
 
-Cargos, ISC, otros tributos, anticipos y redondeo del importe total. Si el comprobante los usa, el cálculo se
+ISC, otros tributos, anticipos y redondeo del importe total. Si el comprobante los usa, el cálculo se
 detiene con un error, para no emitir un total equivocado. La percepción, la detracción y las cuotas se asignan después, a
 partir del importe total.
