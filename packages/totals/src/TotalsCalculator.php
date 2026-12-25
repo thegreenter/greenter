@@ -31,7 +31,9 @@ final class TotalsCalculator
 
     private const LINE_RESULTS = ['valorVenta', 'baseIgv', 'igv', 'totalImpuestos'];
 
-    private const LINE_UNSUPPORTED = ['descuentos', 'cargos', 'baseIsc', 'isc', 'baseOtros', 'otrosTributos'];
+    private const LINE_UNSUPPORTED = [
+        'descuentos', 'cargos', 'sistemaIsc', 'porcentajeIsc', 'baseIsc', 'isc', 'porcentajeOtros', 'baseOtros', 'otrosTributos',
+    ];
 
     private const DOCUMENT_RESULTS = [
         'totalGravadas', 'totalInafectas', 'totalExoneradas', 'totalExportacion', 'totalGratuitas', 'igvGratuitas',
@@ -176,8 +178,15 @@ final class TotalsCalculator
         return [$source, $amounts[$source]];
     }
 
+    /**
+     * El modelo asigna un factorIcbper a todas las líneas: solo pagan las que indican icbper.
+     */
     private function icbperOf(SaleDetail $line, float $quantity): float
     {
+        if ($line->getIcbper() === null && $line->getFactorIcbper() !== (new SaleDetail())->getFactorIcbper()) {
+            throw new TotalsException('tiene factorIcbper pero falta icbper, el impuesto de toda la línea.');
+        }
+
         $icbper = (float)$line->getIcbper();
         $expected = round($quantity * (float)$line->getFactorIcbper(), 2);
         if ($icbper !== 0.0 && round($icbper, 2) !== $expected) {

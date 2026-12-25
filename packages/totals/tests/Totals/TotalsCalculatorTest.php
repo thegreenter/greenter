@@ -250,6 +250,10 @@ class TotalsCalculatorTest extends TestCase
             'tasa en exonerada' => [$line(['precioUnitario' => 1, 'afectacionIgv' => '20', 'porcentajeIgv' => 18]), 'no paga IGV'],
             'tasas distintas' => [$line(['precioUnitario' => 1, 'porcentajeIgv' => 10.5]), 'mismo porcentajeIgv: 18, 10.5'],
             'tasa cero' => [$line(['precioUnitario' => 1, 'porcentajeIgv' => 0]), 'porcentajeIgv debe ser mayor a 0'],
+            'isc' => [$line(['precioUnitario' => 1, 'sistemaIsc' => '01', 'porcentajeIsc' => 10]), 'Línea 2: usa sistemaIsc'],
+            'tasa isc' => [$line(['precioUnitario' => 1, 'porcentajeIsc' => 10]), 'Línea 2: usa porcentajeIsc'],
+            'otros tributos' => [$line(['precioUnitario' => 1, 'porcentajeOtros' => 10]), 'Línea 2: usa porcentajeOtros'],
+            'factor sin icbper' => [$line(['precioUnitario' => 1, 'factorIcbper' => 0.1]), 'Línea 2: tiene factorIcbper pero falta icbper'],
             'icbper' => [$line(['precioUnitario' => 1, 'cantidad' => 3, 'icbper' => 0.5]), 'cantidad por factorIcbper (1.5)'],
         ];
     }

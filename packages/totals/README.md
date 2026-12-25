@@ -47,6 +47,7 @@ Cantidad, afectación al IGV y **solo uno** de estos importes:
 - **Otra tasa de IGV:** `setPorcentajeIgv(10.5)` en todas las líneas gravadas; SUNAT no permite mezclar tasas. Por
   defecto es 18, y 4 en IVAP.
 - **Bolsas plásticas:** `setIcbper(1.50)`, el impuesto de toda la línea (cantidad por `factorIcbper`).
+  Sin `icbper` no se cobra: `factorIcbper` no basta, porque todas las líneas tienen 0.50 por defecto.
 
 ### Monto en letras
 
