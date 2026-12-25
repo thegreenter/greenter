@@ -40,14 +40,28 @@ Cantidad, afectación al IGV y **solo uno** de estos importes:
 
 | Campo | Cuándo |
 |---|---|
-| `precioUnitario` | El precio incluye IGV. El total es exactamente lo que paga el cliente |
-| `valorUnitario` | El precio no incluye IGV |
+| `precioUnitario` | El precio incluye IGV, e ISC si lo paga. El total es exactamente lo que paga el cliente |
+| `valorUnitario` | El precio no incluye IGV ni ISC |
 | `valorGratuito` | Operaciones gratuitas: valor referencial, sin IGV |
 
 - **Otra tasa de IGV:** `setPorcentajeIgv(10.5)` en todas las líneas gravadas; SUNAT no permite mezclar tasas. Por
   defecto es 18, y 4 en IVAP.
 - **Bolsas plásticas:** `setIcbper(1.50)`, el impuesto de toda la línea (cantidad por `factorIcbper`).
   Sin `icbper` no se cobra: `factorIcbper` no basta, porque todas las líneas tienen 0.50 por defecto.
+
+### ISC
+
+Según el sistema (catálogo 08), indicar en la línea `sistemaIsc` y:
+
+| Sistema | Qué indicar | Ejemplo |
+|---|---|---|
+| `01` Al valor | `porcentajeIsc` | `->setSistemaIsc('01')->setPorcentajeIsc(10)` |
+| `02` Monto fijo | `isc`: el monto fijo por la cantidad | `->setSistemaIsc('02')->setIsc(22.50)` |
+| `03` Precio de venta al público | `porcentajeIsc` y `baseIsc`: la base de toda la línea | `->setSistemaIsc('03')->setPorcentajeIsc(30)->setBaseIsc(180)` |
+
+- El calculador completa el resto, incluida la tasa equivalente que SUNAT exige en el monto fijo.
+- El descuento global `02` y los anticipos no bajan el ISC, porque SUNAT exige que sus líneas sumen el total.
+- Solo en operaciones gravadas, exoneradas o inafectas.
 
 ### Descuentos y cargos
 
@@ -109,7 +123,7 @@ AmountInWords::format(118.5, 'PEN'); // SON CIENTO DIECIOCHO CON 50/100 SOLES
 
 - **Percepción, detracción y cuotas:** asignarlas a la copia, a partir de su total.
 - **Las demás leyendas:** dependen de la operación. En IVAP, SUNAT observa el comprobante si falta la `2007`.
-- **ISC, otros tributos y redondeo:** aún no se calculan.
+- **Otros tributos y redondeo:** aún no se calculan.
 
 ## Cómo se calcula
 

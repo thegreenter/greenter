@@ -63,7 +63,7 @@ trait TotalsTestTrait
     /**
      * @return SaleDetail[]
      */
-    private static function randomLines(int $seed, int $count, string $source, bool $adjust = false): array
+    private static function randomLines(int $seed, int $count, string $source, bool $adjust = false, bool $isc = false): array
     {
         mt_srand($seed);
         $lines = [];
@@ -73,6 +73,9 @@ trait TotalsTestTrait
                 'cantidad' => [1, 2, 3, 0.75, 12][mt_rand(0, 4)],
                 'afectacionIgv' => ['10', '10', '20', '30'][mt_rand(0, 3)],
             ]);
+            if ($isc && $i % 4 > 0) {
+                $line->setSistemaIsc('01')->setPorcentajeIsc([10, 17, 0.5, 40][mt_rand(0, 3)]);
+            }
             if ($adjust && $i % 5 === 4) {
                 $line->setCargos([self::factor('47', mt_rand(1, 60) / 100)]);
             }

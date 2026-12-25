@@ -66,6 +66,15 @@ class TotalsBetaTest extends TestCase
                 'descuentos' => [self::factor('00', 1 / 3), self::monto('01', 50)],
                 'cargos' => [self::monto('47', 77.77), self::factor('48', 0.07)],
             ])]],
+            'isc al valor' => [self::randomLines(9, 200, 'precioUnitario', true, true)],
+            'isc al valor, sin IGV' => [self::randomLines(10, 200, 'valorUnitario', true, true)],
+            'isc fijo' => [[
+                self::line(['precioUnitario' => 6.5, 'cantidad' => 24, 'sistemaIsc' => '02', 'isc' => 35.77]),
+                self::line(['valorUnitario' => 3.99, 'cantidad' => 7, 'sistemaIsc' => '02', 'isc' => 15.75]),
+            ]],
+            'isc por precio al público' => [[
+                self::line(['precioUnitario' => 59.9, 'cantidad' => 3, 'sistemaIsc' => '03', 'porcentajeIsc' => 30, 'baseIsc' => 180]),
+            ]],
             'icbper' => [[self::line(['precioUnitario' => 0.2, 'cantidad' => 3, 'icbper' => 1.5])]],
         ];
     }
@@ -107,6 +116,7 @@ class TotalsBetaTest extends TestCase
             'todo pagado' => [[self::price(1999.99)], 1899.99],
             'exonerada' => [[self::price(500, '20')], 150],
             'inafecta' => [[self::price(500, '30')], 150],
+            'con isc' => [[self::line(['precioUnitario' => 1999.99, 'sistemaIsc' => '01', 'porcentajeIsc' => 10])], 333.33],
             'mixto con descuento' => [
                 [self::price(1999.99), self::price(500, '20')],
                 333.33,
@@ -142,7 +152,7 @@ class TotalsBetaTest extends TestCase
             ->setCodMotivo('01')
             ->setMotivo('ANULACION')
             ->setDocAfectado((new Document())->setTipo('01')->setNumero('F001-1'));
-        $lines = [...self::randomLines(3, 100, 'precioUnitario', true), self::free(10, '11')];
+        $lines = [...self::randomLines(3, 100, 'precioUnitario', true, true), self::free(10, '11')];
 
         $this->assertAccepted($this->complete($note, $lines)->setTipoDoc('07')->setOtrosCargos(150));
     }

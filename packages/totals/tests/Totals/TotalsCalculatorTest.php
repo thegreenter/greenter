@@ -381,6 +381,106 @@ class TotalsCalculatorTest extends TestCase
     }
 
     /**
+     * @dataProvider iscProvider
+     *
+     * @param array{float, float, float}        $isc     Base, tasa y monto
+     * @param array{float, float, float, float} $amounts Valor de venta, base IGV, IGV y total de impuestos
+     * @param array{float, float}               $units   Valor y precio unitario
+     */
+    public function testIsc(array $fields, array $isc, array $amounts, array $units, float $total): void
+    {
+        $result = $this->calculator->calculate(self::invoice([self::line($fields + ['cantidad' => 10])]));
+        $line = $result->getItems()[0];
+
+        $this->assertSame($isc, [$line->getBaseIsc(), $line->getPorcentajeIsc(), $line->getIsc()]);
+        $this->assertSame($amounts, [$line->getValorVenta(), $line->getBaseIgv(), $line->getIgv(), $line->getTotalImpuestos()]);
+        $this->assertSame($units, [$line->getValorUnitario(), $line->getPrecioUnitario()]);
+        $this->assertSame([$isc[0], $isc[2]], [$result->getBaseIsc(), $result->getIsc()]);
+        $this->assertSame([$amounts[3], $total], [$result->getTotalImpuestos(), $result->getTotal()]);
+    }
+
+    public function iscProvider(): array
+    {
+        $byValue = ['sistemaIsc' => '01', 'porcentajeIsc' => 10];
+        $fixed = ['sistemaIsc' => '02', 'isc' => 22.5];
+        $retail = ['sistemaIsc' => '03', 'porcentajeIsc' => 10, 'baseIsc' => 1500];
+
+        return [
+            'al valor, con valor' => [
+                $byValue + ['valorUnitario' => 100], [1000.0, 10.0, 100.0], [1000.0, 1100.0, 198.0, 298.0], [100.0, 129.8], 1298.0,
+            ],
+            'al valor, con precio' => [
+                $byValue + ['precioUnitario' => 129.8], [1000.0, 10.0, 100.0], [1000.0, 1100.0, 198.0, 298.0], [100.0, 129.8], 1298.0,
+            ],
+            'monto fijo, con valor' => [
+                $fixed + ['valorUnitario' => 100], [1000.0, 2.25, 22.5], [1000.0, 1022.5, 184.05, 206.55], [100.0, 120.655], 1206.55,
+            ],
+            'monto fijo, con precio' => [
+                $fixed + ['precioUnitario' => 120.655], [1000.0, 2.25, 22.5], [1000.0, 1022.5, 184.05, 206.55], [100.0, 120.655], 1206.55,
+            ],
+            'precio al público, con valor' => [
+                $retail + ['valorUnitario' => 100], [1500.0, 10.0, 150.0], [1000.0, 1150.0, 207.0, 357.0], [100.0, 135.7], 1357.0,
+            ],
+            'precio al público, con precio' => [
+                $retail + ['precioUnitario' => 135.7], [1500.0, 10.0, 150.0], [1000.0, 1150.0, 207.0, 357.0], [100.0, 135.7], 1357.0,
+            ],
+            'exonerada' => [
+                $byValue + ['precioUnitario' => 110, 'afectacionIgv' => '20'],
+                [1000.0, 10.0, 100.0], [1000.0, 1100.0, 0.0, 100.0], [100.0, 110.0], 1100.0,
+            ],
+            'con descuento, con precio' => [
+                $byValue + ['precioUnitario' => 129.8, 'descuentos' => [self::factor('00', 0.1)]],
+                [900.0, 10.0, 90.0], [900.0, 990.0, 178.2, 268.2], [100.0, 116.82], 1168.2,
+            ],
+        ];
+    }
+
+    /**
+     * El ejemplo del ISC de `docs/calculo.md`.
+     */
+    public function testDocumentedIsc(): void
+    {
+        $line = self::line(['precioUnitario' => 649, 'sistemaIsc' => '01', 'porcentajeIsc' => 10]);
+
+        $result = $this->calculator->calculate(self::invoice([$line]));
+
+        $this->assertSame([500.0, 50.0, 99.0], [$result->getTotalGravadas(), $result->getIsc(), $result->getIgv()]);
+        $this->assertSame([149.0, 649.0], [$result->getTotalImpuestos(), $result->getTotal()]);
+    }
+
+    /**
+     * El descuento global y los anticipos no bajan el ISC.
+     */
+    public function testIscWithGlobals(): void
+    {
+        $line = self::line(['valorUnitario' => 1000, 'sistemaIsc' => '01', 'porcentajeIsc' => 10]);
+        $invoice = self::invoice([$line])->setDescuentos([self::factor('02', 0.1)])->setAnticipos([self::prepayment(590)]);
+
+        $result = $this->calculator->calculate($invoice);
+
+        $this->assertSame([1000.0, 100.0], [$result->getBaseIsc(), $result->getIsc()]);
+        $this->assertSame([400.0, 90.0, 190.0], [$result->getTotalGravadas(), $result->getIgv(), $result->getTotalImpuestos()]);
+        $this->assertSame([900.0, 1180.0, 590.0], [$result->getValorVenta(), $result->getPrecioVenta(), $result->getTotal()]);
+    }
+
+    /**
+     * Con precio, el cliente paga exactamente la suma de las líneas.
+     */
+    public function testRandomIsc(): void
+    {
+        $lines = self::randomLines(8, 400, 'precioUnitario', false, true);
+        $expected = array_sum(array_map(static fn (SaleDetail $line) => round($line->getPrecioUnitario() * $line->getCantidad(), 2), $lines));
+
+        $result = $this->calculator->calculate(self::invoice($lines));
+
+        $this->assertEqualsWithDelta($expected, $result->getTotal(), 0.001);
+        foreach ($result->getItems() as $line) {
+            $this->assertEqualsWithDelta($line->getBaseIgv(), $line->getValorVenta() + $line->getIsc(), 0.001);
+            $this->assertEqualsWithDelta((float)$line->getBaseIsc() * (float)$line->getPorcentajeIsc() / 100, (float)$line->getIsc(), 0.02);
+        }
+    }
+
+    /**
      * @dataProvider prepaymentProvider
      *
      * @param array{string, float} $discount Código y monto del descuento generado
@@ -655,8 +755,20 @@ class TotalsCalculatorTest extends TestCase
             'tasa en exonerada' => [$line(['precioUnitario' => 1, 'afectacionIgv' => '20', 'porcentajeIgv' => 18]), 'no paga IGV'],
             'tasas distintas' => [$line(['precioUnitario' => 1, 'porcentajeIgv' => 10.5]), 'mismo porcentajeIgv: 18, 10.5'],
             'tasa cero' => [$line(['precioUnitario' => 1, 'porcentajeIgv' => 0]), 'porcentajeIgv debe ser mayor a 0'],
-            'isc' => [$line(['precioUnitario' => 1, 'sistemaIsc' => '01', 'porcentajeIsc' => 10]), 'Línea 2: usa sistemaIsc'],
-            'tasa isc' => [$line(['precioUnitario' => 1, 'porcentajeIsc' => 10]), 'Línea 2: usa porcentajeIsc'],
+            'isc sin sistema' => [$line(['precioUnitario' => 1, 'porcentajeIsc' => 10]), 'Línea 2: sistemaIsc debe ser 01, 02 o 03'],
+            'isc sin tasa' => [$line(['precioUnitario' => 1, 'sistemaIsc' => '01']), 'en el ISC 01 indicar solo porcentajeIsc'],
+            'isc fijo con tasa' => [
+                $line(['precioUnitario' => 1, 'sistemaIsc' => '02', 'porcentajeIsc' => 10, 'isc' => 1]), 'en el ISC 02 indicar solo isc',
+            ],
+            'isc sin base' => [
+                $line(['precioUnitario' => 1, 'sistemaIsc' => '03', 'porcentajeIsc' => 10]), 'indicar solo porcentajeIsc y baseIsc',
+            ],
+            'isc negativo' => [$line(['precioUnitario' => 1, 'sistemaIsc' => '01', 'porcentajeIsc' => -1]), 'mayor a cero'],
+            'isc mayor al precio' => [$line(['precioUnitario' => 1, 'sistemaIsc' => '02', 'isc' => 0.85]), 'el ISC debe ser menor al importe'],
+            'isc en gratuita' => [
+                $line(['valorGratuito' => 1, 'afectacionIgv' => '11', 'sistemaIsc' => '01', 'porcentajeIsc' => 10]), 'el ISC solo se calcula en',
+            ],
+            'isc del documento' => [self::invoice([self::price(1)])->setIsc(1), 'El documento ya tiene isc'],
             'otros tributos' => [$line(['precioUnitario' => 1, 'porcentajeOtros' => 10]), 'Línea 2: usa porcentajeOtros'],
             'factor sin icbper' => [$line(['precioUnitario' => 1, 'factorIcbper' => 0.1]), 'Línea 2: tiene factorIcbper pero falta icbper'],
             'icbper' => [$line(['precioUnitario' => 1, 'cantidad' => 3, 'icbper' => 0.5]), 'cantidad por factorIcbper (1.5)'],

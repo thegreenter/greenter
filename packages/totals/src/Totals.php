@@ -30,6 +30,8 @@ final class Totals
     private array $rates = [];
 
     private float $icbper = 0.0;
+    private float $baseIsc = 0.0;
+    private float $isc = 0.0;
 
     /**
      * Descuentos que no bajan el IGV.
@@ -60,6 +62,12 @@ final class Totals
         $this->bases[$name] = round(($this->bases[$name] ?? 0) + $base, 2);
         $this->taxes[$name] = round(($this->taxes[$name] ?? 0) + $tax, 2);
         $this->icbper = round($this->icbper + $icbper, 2);
+    }
+
+    public function addIsc(float $base, float $amount): void
+    {
+        $this->baseIsc = round($this->baseIsc + $base, 2);
+        $this->isc = round($this->isc + $amount, 2);
     }
 
     /**
@@ -157,6 +165,8 @@ final class Totals
             ->setBaseIvap($this->unpaidBase(Operation::Ivap))
             ->setIvap($this->unpaidTax(Operation::Ivap))
             ->setIgv($this->unpaidTax(Operation::Gravada) ?? 0.0)
+            ->setBaseIsc($this->baseIsc ?: null)
+            ->setIsc($this->isc ?: null)
             ->setIcbper($this->icbper ?: null)
             ->setTotalImpuestos(round($this->taxes() - array_sum($this->prepaidTaxes), 2))
             ->setOtrosCargos($this->charges ?: null)
@@ -179,7 +189,7 @@ final class Totals
 
     private function taxes(): float
     {
-        return round($this->tax(Operation::Gravada) + $this->tax(Operation::Ivap) + $this->icbper, 2);
+        return round($this->tax(Operation::Gravada) + $this->tax(Operation::Ivap) + $this->isc + $this->icbper, 2);
     }
 
     private function taxable(): Operation

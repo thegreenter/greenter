@@ -20,6 +20,8 @@ use Greenter\Model\Sale\SaleDetail;
  *
  * Opcionales: `porcentajeIgv` (por defecto 18, o 4 en IVAP) e `icbper`, el impuesto a las bolsas de toda la línea.
  *
+ * ISC, según `sistemaIsc`: 01 con `porcentajeIsc`, 02 con `isc`, o 03 con `porcentajeIsc` y `baseIsc`.
+ *
  * Descuentos y cargos, con `factor` o `monto` (catálogo 53):
  * - En las líneas: 00 y 01, 47 y 48.
  * - En la factura o boleta: 02 y 03, 45, 46, 49 y 50. En las notas, solo `otrosCargos`.
@@ -37,18 +39,16 @@ final class TotalsCalculator
 
     private const LINE_RESULTS = ['valorVenta', 'baseIgv', 'igv', 'totalImpuestos'];
 
-    private const LINE_UNSUPPORTED = [
-        'sistemaIsc', 'porcentajeIsc', 'baseIsc', 'isc', 'porcentajeOtros', 'baseOtros', 'otrosTributos',
-    ];
+    private const LINE_UNSUPPORTED = ['porcentajeOtros', 'baseOtros', 'otrosTributos'];
 
     private const DOCUMENT_RESULTS = [
         'totalGravadas', 'totalInafectas', 'totalExoneradas', 'totalExportacion', 'totalGratuitas', 'igvGratuitas',
-        'igv', 'baseIvap', 'ivap', 'icbper', 'totalImpuestos', 'valorVenta', 'precioVenta', 'otrosDescuentos', 'totalAnticipos',
+        'igv', 'baseIsc', 'isc', 'baseIvap', 'ivap', 'icbper', 'totalImpuestos', 'valorVenta', 'precioVenta', 'otrosDescuentos', 'totalAnticipos',
         'total',
     ];
 
     private const DOCUMENT_UNSUPPORTED = [
-        'baseIsc', 'isc', 'baseOtros', 'otrosTributos', 'redondeo',
+        'baseOtros', 'otrosTributos', 'redondeo',
     ];
 
     /**
@@ -148,6 +148,7 @@ final class TotalsCalculator
         $operation = Operation::fromCode($code, !empty($line->getValorGratuito()));
         $rate = $this->rateOf($line, $code);
         [$source, $amount] = $this->amountOf($line, $operation);
+        $isc = Isc::fromLine($line, $operation);
         $adjustments = new LineAdjustments($line, $operation, $isNote);
         $total = round($amount * $quantity, 2);
         if ($total < 0.01) {
@@ -156,24 +157,35 @@ final class TotalsCalculator
         $total = $adjustments->adjust($total);
 
         $group = $groups[$operation->name.$rate] ??= new RoundingGroup($rate);
-        [$base, $tax] = $source === 'precioUnitario' ? $group->fromTotal($total) : $group->fromBase($total);
+        if ($source === 'precioUnitario') {
+            [$taxable, $tax] = $group->fromTotal($total);
+            $base = $isc->valueOf($taxable);
+        } else {
+            $base = $total;
+            [$taxable, $tax] = $group->fromBase(round($base + $isc->fromValue($base), 2));
+        }
+        $iscAmount = round($taxable - $base, 2);
         $icbper = $this->icbperOf($line, $quantity);
 
-        $factor = 1 + $rate / 100;
+        $igvFactor = 1 + $rate / 100;
+        $factor = $igvFactor * $isc->factor();
+        $unitIsc = $isc->fixed() / $quantity;
         match ($source) {
-            'precioUnitario' => $line->setValorUnitario(round($amount / $factor, self::PRICE_DECIMALS)),
-            'valorUnitario' => $line->setPrecioUnitario(round($amount * $factor, self::PRICE_DECIMALS)),
+            'precioUnitario' => $line->setValorUnitario(round($amount / $factor - $unitIsc, self::PRICE_DECIMALS)),
+            'valorUnitario' => $line->setPrecioUnitario(round($amount * $factor + $unitIsc * $igvFactor, self::PRICE_DECIMALS)),
             default => $line->setValorUnitario(0)->setPrecioUnitario(0),
         };
         $sums->add($operation, $rate, $base, $tax, $icbper);
-        $adjustments->apply($base, $tax, $source === 'precioUnitario' ? $factor : 1, $sums);
+        $isc->fill($line, $base, $iscAmount);
+        $sums->addIsc((float)$line->getBaseIsc(), $iscAmount);
+        $adjustments->apply($base, round($iscAmount + $tax, 2), $source === 'precioUnitario' ? $factor : 1, $sums);
 
         return $line
             ->setPorcentajeIgv($rate)
             ->setValorVenta($base)
-            ->setBaseIgv($base)
+            ->setBaseIgv($taxable)
             ->setIgv($tax)
-            ->setTotalImpuestos(round($tax + $icbper, 2));
+            ->setTotalImpuestos(round($iscAmount + $tax + $icbper, 2));
     }
 
     private function rateOf(SaleDetail $line, string $code): float

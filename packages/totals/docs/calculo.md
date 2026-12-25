@@ -50,6 +50,28 @@ gratuita, el precio y el valor unitario son 0.
 El **ICBPER** (bolsas plásticas) es la cantidad × 0.50. No forma parte de la base ni del IGV: se suma a los impuestos de la
 línea.
 
+### Si la línea paga ISC
+
+El IGV se calcula sobre el valor de venta **más el ISC**. El importe del ISC depende de su sistema:
+
+| Sistema | ISC de la línea |
+|---|---|
+| 01, al valor | Valor de venta × tasa del ISC |
+| 02, monto fijo | El monto fijo indicado para la línea |
+| 03, precio de venta al público | Base indicada × tasa del ISC |
+
+Si se indica el precio, ya incluye ambos impuestos: primero se separa el IGV y luego el ISC. Ejemplo con un producto de
+S/ 649.00 e ISC de 10 % al valor:
+
+| Paso | Cálculo | Resultado |
+|---|---|---|
+| Base del IGV | 649.00 ÷ 1.18 | 550.00 |
+| IGV | 649.00 − 550.00 | 99.00 |
+| Valor de venta | 550.00 ÷ 1.10 | 500.00 |
+| ISC | 550.00 − 500.00 | 50.00 |
+
+El descuento global 02 y los anticipos no bajan el ISC.
+
 ## 2. El redondeo
 
 Al redondear cada línea por separado se pierden o ganan fracciones de céntimo. En un comprobante con muchas líneas se
@@ -139,7 +161,8 @@ Ejemplo: una venta gravada de S/ 2360.00, con un anticipo de S/ 1180.00.
 | Gravadas, exoneradas, inafectas, exportación, IVAP y gratuitas | Suma de las bases de cada tipo, con el descuento 02 y el cargo 49 en gravadas o IVAP, y sin los anticipos (salvo exportación) |
 | IGV | Suma del IGV de las líneas gravadas, con el IGV del descuento 02 y el cargo 49, y sin el de los anticipos |
 | IGV de gratuitas | Suma aparte, solo informativa |
-| Total de impuestos | IGV + IVAP + ICBPER |
+| ISC | Suma del ISC de las líneas |
+| Total de impuestos | IGV + IVAP + ISC + ICBPER |
 | Valor de venta | Suma de los tipos anteriores, **sin las gratuitas** y sin restar los anticipos |
 | Precio de venta | Valor de venta + impuestos, sin restar los anticipos |
 | Importe total | Precio de venta − descuentos 01 y 03 + cargos 45, 46, 48 y 50 − anticipos |
@@ -171,6 +194,6 @@ En letras: `SON DOSCIENTOS OCHENTA Y OCHO CON 10/100 SOLES`.
 
 ## Qué no se calcula
 
-ISC, otros tributos y redondeo del importe total. Si el comprobante los usa, el cálculo se
+Otros tributos y redondeo del importe total. Si el comprobante los usa, el cálculo se
 detiene con un error, para no emitir un total equivocado. La percepción, la detracción y las cuotas se asignan después, a
 partir del importe total.
