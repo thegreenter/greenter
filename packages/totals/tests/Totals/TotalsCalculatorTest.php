@@ -96,6 +96,29 @@ class TotalsCalculatorTest extends TestCase
         $this->assertSame([0.09, 1.59], [$bag->getIgv(), $bag->getTotalImpuestos()]);
     }
 
+    /**
+     * Los ejemplos de `docs/calculo.md`.
+     */
+    public function testDocumentedExamples(): void
+    {
+        $rounding = $this->calculator->calculate(self::invoice([self::price(1.99), self::price(1.99), self::price(1.99)]));
+        $complete = $this->calculator->calculate(self::invoice([
+            self::price(118, '10', 2),
+            self::price(50, '20'),
+            self::free(10, '11'),
+            self::line(['precioUnitario' => 0.2, 'cantidad' => 3, 'icbper' => 1.5]),
+        ]));
+
+        $amounts = static fn (SaleDetail $line): array => [$line->getValorVenta(), $line->getIgv()];
+        $this->assertSame([[1.69, 0.3], [1.68, 0.31], [1.69, 0.3]], array_map($amounts, $rounding->getItems()));
+        $this->assertSame([5.06, 0.91, 5.97], [$rounding->getValorVenta(), $rounding->getIgv(), $rounding->getTotal()]);
+        $this->assertSame([[200.0, 36.0], [50.0, 0.0], [10.0, 1.8], [0.51, 0.09]], array_map($amounts, $complete->getItems()));
+        $this->assertSame([200.51, 36.09, 1.8], [$complete->getTotalGravadas(), $complete->getIgv(), $complete->getIgvGratuitas()]);
+        $this->assertSame([37.59, 250.51], [$complete->getTotalImpuestos(), $complete->getValorVenta()]);
+        $this->assertSame(288.1, $complete->getTotal());
+        $this->assertSame('SON DOSCIENTOS OCHENTA Y OCHO CON 10/100 SOLES', $complete->getLeyendas()[0]->getValor());
+    }
+
     public function testFreeIvapAndExport(): void
     {
         $invoice = $this->calculator->calculate(self::invoice([self::free(100, '17'), self::free(10, '40')]));

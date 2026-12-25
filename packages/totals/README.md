@@ -64,6 +64,11 @@ AmountInWords::format(118.5, 'PEN'); // SON CIENTO DIECIOCHO CON 50/100 SOLES
 - **Las demás leyendas:** dependen de la operación. En IVAP, SUNAT observa el comprobante si falta la `2007`.
 - **Descuentos, cargos, ISC, otros tributos, anticipos y redondeo:** aún no se calculan.
 
+## Cómo se calcula
+
+[Explicación del cálculo](https://github.com/thegreenter/greenter/blob/master/packages/totals/docs/calculo.md), sin código:
+diagrama, reglas por tipo de operación y un ejemplo completo.
+
 ## Redondeo
 
 Las líneas siempre suman los totales del comprobante. Para lograrlo, el redondeo se reparte entre ellas, y dos líneas
