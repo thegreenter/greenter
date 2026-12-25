@@ -11,7 +11,8 @@ Los cambios notables de cada lanzamiento serán documentados en este archivo.
 - API GRE: el rechazo de las credenciales al obtener el token (HTTP 400 `access_denied`) se informa con el código `0102`, igual que un HTTP 401 (antes `API`). Los errores `API` incluyen el código HTTP en `Error::getHttpStatus()`.
 - `ApiFactory::discardToken()` descarta el token guardado.
 - `greenter/cpe`: `Sunat::ose()` envía los comprobantes a un OSE, y `Connection` configura los tiempos de espera y las CA de confianza.
-- `greenter/ws`: `SoapClient::setTimeout()` limita la espera de la respuesta (`connection_timeout` solo limita la conexión).
+- `greenter/ws`: `SoapClient::setTimeout()` limita la espera de la respuesta (`connection_timeout` solo limita la conexión), también en una conexión ya abierta por una llamada anterior.
+- Rendimiento: documentar la reutilización de la conexión con SUNAT al enviar varios comprobantes (README de `greenter/ws` y `greenter/cpe`).
 - `greenter/ws`: `SummarySender` devuelve un error si la respuesta no incluye el ticket (antes `success` con ticket vacío).
 - `greenter/cpe`: `Sunat::cdr()` recupera el resultado de una factura o nota ya enviada (solo producción) y el tipo de error `NotFound` indica que SUNAT no la tiene registrada.
 - `ConsultCdrService`: una respuesta sin estado lanza `InvalidServiceResponseException`, igual que `ExtService`, y `statusMessage` es opcional (como indica el WSDL).
