@@ -8,7 +8,7 @@ use Greenter\Model\Sale\Invoice;
 use Greenter\Model\Sale\Note;
 
 /**
- * Suma de las líneas por tipo de operación.
+ * Suma de las líneas por tipo de operación, menos los descuentos globales.
  *
  * @internal
  */
@@ -24,25 +24,63 @@ final class Totals
      */
     private array $taxes = [];
 
+    /**
+     * @var array<string, float>
+     */
+    private array $rates = [];
+
     private float $icbper = 0.0;
 
-    public function add(Operation $operation, float $base, float $tax, float $icbper): void
+    /**
+     * Descuentos que no bajan el IGV.
+     */
+    private float $discounts = 0.0;
+
+    public function add(Operation $operation, float $rate, float $base, float $tax, float $icbper): void
     {
         $name = $operation->name;
+        $this->rates[$name] = $rate;
         $this->bases[$name] = round(($this->bases[$name] ?? 0) + $base, 2);
         $this->taxes[$name] = round(($this->taxes[$name] ?? 0) + $tax, 2);
         $this->icbper = round($this->icbper + $icbper, 2);
     }
 
+    /**
+     * Base que paga IGV o IVAP, 0 si no hay. SUNAT no permite mezclarlos (2644).
+     */
+    public function taxableBase(): float
+    {
+        return $this->base($this->taxable()) ?? 0.0;
+    }
+
+    /**
+     * Baja la base y su impuesto.
+     */
+    public function discountBase(float $amount): void
+    {
+        $name = $this->taxable()->name;
+        $this->bases[$name] = round($this->bases[$name] - $amount, 2);
+        $this->taxes[$name] = round($this->taxes[$name] - round($amount * $this->rates[$name] / 100, 2), 2);
+    }
+
+    /**
+     * Baja solo el importe por pagar.
+     */
+    public function discountPayable(float $amount): void
+    {
+        $this->discounts = round($this->discounts + $amount, 2);
+    }
+
+    /**
+     * Importe por pagar.
+     */
+    public function payable(): float
+    {
+        return round($this->value() + $this->taxes() - $this->discounts, 2);
+    }
+
     public function fill(Invoice|Note $document): void
     {
-        $igv = $this->tax(Operation::Gravada) ?? 0.0;
-        $ivap = $this->tax(Operation::Ivap);
-        $taxes = round($igv + $ivap + $this->icbper, 2);
-        // Las gratuitas no se cobran.
-        $value = round(array_sum($this->bases) - $this->base(Operation::Gratuita), 2);
-        $total = round($value + $taxes, 2);
-
         $document
             ->setTotalGravadas($this->base(Operation::Gravada))
             ->setTotalExoneradas($this->base(Operation::Exonerada))
@@ -51,14 +89,35 @@ final class Totals
             ->setTotalGratuitas($this->base(Operation::Gratuita))
             ->setIgvGratuitas($this->tax(Operation::Gratuita))
             ->setBaseIvap($this->base(Operation::Ivap))
-            ->setIvap($ivap)
-            ->setIgv($igv)
+            ->setIvap($this->tax(Operation::Ivap))
+            ->setIgv($this->tax(Operation::Gravada) ?? 0.0)
             ->setIcbper($this->icbper ?: null)
-            ->setTotalImpuestos($taxes)
-            ->setTotal($total);
+            ->setTotalImpuestos($this->taxes())
+            ->setTotal($this->payable());
         $document
-            ->setValorVenta($value)
-            ->setPrecioVenta($total);
+            ->setValorVenta($this->value())
+            ->setPrecioVenta(round($this->value() + $this->taxes(), 2));
+        if ($document instanceof Invoice) {
+            $document->setOtrosDescuentos($this->discounts ?: null);
+        }
+    }
+
+    /**
+     * Las gratuitas no se cobran.
+     */
+    private function value(): float
+    {
+        return round(array_sum($this->bases) - $this->base(Operation::Gratuita), 2);
+    }
+
+    private function taxes(): float
+    {
+        return round($this->tax(Operation::Gravada) + $this->tax(Operation::Ivap) + $this->icbper, 2);
+    }
+
+    private function taxable(): Operation
+    {
+        return isset($this->bases[Operation::Gravada->name]) ? Operation::Gravada : Operation::Ivap;
     }
 
     private function base(Operation $operation): ?float

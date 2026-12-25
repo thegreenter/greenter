@@ -49,6 +49,28 @@ Cantidad, afectación al IGV y **solo uno** de estos importes:
 - **Bolsas plásticas:** `setIcbper(1.50)`, el impuesto de toda la línea (cantidad por `factorIcbper`).
   Sin `icbper` no se cobra: `factorIcbper` no basta, porque todas las líneas tienen 0.50 por defecto.
 
+### Descuentos
+
+Con `factor` o `monto`, el calculador completa el resto:
+
+```php
+use Greenter\Model\Sale\Charge;
+
+$linea->setDescuentos([(new Charge())->setCodigo('00')->setFactor(0.10)]); // 10 % en la línea
+$factura->setDescuentos([(new Charge())->setCodigo('03')->setMonto(20)]);  // S/ 20 menos por pagar
+```
+
+| Código | Dónde | ¿Baja el IGV? | El monto se indica |
+|---|---|---|---|
+| `00` | Línea | Sí | Igual que el importe de la línea: con IGV si usa `precioUnitario` |
+| `01` | Línea | No | Con IGV |
+| `02` | Factura o boleta, solo si hay líneas gravadas o de IVAP | Sí, solo de esas líneas | Sin IGV |
+| `03` | Factura o boleta | No | Con IGV |
+
+- El monto es de toda la línea, no de cada unidad.
+- En la copia, `precioUnitario` ya tiene los descuentos de la línea y `valorUnitario` no, como exige SUNAT.
+- En las notas solo se admite el `00`. SUNAT no lee ahí los descuentos, así que se resta del valor unitario.
+
 ### Monto en letras
 
 `calculate()` añade la leyenda `1000` con el total en letras, según la moneda del documento. Si ya la tiene, no la cambia.
@@ -62,7 +84,7 @@ AmountInWords::format(118.5, 'PEN'); // SON CIENTO DIECIOCHO CON 50/100 SOLES
 
 - **Percepción, detracción y cuotas:** asignarlas a la copia, a partir de su total.
 - **Las demás leyendas:** dependen de la operación. En IVAP, SUNAT observa el comprobante si falta la `2007`.
-- **Descuentos, cargos, ISC, otros tributos, anticipos y redondeo:** aún no se calculan.
+- **Cargos, ISC, otros tributos, anticipos y redondeo:** aún no se calculan.
 
 ## Cómo se calcula
 

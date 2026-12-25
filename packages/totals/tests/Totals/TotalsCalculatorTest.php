@@ -119,6 +119,21 @@ class TotalsCalculatorTest extends TestCase
         $this->assertSame('SON DOSCIENTOS OCHENTA Y OCHO CON 10/100 SOLES', $complete->getLeyendas()[0]->getValor());
     }
 
+    /**
+     * El ejemplo de descuentos de `docs/calculo.md`.
+     */
+    public function testDocumentedDiscounts(): void
+    {
+        $line = self::line(['precioUnitario' => 1180, 'descuentos' => [self::factor('00', 0.1), self::monto('01', 12)]]);
+        $invoice = self::invoice([$line, self::price(500, '20')])->setDescuentos([self::factor('02', 0.05), self::monto('03', 20)]);
+
+        $result = $this->calculator->calculate($invoice);
+
+        $this->assertSame([900.0, 162.0], [$result->getItems()[0]->getValorVenta(), $result->getItems()[0]->getIgv()]);
+        $this->assertSame([855.0, 153.9, 1355.0], [$result->getTotalGravadas(), $result->getIgv(), $result->getValorVenta()]);
+        $this->assertSame([1508.9, 32.0, 1476.9], [$result->getPrecioVenta(), $result->getOtrosDescuentos(), $result->getTotal()]);
+    }
+
     public function testFreeIvapAndExport(): void
     {
         $invoice = $this->calculator->calculate(self::invoice([self::free(100, '17'), self::free(10, '40')]));
@@ -218,6 +233,130 @@ class TotalsCalculatorTest extends TestCase
         $this->assertNull($line->getValorVenta());
     }
 
+    /**
+     * @dataProvider lineDiscountProvider
+     *
+     * @param float[]                       $amounts Valor de venta, IGV, valor unitario y precio unitario
+     * @param array{?float, float, float}[] $charges Factor, base y monto
+     */
+    public function testLineDiscounts(array $fields, array $amounts, array $charges, float $total, ?float $others): void
+    {
+        $result = $this->calculator->calculate(self::invoice([self::line($fields)]));
+        $line = $result->getItems()[0];
+
+        $this->assertSame($amounts, [$line->getValorVenta(), $line->getIgv(), $line->getValorUnitario(), $line->getPrecioUnitario()]);
+        $this->assertSame($charges, self::charges($line->getDescuentos()));
+        $this->assertSame($total, $result->getTotal());
+        $this->assertSame($others, $result->getOtrosDescuentos());
+    }
+
+    public function lineDiscountProvider(): array
+    {
+        $price = ['precioUnitario' => 118, 'cantidad' => 2];
+        $value = ['valorUnitario' => 100, 'cantidad' => 2];
+
+        return [
+            'precio, factor' => [
+                $price + ['descuentos' => [self::factor('00', 0.1)]], [180.0, 32.4, 100.0, 106.2], [[0.1, 200.0, 20.0]], 212.4, null,
+            ],
+            'precio, monto con IGV' => [
+                $price + ['descuentos' => [self::monto('00', 23.6)]], [180.0, 32.4, 100.0, 106.2], [[null, 200.0, 20.0]], 212.4, null,
+            ],
+            'valor, monto sin IGV' => [
+                $value + ['descuentos' => [self::monto('00', 20)]], [180.0, 32.4, 100.0, 106.2], [[null, 200.0, 20.0]], 212.4, null,
+            ],
+            'factor de 5 decimales' => [
+                $value + ['descuentos' => [self::factor('00', 1 / 3)]], [133.33, 24.0, 100.0, 78.665], [[0.33333, 200.0, 66.67]], 157.33, null,
+            ],
+            'no baja el IGV' => [
+                $price + ['descuentos' => [self::monto('01', 10)]], [200.0, 36.0, 100.0, 113.0], [[null, 236.0, 10.0]], 226.0, 10.0,
+            ],
+            'ambos' => [
+                $price + ['descuentos' => [self::factor('00', 0.1), self::factor('01', 0.5)]],
+                [180.0, 32.4, 100.0, 53.1], [[0.1, 200.0, 20.0], [0.5, 212.4, 106.2]], 106.2, 106.2,
+            ],
+        ];
+    }
+
+    public function testGlobalDiscounts(): void
+    {
+        $charges = [self::factor('02', 0.1), self::monto('03', 20)];
+        $invoice = self::invoice([self::price(1180), self::price(500, '20')])->setDescuentos($charges);
+
+        $result = $this->calculator->calculate($invoice);
+
+        $this->assertSame([900.0, 500.0, 162.0], [$result->getTotalGravadas(), $result->getTotalExoneradas(), $result->getIgv()]);
+        $this->assertSame([1400.0, 1562.0], [$result->getValorVenta(), $result->getPrecioVenta()]);
+        $this->assertSame([20.0, 1542.0], [$result->getOtrosDescuentos(), $result->getTotal()]);
+        $this->assertSame([[0.1, 1000.0, 100.0], [null, 1562.0, 20.0]], self::charges($result->getDescuentos()));
+        $this->assertNull($charges[0]->getMonto());
+        $this->assertSame([1000.0, 180.0], [$result->getItems()[0]->getValorVenta(), $result->getItems()[0]->getIgv()]);
+    }
+
+    public function testGlobalDiscountOnIvap(): void
+    {
+        $invoice = self::invoice([self::price(1040, '17')])->setDescuentos([self::factor('02', 0.1)]);
+
+        $result = $this->calculator->calculate($invoice);
+
+        $this->assertSame([900.0, 36.0, 936.0], [$result->getBaseIvap(), $result->getIvap(), $result->getTotal()]);
+    }
+
+    public function testNoteDiscount(): void
+    {
+        $line = self::line(['precioUnitario' => 118, 'cantidad' => 2, 'descuentos' => [self::factor('00', 0.1)]]);
+        $note = new Note();
+        $note->setMoneda('PEN')->setItems([$line]);
+
+        $result = $this->calculator->calculate($note);
+        $line = $result->getItems()[0];
+
+        $this->assertSame([90.0, 106.2, 180.0], [$line->getValorUnitario(), $line->getPrecioUnitario(), $line->getValorVenta()]);
+        $this->assertNull($line->getDescuentos());
+        $this->assertSame(212.4, $result->getTotal());
+    }
+
+    public function testNoteRejectsDiscountAfterTax(): void
+    {
+        $note = new Note();
+        $note->setMoneda('PEN')->setItems([self::line(['precioUnitario' => 118, 'descuentos' => [self::monto('01', 1)]])]);
+
+        $this->expectException(TotalsException::class);
+        $this->expectExceptionMessage('Línea 1: SUNAT no admite el descuento 01 en las notas, usar 00.');
+        $this->calculator->calculate($note);
+    }
+
+    /**
+     * Las líneas suman los totales, también con descuentos.
+     */
+    public function testRandomDiscounts(): void
+    {
+        foreach (['precioUnitario', 'valorUnitario'] as $source) {
+            $result = $this->calculator->calculate(self::invoice(self::randomLines(7, 500, $source, true)));
+            $value = $taxes = 0.0;
+            foreach ($result->getItems() as $line) {
+                $value += $line->getValorVenta();
+                $taxes += $line->getIgv();
+                $charge = $line->getDescuentos()[0] ?? null;
+                if ($charge) {
+                    $this->assertEqualsWithDelta($charge->getBase() * $charge->getFactor(), $charge->getMonto(), 0.03);
+                }
+            }
+            $this->assertEqualsWithDelta($result->getValorVenta(), $value, 0.001);
+            $this->assertEqualsWithDelta($result->getIgv(), $taxes, 0.001);
+        }
+    }
+
+    /**
+     * @param Charge[] $charges
+     *
+     * @return array{?float, ?float, ?float}[]
+     */
+    private static function charges(array $charges): array
+    {
+        return array_map(static fn (Charge $charge) => [$charge->getFactor(), $charge->getBase(), $charge->getMonto()], $charges);
+    }
+
     public function testAddsAmountInWords(): void
     {
         $invoice = self::invoice([self::price(118)]);
@@ -252,6 +391,7 @@ class TotalsCalculatorTest extends TestCase
     {
         $line = static fn (array $fields) => self::invoice([self::price(1), self::line($fields)]);
 
+        $discount = static fn (Charge ...$charges) => $line(['precioUnitario' => 10, 'descuentos' => $charges]);
         $noCurrency = self::invoice([self::price(1)]);
         $noCurrency->setMoneda(null);
 
@@ -261,7 +401,22 @@ class TotalsCalculatorTest extends TestCase
             'ya calculado' => [self::invoice([self::price(1)])->setTotal(1), 'El documento ya tiene total'],
             'línea calculada' => [$line(['precioUnitario' => 1, 'igv' => 1]), 'Línea 2: ya tiene igv'],
             'anticipos' => [self::invoice([self::price(1)])->setTotalAnticipos(5), 'El documento usa totalAnticipos'],
-            'descuento' => [$line(['precioUnitario' => 1, 'descuentos' => [new Charge()]]), 'Línea 2: usa descuentos'],
+            'cargo' => [$line(['precioUnitario' => 1, 'cargos' => [new Charge()]]), 'Línea 2: usa cargos'],
+            'descuento global en línea' => [$discount(self::factor('02', 0.1)), "Línea 2: el descuento '02' no se calcula aquí, usar 00 o 01"],
+            'descuento repetido' => [$discount(self::factor('00', 0.1), self::factor('00', 0.1)), 'el descuento 00 está repetido'],
+            'descuento sin importe' => [$discount(self::factor('00', 0)), 'indicar solo factor o monto'],
+            'descuento con factor y monto' => [$discount(self::factor('00', 0.1)->setMonto(1)), 'indicar solo factor o monto'],
+            'descuento calculado' => [$discount(self::factor('00', 0.1)->setBase(1)), 'indicar solo factor o monto'],
+            'descuento total' => [$discount(self::factor('00', 1)), 'el descuento 00 debe ser positivo y menor al importe (10)'],
+            'descuento en porcentaje' => [$discount(self::factor('01', 10)), 'el descuento 01 debe ser positivo y menor'],
+            'descuento negativo' => [$discount(self::monto('00', -1)), 'el descuento 00 debe ser positivo'],
+            'descuento en gratuita' => [
+                $line(['valorGratuito' => 1, 'afectacionIgv' => '11', 'descuentos' => [self::factor('00', 0.1)]]),
+                'una operación gratuita no lleva descuentos',
+            ],
+            'descuento de línea global' => [self::invoice([self::price(1)])->setDescuentos([self::factor('00', 0.1)]), 'usar 02 o 03'],
+            'global sin gravadas' => [self::invoice([self::price(1, '20')])->setDescuentos([self::factor('02', 0.1)]), 'usar 03'],
+            'otros descuentos' => [self::invoice([self::price(1)])->setOtrosDescuentos(1), 'ya tiene otrosDescuentos'],
             'sin cantidad' => [$line(['precioUnitario' => 1, 'cantidad' => 0]), 'Línea 2: la cantidad'],
             'afectación' => [$line(['precioUnitario' => 1, 'afectacionIgv' => '99']), "Línea 2: la afectación al IGV '99'"],
             'sin precio' => [$line([]), 'Línea 2: indicar solo precioUnitario o valorUnitario'],

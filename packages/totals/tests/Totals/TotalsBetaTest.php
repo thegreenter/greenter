@@ -53,8 +53,34 @@ class TotalsBetaTest extends TestCase
             'importes mínimos' => [array_map(static fn (): SaleDetail => self::price(0.01), range(1, 60))],
             'gratuitas' => [[self::price(118), self::free(10, '11', 2), self::free(5, '21'), self::free(5, '31')]],
             'solo gratuita' => [[self::free(10, '11')]],
+            'descuentos con precio' => [self::randomLines(4, 200, 'precioUnitario', true)],
+            'descuentos con valor' => [self::randomLines(5, 200, 'valorUnitario', true)],
+            'descuento de importes mínimos' => [array_map(
+                static fn (): SaleDetail => self::line(['precioUnitario' => 0.02, 'descuentos' => [self::factor('00', 0.1)]]),
+                range(1, 60)
+            )],
+            'descuentos 00 y 01' => [[self::line([
+                'precioUnitario' => 1180,
+                'cantidad' => 3,
+                'icbper' => 1.5,
+                'descuentos' => [self::factor('00', 1 / 3), self::monto('01', 50)],
+            ])]],
             'icbper' => [[self::line(['precioUnitario' => 0.2, 'cantidad' => 3, 'icbper' => 1.5])]],
         ];
+    }
+
+    public function testGlobalDiscounts(): void
+    {
+        $lines = [...self::randomLines(6, 100, 'precioUnitario', true), self::line([
+            'precioUnitario' => 500,
+            'descuentos' => [self::monto('01', 50)],
+        ])];
+
+        $this->assertAccepted($this->complete(new Invoice(), $lines)
+            ->setTipoOperacion('0101')
+            ->setTipoDoc('01')
+            ->setFormaPago(new FormaPagoContado())
+            ->setDescuentos([self::factor('02', 0.15), self::monto('03', 100)]));
     }
 
     public function testIvap(): void
@@ -83,7 +109,7 @@ class TotalsBetaTest extends TestCase
             ->setCodMotivo('01')
             ->setMotivo('ANULACION')
             ->setDocAfectado((new Document())->setTipo('01')->setNumero('F001-1'));
-        $lines = [...self::randomLines(3, 100, 'precioUnitario'), self::free(10, '11')];
+        $lines = [...self::randomLines(3, 100, 'precioUnitario', true), self::free(10, '11')];
 
         $this->assertAccepted($this->complete($note, $lines)->setTipoDoc('07'));
     }
