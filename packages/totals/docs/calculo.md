@@ -15,7 +15,7 @@ flowchart TD
     E --> F
     F --> G["Se suman las líneas por tipo de operación"]
     G --> J["Se aplican el descuento y el cargo globales que cambian el IGV"]
-    J --> H["Total = valor de venta + impuestos − los demás descuentos + los demás cargos"]
+    J --> H["Total = valor de venta + impuestos − los demás descuentos + los demás cargos − anticipos"]
     H --> I["Se escribe el total en letras"]
 ```
 
@@ -111,17 +111,38 @@ Ejemplo con recargo al consumo de 10 %: dos menús de S/ 59.00, con IGV.
 SUNAT no lee los descuentos ni cargos de las notas. En ellas, el 00 y el 47 se incluyen en el valor unitario, y los demás
 cargos se indican sumados en un solo importe.
 
-## 4. Los totales
+## 4. Los anticipos
+
+El comprobante final muestra la venta completa y resta lo que ya se pagó. El anticipo ya declaró su parte de IGV, así que el
+comprobante final solo declara el resto.
+
+Ejemplo: una venta gravada de S/ 2360.00, con un anticipo de S/ 1180.00.
+
+| Paso | Cálculo | Resultado |
+|---|---|---|
+| Valor de venta, completo | 2360.00 ÷ 1.18 | 2000.00 |
+| Precio de venta, completo | | 2360.00 |
+| Base del anticipo | 1180.00 ÷ 1.18 | 1000.00 |
+| IGV del anticipo | 1180.00 − 1000.00 | 180.00 |
+| Gravadas, sin el anticipo | 2000.00 − 1000.00 | 1000.00 |
+| IGV, sin el anticipo | 360.00 − 180.00 | 180.00 |
+| **Importe total** | 2360.00 − 1180.00 | **1180.00** |
+
+- Los descuentos y cargos globales se calculan antes de restar los anticipos.
+- En exportación, SUNAT exige el total exportado completo: el anticipo solo baja el importe por pagar.
+- Los anticipos no pueden superar las operaciones a las que corresponden.
+
+## 5. Los totales
 
 | Total | Cómo se obtiene |
 |---|---|
-| Gravadas, exoneradas, inafectas, exportación, IVAP y gratuitas | Suma de las bases de cada tipo, con el descuento 02 y el cargo 49 en gravadas o IVAP |
-| IGV | Suma del IGV de las líneas gravadas, con el IGV del descuento 02 y el cargo 49 |
+| Gravadas, exoneradas, inafectas, exportación, IVAP y gratuitas | Suma de las bases de cada tipo, con el descuento 02 y el cargo 49 en gravadas o IVAP, y sin los anticipos (salvo exportación) |
+| IGV | Suma del IGV de las líneas gravadas, con el IGV del descuento 02 y el cargo 49, y sin el de los anticipos |
 | IGV de gratuitas | Suma aparte, solo informativa |
 | Total de impuestos | IGV + IVAP + ICBPER |
-| Valor de venta | Suma de los totales anteriores por tipo, **sin las gratuitas** |
-| Precio de venta | Valor de venta + total de impuestos |
-| Importe total | Precio de venta − descuentos 01 y 03 + cargos 45, 46, 48 y 50 |
+| Valor de venta | Suma de los tipos anteriores, **sin las gratuitas** y sin restar los anticipos |
+| Precio de venta | Valor de venta + impuestos, sin restar los anticipos |
+| Importe total | Precio de venta − descuentos 01 y 03 + cargos 45, 46, 48 y 50 − anticipos |
 
 El importe total se escribe en letras en la leyenda `1000`, salvo que el comprobante ya la tenga.
 
@@ -150,6 +171,6 @@ En letras: `SON DOSCIENTOS OCHENTA Y OCHO CON 10/100 SOLES`.
 
 ## Qué no se calcula
 
-ISC, otros tributos, anticipos y redondeo del importe total. Si el comprobante los usa, el cálculo se
+ISC, otros tributos y redondeo del importe total. Si el comprobante los usa, el cálculo se
 detiene con un error, para no emitir un total equivocado. La percepción, la detracción y las cuotas se asignan después, a
 partir del importe total.

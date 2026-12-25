@@ -41,6 +41,18 @@ final class Totals
      */
     private float $charges = 0.0;
 
+    /**
+     * Parte de las bases e impuestos que ya se pagó con anticipos.
+     *
+     * @var array<string, float>
+     */
+    private array $prepaidBases = [];
+
+    /**
+     * @var array<string, float>
+     */
+    private array $prepaidTaxes = [];
+
     public function add(Operation $operation, float $rate, float $base, float $tax, float $icbper): void
     {
         $name = $operation->name;
@@ -87,27 +99,66 @@ final class Totals
     }
 
     /**
+     * Tipos de operación de las líneas que se cobran.
+     *
+     * @return list<Operation>
+     */
+    public function operations(): array
+    {
+        return array_values(array_filter(
+            Operation::cases(),
+            fn (Operation $operation): bool => $operation !== Operation::Gratuita && isset($this->bases[$operation->name])
+        ));
+    }
+
+    /**
+     * Descuenta un anticipo.
+     *
+     * @param float $amount Con impuesto
+     *
+     * @return float Su base
+     *
+     * @throws TotalsException Si supera las operaciones de ese tipo
+     */
+    public function prepay(Operation $operation, float $amount): float
+    {
+        $name = $operation->name;
+        $available = round($this->bases[$name] + $this->taxes[$name], 2);
+        if ($amount > $available) {
+            throw new TotalsException("Los anticipos ($amount) superan las operaciones de tipo $name ($available).");
+        }
+
+        // El redondeo no puede dejar una base ni un impuesto negativos.
+        $base = round($amount / (1 + $this->rates[$name] / 100), 2);
+        $base = min(max($base, round($amount - $this->taxes[$name], 2)), $this->bases[$name]);
+        $this->prepaidBases[$name] = $base;
+        $this->prepaidTaxes[$name] = round($amount - $base, 2);
+
+        return $base;
+    }
+
+    /**
      * Importe por pagar.
      */
     public function payable(): float
     {
-        return round($this->value() + $this->taxes() + $this->charges - $this->discounts, 2);
+        return round($this->value() + $this->taxes() + $this->charges - $this->discounts - $this->prepaid(), 2);
     }
 
     public function fill(Invoice|Note $document): void
     {
         $document
-            ->setTotalGravadas($this->base(Operation::Gravada))
-            ->setTotalExoneradas($this->base(Operation::Exonerada))
-            ->setTotalInafectas($this->base(Operation::Inafecta))
-            ->setTotalExportacion($this->base(Operation::Exportacion))
+            ->setTotalGravadas($this->unpaidBase(Operation::Gravada))
+            ->setTotalExoneradas($this->unpaidBase(Operation::Exonerada))
+            ->setTotalInafectas($this->unpaidBase(Operation::Inafecta))
+            ->setTotalExportacion($this->base(Operation::Exportacion)) // SUNAT la exige completa (3273)
             ->setTotalGratuitas($this->base(Operation::Gratuita))
             ->setIgvGratuitas($this->tax(Operation::Gratuita))
-            ->setBaseIvap($this->base(Operation::Ivap))
-            ->setIvap($this->tax(Operation::Ivap))
-            ->setIgv($this->tax(Operation::Gravada) ?? 0.0)
+            ->setBaseIvap($this->unpaidBase(Operation::Ivap))
+            ->setIvap($this->unpaidTax(Operation::Ivap))
+            ->setIgv($this->unpaidTax(Operation::Gravada) ?? 0.0)
             ->setIcbper($this->icbper ?: null)
-            ->setTotalImpuestos($this->taxes())
+            ->setTotalImpuestos(round($this->taxes() - array_sum($this->prepaidTaxes), 2))
             ->setOtrosCargos($this->charges ?: null)
             ->setTotal($this->payable());
         $document
@@ -134,6 +185,25 @@ final class Totals
     private function taxable(): Operation
     {
         return isset($this->bases[Operation::Gravada->name]) ? Operation::Gravada : Operation::Ivap;
+    }
+
+    private function prepaid(): float
+    {
+        return round(array_sum($this->prepaidBases) + array_sum($this->prepaidTaxes), 2);
+    }
+
+    private function unpaidBase(Operation $operation): ?float
+    {
+        $base = $this->base($operation);
+
+        return $base === null ? null : round($base - ($this->prepaidBases[$operation->name] ?? 0), 2);
+    }
+
+    private function unpaidTax(Operation $operation): ?float
+    {
+        $tax = $this->tax($operation);
+
+        return $tax === null ? null : round($tax - ($this->prepaidTaxes[$operation->name] ?? 0), 2);
     }
 
     private function base(Operation $operation): ?float

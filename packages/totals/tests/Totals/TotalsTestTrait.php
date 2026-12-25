@@ -6,6 +6,7 @@ namespace Tests\Greenter\Totals;
 
 use Greenter\Model\Sale\Charge;
 use Greenter\Model\Sale\Invoice;
+use Greenter\Model\Sale\Prepayment;
 use Greenter\Model\Sale\SaleDetail;
 
 trait TotalsTestTrait
@@ -36,6 +37,11 @@ trait TotalsTestTrait
     private static function monto(string $code, float $amount): Charge
     {
         return (new Charge())->setCodigo($code)->setMonto($amount);
+    }
+
+    private static function prepayment(float $total, string $number = 'F001-21'): Prepayment
+    {
+        return (new Prepayment())->setTipo('02')->setNumero($number)->setTotal($total);
     }
 
     private static function free(float $value, string $code, float $quantity = 1): SaleDetail

@@ -38,7 +38,11 @@ final class GlobalAdjustments
      */
     public static function apply(Invoice $invoice, Totals $sums): void
     {
-        $discounts = new Adjustments('descuento', $invoice->getDescuentos(), [self::DISCOUNT, self::DISCOUNT_AFTER_TAX]);
+        $codes = [self::DISCOUNT, self::DISCOUNT_AFTER_TAX];
+        if (!empty($invoice->getAnticipos())) {
+            $codes = [...$codes, ...Prepayments::CODES];
+        }
+        $discounts = new Adjustments('descuento', $invoice->getDescuentos(), $codes);
         $charges = new Adjustments(
             'cargo',
             $invoice->getCargos(),

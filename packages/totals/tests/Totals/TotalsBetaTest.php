@@ -85,6 +85,36 @@ class TotalsBetaTest extends TestCase
             ->setCargos([self::factor('49', 0.05), self::factor('46', 0.1), self::monto('45', 2), self::monto('50', 30)]));
     }
 
+    /**
+     * @dataProvider prepaymentProvider
+     *
+     * @param SaleDetail[] $lines
+     */
+    public function testPrepayments(array $lines, float $prepaid, array $discounts = []): void
+    {
+        $this->assertAccepted($this->complete(new Invoice(), $lines)
+            ->setTipoOperacion('0101')
+            ->setTipoDoc('01')
+            ->setFormaPago(new FormaPagoContado())
+            ->setAnticipos([self::prepayment($prepaid), self::prepayment(100, 'F001-22')])
+            ->setDescuentos($discounts));
+    }
+
+    public function prepaymentProvider(): array
+    {
+        return [
+            'gravada' => [[self::price(1999.99)], 333.33],
+            'todo pagado' => [[self::price(1999.99)], 1899.99],
+            'exonerada' => [[self::price(500, '20')], 150],
+            'inafecta' => [[self::price(500, '30')], 150],
+            'mixto con descuento' => [
+                [self::price(1999.99), self::price(500, '20')],
+                333.33,
+                [self::monto('04', 400), self::monto('05', 33.33), self::factor('02', 0.1), self::monto('03', 20)],
+            ],
+        ];
+    }
+
     public function testIvap(): void
     {
         $this->assertAccepted($this->complete(new Invoice(), [self::price(104, '17')])
@@ -97,6 +127,7 @@ class TotalsBetaTest extends TestCase
     public function testExport(): void
     {
         $invoice = $this->complete(new Invoice(), [self::price(50, '40'), self::free(10, '40')])
+            ->setAnticipos([self::prepayment(20)])
             ->setTipoOperacion('0200')
             ->setTipoDoc('01')
             ->setFormaPago(new FormaPagoContado());

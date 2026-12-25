@@ -78,6 +78,24 @@ SUNAT no lee los descuentos ni cargos de las notas. En ellas:
 - El `00` y el `47` se incluyen en el valor unitario. El `01` y el `48` no se admiten.
 - Los demás cargos, como el recargo al consumo, se indican sumados: `$nota->setOtrosCargos(12.50)`.
 
+### Anticipos
+
+En la factura o boleta final, las líneas llevan el importe completo de la venta. De cada anticipo basta con su comprobante y
+su total, con IGV:
+
+```php
+use Greenter\Model\Sale\Prepayment;
+
+$factura->setAnticipos([
+    (new Prepayment())->setTipo('02')->setNumero('F001-21')->setTotal(590), // 02: factura, 03: boleta
+]);
+```
+
+- El descuento por anticipos que exige SUNAT (`04`, `05` o `06`) se genera solo.
+- Si hay varios tipos de operación, indicar cuánto corresponde a cada uno, con IGV: descuento `04` (gravadas o IVAP),
+  `05` (exoneradas) y `06` (inafectas o exportación), que juntos sumen el total de los anticipos.
+- El comprobante del anticipo es una factura o boleta normal, con una línea por el importe recibido.
+
 ### Monto en letras
 
 `calculate()` añade la leyenda `1000` con el total en letras, según la moneda del documento. Si ya la tiene, no la cambia.
@@ -91,7 +109,7 @@ AmountInWords::format(118.5, 'PEN'); // SON CIENTO DIECIOCHO CON 50/100 SOLES
 
 - **Percepción, detracción y cuotas:** asignarlas a la copia, a partir de su total.
 - **Las demás leyendas:** dependen de la operación. En IVAP, SUNAT observa el comprobante si falta la `2007`.
-- **ISC, otros tributos, anticipos y redondeo:** aún no se calculan.
+- **ISC, otros tributos y redondeo:** aún no se calculan.
 
 ## Cómo se calcula
 

@@ -8,6 +8,7 @@ use Greenter\Model\Sale\Charge;
 use Greenter\Model\Sale\Invoice;
 use Greenter\Model\Sale\Legend;
 use Greenter\Model\Sale\Note;
+use Greenter\Model\Sale\Prepayment;
 use Greenter\Model\Sale\SaleDetail;
 use Greenter\Totals\TotalsCalculator;
 use Greenter\Totals\TotalsException;
@@ -379,6 +380,93 @@ class TotalsCalculatorTest extends TestCase
         $this->assertSame([1798.0, 1785.2], [$result->getPrecioVenta(), $result->getTotal()]);
     }
 
+    /**
+     * @dataProvider prepaymentProvider
+     *
+     * @param array{string, float} $discount Código y monto del descuento generado
+     * @param array<string, float> $totals
+     */
+    public function testPrepayments(array $line, float $prepaid, array $discount, array $totals): void
+    {
+        $invoice = self::invoice([self::line($line)])
+            ->setAnticipos([self::prepayment($prepaid - 1), self::prepayment(1, 'F001-22')]);
+
+        $result = $this->calculator->calculate($invoice);
+
+        $charge = $result->getDescuentos()[0];
+        $this->assertCount(1, $result->getDescuentos());
+        $this->assertSame($discount, [$charge->getCodigo(), $charge->getMonto()]);
+        $this->assertSame($charge->getBase(), $charge->getMonto());
+        $this->assertSame($prepaid, $result->getTotalAnticipos());
+        foreach ($totals as $field => $value) {
+            $this->assertSame($value, $result->{'get'.ucfirst($field)}(), $field);
+        }
+        $this->assertNull($invoice->getDescuentos());
+    }
+
+    public function prepaymentProvider(): array
+    {
+        return [
+            'gravada' => [['precioUnitario' => 2360], 1180.0, ['04', 1000.0], [
+                'totalGravadas' => 1000.0, 'igv' => 180.0, 'totalImpuestos' => 180.0,
+                'valorVenta' => 2000.0, 'precioVenta' => 2360.0, 'total' => 1180.0,
+            ]],
+            'todo pagado' => [['valorUnitario' => 0.33, 'cantidad' => 10], 3.89, ['04', 3.3], [
+                'totalGravadas' => 0.0, 'igv' => 0.0, 'precioVenta' => 3.89, 'total' => 0.0,
+            ]],
+            'ivap' => [['precioUnitario' => 208, 'afectacionIgv' => '17'], 104.0, ['04', 100.0], [
+                'baseIvap' => 100.0, 'ivap' => 4.0, 'totalImpuestos' => 4.0, 'total' => 104.0,
+            ]],
+            'exonerada' => [['precioUnitario' => 200, 'afectacionIgv' => '20'], 50.0, ['05', 50.0], [
+                'totalExoneradas' => 150.0, 'valorVenta' => 200.0, 'total' => 150.0,
+            ]],
+            'inafecta' => [['precioUnitario' => 200, 'afectacionIgv' => '30'], 50.0, ['06', 50.0], ['totalInafectas' => 150.0, 'total' => 150.0]],
+            'exportación' => [['precioUnitario' => 200, 'afectacionIgv' => '40'], 50.0, ['06', 50.0], ['totalExportacion' => 200.0, 'total' => 150.0]],
+        ];
+    }
+
+    public function testMixedPrepayments(): void
+    {
+        $invoice = self::invoice([self::price(1180), self::price(500, '20')])
+            ->setAnticipos([self::prepayment(690)])
+            ->setDescuentos([self::monto('05', 100), self::monto('04', 590), self::factor('02', 0.1), self::monto('03', 20)])
+            ->setCargos([self::factor('46', 0.1)]);
+
+        $result = $this->calculator->calculate($invoice);
+
+        $this->assertSame([400.0, 72.0, 400.0], [$result->getTotalGravadas(), $result->getIgv(), $result->getTotalExoneradas()]);
+        $this->assertSame([1400.0, 1562.0], [$result->getValorVenta(), $result->getPrecioVenta()]);
+        $this->assertSame([140.0, 20.0, 992.0], [$result->getOtrosCargos(), $result->getOtrosDescuentos(), $result->getTotal()]);
+        $this->assertSame(
+            ['02' => 100.0, '03' => 20.0, '05' => 100.0, '04' => 500.0],
+            array_combine(
+                array_map(static fn (Charge $charge) => $charge->getCodigo(), $result->getDescuentos()),
+                array_map(static fn (Charge $charge) => $charge->getMonto(), $result->getDescuentos())
+            )
+        );
+    }
+
+    /**
+     * Ningún importe queda negativo, aunque el anticipo cubra casi todo.
+     */
+    public function testPrepaymentRounding(): void
+    {
+        for ($cents = 1; $cents <= 400; $cents++) {
+            foreach ([0, 0.01, 0.02] as $pending) {
+                $total = $this->calculator->calculate(self::invoice([self::line(['valorUnitario' => $cents / 100])]))->getTotal();
+                $prepaid = round($total - $pending, 2);
+                if ($prepaid <= 0) {
+                    continue;
+                }
+                $invoice = self::invoice([self::line(['valorUnitario' => $cents / 100])])->setAnticipos([self::prepayment($prepaid)]);
+                $result = $this->calculator->calculate($invoice);
+                $this->assertGreaterThanOrEqual(0, min($result->getTotalGravadas(), $result->getIgv()));
+                $this->assertEqualsWithDelta($pending, $result->getTotalGravadas() + $result->getIgv(), 0.0001);
+                $this->assertEqualsWithDelta($pending, $result->getTotal(), 0.0001);
+            }
+        }
+    }
+
     public function testNoteCharges(): void
     {
         $note = new Note();
@@ -495,6 +583,7 @@ class TotalsCalculatorTest extends TestCase
         $line = static fn (array $fields) => self::invoice([self::price(1), self::line($fields)]);
 
         $discount = static fn (Charge ...$charges) => $line(['precioUnitario' => 10, 'descuentos' => $charges]);
+        $prepaid = static fn (array $lines, Prepayment ...$prepayments) => self::invoice($lines)->setAnticipos($prepayments);
         $noCurrency = self::invoice([self::price(1)]);
         $noCurrency->setMoneda(null);
 
@@ -503,7 +592,28 @@ class TotalsCalculatorTest extends TestCase
             'sin líneas' => [self::invoice([]), 'no tiene líneas'],
             'ya calculado' => [self::invoice([self::price(1)])->setTotal(1), 'El documento ya tiene total'],
             'línea calculada' => [$line(['precioUnitario' => 1, 'igv' => 1]), 'Línea 2: ya tiene igv'],
-            'anticipos' => [self::invoice([self::price(1)])->setTotalAnticipos(5), 'El documento usa totalAnticipos'],
+            'redondeo' => [self::invoice([self::price(1)])->setRedondeo(0.1), 'El documento usa redondeo'],
+            'total de anticipos' => [self::invoice([self::price(1)])->setTotalAnticipos(5), 'ya tiene totalAnticipos'],
+            'anticipo sin total' => [$prepaid([self::price(10)], self::prepayment(1), self::prepayment(0)), 'Anticipo 2: el total debe ser mayor'],
+            'anticipo mayor' => [$prepaid([self::price(10)], self::prepayment(10.01)), 'Los anticipos (10.01) superan las operaciones de tipo Gravada (10)'],
+            'anticipo mixto' => [$prepaid([self::price(10), self::price(10, '20')], self::prepayment(1)), 'Hay varios tipos de operación'],
+            'anticipo mal repartido' => [
+                $prepaid([self::price(10), self::price(10, '20')], self::prepayment(5))->setDescuentos([self::monto('04', 3), self::monto('05', 1)]),
+                'deben sumar el total de los anticipos (5)',
+            ],
+            'anticipo sin líneas de su tipo' => [
+                $prepaid([self::price(10)], self::prepayment(5))->setDescuentos([self::monto('05', 5)]),
+                'El descuento 05 no corresponde a ninguna línea',
+            ],
+            'anticipo con factor' => [
+                $prepaid([self::price(10)], self::prepayment(5))->setDescuentos([self::factor('04', 0.5)]),
+                'El descuento 04 debe tener un monto',
+            ],
+            'anticipo y descuento' => [
+                $prepaid([self::price(10)], self::prepayment(9))->setDescuentos([self::monto('03', 2)]),
+                'Los anticipos y descuentos superan el importe total',
+            ],
+            'descuento de anticipo sin anticipos' => [self::invoice([self::price(1)])->setDescuentos([self::monto('04', 1)]), 'usar 02 o 03'],
             'cargo sin código' => [$line(['precioUnitario' => 1, 'cargos' => [new Charge()]]), "Línea 2: el cargo '' no se calcula aquí, usar 47 o 48"],
             'cargo en porcentaje' => [
                 $line(['precioUnitario' => 1, 'cargos' => [self::factor('47', 10)]]),

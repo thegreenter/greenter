@@ -23,6 +23,8 @@ use Greenter\Model\Sale\SaleDetail;
  * Descuentos y cargos, con `factor` o `monto` (catálogo 53):
  * - En las líneas: 00 y 01, 47 y 48.
  * - En la factura o boleta: 02 y 03, 45, 46, 49 y 50. En las notas, solo `otrosCargos`.
+ *
+ * Anticipos de la factura o boleta: tipo, número y total, con IGV.
  */
 final class TotalsCalculator
 {
@@ -41,11 +43,11 @@ final class TotalsCalculator
 
     private const DOCUMENT_RESULTS = [
         'totalGravadas', 'totalInafectas', 'totalExoneradas', 'totalExportacion', 'totalGratuitas', 'igvGratuitas',
-        'igv', 'baseIvap', 'ivap', 'icbper', 'totalImpuestos', 'valorVenta', 'precioVenta', 'otrosDescuentos', 'total',
+        'igv', 'baseIvap', 'ivap', 'icbper', 'totalImpuestos', 'valorVenta', 'precioVenta', 'otrosDescuentos', 'totalAnticipos',
+        'total',
     ];
 
     private const DOCUMENT_UNSUPPORTED = [
-        'anticipos', 'totalAnticipos',
         'baseIsc', 'isc', 'baseOtros', 'otrosTributos', 'redondeo',
     ];
 
@@ -92,6 +94,7 @@ final class TotalsCalculator
         $result = clone $document;
         if ($result instanceof Invoice) {
             GlobalAdjustments::apply($result, $sums);
+            Prepayments::apply($result, $sums);
         } else {
             $sums->chargePayable($this->noteCharges($result));
         }
