@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Greenter\CpeValidator\Xml;
 
 use DOMDocument;
+use Error;
 use Greenter\CpeValidator\Entity\CpeError;
 use Greenter\CpeValidator\Parser\ResultParserInterface;
 use InvalidArgumentException;
@@ -76,6 +77,9 @@ class XslValidator implements XslValidatorInterface
             $proc = $this->createProcessor($this->xslDocument, $filename);
             $proc->transformToXml($document);
             $messages = libxml_get_errors();
+        } catch (Error $e) {
+            // Desde PHP 8.4 una función no registrada lanza Error en lugar de un aviso
+            throw new XslException('Error al ejecutar el XSL: '.$e->getMessage(), 0, $e);
         } finally {
             restore_error_handler();
             libxml_clear_errors();
