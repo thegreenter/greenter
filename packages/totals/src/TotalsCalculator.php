@@ -103,7 +103,7 @@ final class TotalsCalculator
             }
         }
 
-        $this->assertSameRate($lines);
+        $this->assertSameTax($lines);
 
         $result = clone $document;
         if ($result instanceof Invoice) {
@@ -111,6 +111,9 @@ final class TotalsCalculator
             Prepayments::apply($result, $sums);
         } else {
             $sums->chargePayable($this->noteCharges($result));
+        }
+        if ($sums->payable() < 0) {
+            throw new TotalsException('Los anticipos y descuentos superan el importe total.');
         }
         $sums->round($this->roundingOf($result, $sums->payable()));
         $sums->fill($result);
@@ -281,17 +284,22 @@ final class TotalsCalculator
     }
 
     /**
-     * SUNAT exige la misma tasa de IGV en todo el comprobante (3462).
+     * SUNAT exige la misma tasa de IGV en todo el comprobante (3462), y no permite mezclar IVAP con otras
+     * afectaciones, tampoco con las gratuitas (2644).
      *
      * @param SaleDetail[] $lines
      */
-    private function assertSameRate(array $lines): void
+    private function assertSameTax(array $lines): void
     {
-        $rates = [];
+        $rates = $codes = [];
         foreach ($lines as $line) {
-            if (Operation::paysIgv((string)$line->getAfectacionIgv())) {
+            $codes[] = (string)$line->getAfectacionIgv();
+            if ($line->getPorcentajeIgv() > 0) {
                 $rates[(string)$line->getPorcentajeIgv()] = true;
             }
+        }
+        if (in_array('17', $codes, true) && count(array_unique($codes)) > 1) {
+            throw new TotalsException('Si una línea es de IVAP, todas deben tener la afectación 17.');
         }
         if (count($rates) > 1) {
             throw new TotalsException(

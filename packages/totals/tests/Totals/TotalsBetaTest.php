@@ -133,7 +133,7 @@ class TotalsBetaTest extends TestCase
 
     public function testIvap(): void
     {
-        $this->assertAccepted($this->complete(new Invoice(), [self::price(104, '17')])
+        $this->assertAccepted($this->complete(new Invoice(), [self::price(104, '17'), self::free(10, '17')])
             ->setTipoOperacion('0101')
             ->setTipoDoc('01')
             ->setFormaPago(new FormaPagoContado())

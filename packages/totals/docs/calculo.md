@@ -30,6 +30,8 @@ cargo de la línea que cambian el IGV, si los tiene. Lo que sigue depende del im
 | **Valor unitario**, sin IGV | Importe de la línea | Base × 18 % |
 | **Valor gratuito**, sin IGV | Importe de la línea | Base × 18 %, si la afectación paga IGV |
 
+Un comprobante con IVAP solo admite líneas con la afectación 17: SUNAT no permite mezclarla con otras.
+
 Las fórmulas usan la tasa de 18 %; con otra, cambian el 1.18 y el 18 % (en IVAP, 1.04 y 4 %).
 
 El otro importe unitario se obtiene del indicado (precio = valor × 1.18) y conserva hasta 10 decimales. En una operación
@@ -47,8 +49,8 @@ gratuita, el precio y el valor unitario son 0.
 | 40 | Exportación | 0 % |
 | 21, 31 a 37 | Gratuita que no paga IGV | 0 % |
 
-El **ICBPER** (bolsas plásticas) es la cantidad × 0.50. No forma parte de la base ni del IGV: se suma a los impuestos de la
-línea.
+El **ICBPER** (bolsas plásticas) es la cantidad × 0.50, y solo se cobra en las líneas que lo indican. No forma
+parte de la base ni del IGV: se suma a los impuestos de la línea.
 
 ### Si la línea paga ISC
 

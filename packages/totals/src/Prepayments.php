@@ -54,9 +54,6 @@ final class Prepayments
         if ($amounts !== [] && round(array_sum($amounts), 2) !== $total) {
             throw new TotalsException("Los descuentos 04, 05 y 06 deben sumar el total de los anticipos ($total).");
         }
-        if ($sums->payable() < 0) {
-            throw new TotalsException('Los anticipos y descuentos superan el importe total.');
-        }
 
         $invoice->setDescuentos([...$others, ...$discounts])->setTotalAnticipos($total);
     }

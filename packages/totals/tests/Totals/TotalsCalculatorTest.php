@@ -71,7 +71,6 @@ class TotalsCalculatorTest extends TestCase
             self::price(50, '20'),
             self::price(30, '30'),
             self::price(20, '40'),
-            self::price(104, '17'),
             self::free(10, '11', 2),
             self::free(5, '31'),
             self::line(['precioUnitario' => 0.2, 'cantidad' => 3, 'icbper' => 1.5]),
@@ -82,19 +81,19 @@ class TotalsCalculatorTest extends TestCase
         $this->assertSame(50.0, $invoice->getTotalExoneradas());
         $this->assertSame(30.0, $invoice->getTotalInafectas());
         $this->assertSame(20.0, $invoice->getTotalExportacion());
-        $this->assertSame(100.0, $invoice->getBaseIvap());
-        $this->assertSame(4.0, $invoice->getIvap());
+        $this->assertNull($invoice->getBaseIvap());
+        $this->assertNull($invoice->getIvap());
         $this->assertSame(25.0, $invoice->getTotalGratuitas());
         $this->assertSame(3.6, $invoice->getIgvGratuitas());
         $this->assertSame(1.5, $invoice->getIcbper());
-        $this->assertSame(23.59, $invoice->getTotalImpuestos());
-        $this->assertSame(300.51, $invoice->getValorVenta());
-        $this->assertSame(324.1, $invoice->getTotal());
+        $this->assertSame(19.59, $invoice->getTotalImpuestos());
+        $this->assertSame(200.51, $invoice->getValorVenta());
+        $this->assertSame(220.1, $invoice->getTotal());
 
-        $free = $invoice->getItems()[5];
+        $free = $invoice->getItems()[4];
         $this->assertSame([0.0, 0.0], [$free->getValorUnitario(), $free->getPrecioUnitario()]);
         $this->assertSame([20.0, 3.6, 18.0], [$free->getValorVenta(), $free->getIgv(), $free->getPorcentajeIgv()]);
-        $bag = $invoice->getItems()[7];
+        $bag = $invoice->getItems()[6];
         $this->assertSame([0.09, 1.59], [$bag->getIgv(), $bag->getTotalImpuestos()]);
     }
 
@@ -149,13 +148,26 @@ class TotalsCalculatorTest extends TestCase
         $this->assertSame([10.0, 128.0], [$result->getOtrosCargos(), $result->getTotal()]);
     }
 
-    public function testFreeIvapAndExport(): void
+    public function testIvap(): void
     {
-        $invoice = $this->calculator->calculate(self::invoice([self::free(100, '17'), self::free(10, '40')]));
+        $invoice = $this->calculator->calculate(self::invoice([self::price(104, '17'), self::free(50, '17')]));
 
-        $this->assertSame(110.0, $invoice->getTotalGratuitas());
-        $this->assertSame(4.0, $invoice->getIgvGratuitas());
+        $this->assertSame([100.0, 4.0], [$invoice->getBaseIvap(), $invoice->getIvap()]);
+        $this->assertSame([50.0, 2.0], [$invoice->getTotalGratuitas(), $invoice->getIgvGratuitas()]);
+        $this->assertSame([0.0, 4.0, 104.0], [$invoice->getIgv(), $invoice->getTotalImpuestos(), $invoice->getTotal()]);
+    }
+
+    /**
+     * @testWith ["17", 4]
+     *           ["40", 0]
+     */
+    public function testFreeIvapAndExport(string $code, float $tax): void
+    {
+        $invoice = $this->calculator->calculate(self::invoice([self::free(100, $code)]));
+
+        $this->assertSame([100.0, $tax], [$invoice->getTotalGratuitas(), $invoice->getIgvGratuitas()]);
         $this->assertNull($invoice->getBaseIvap());
+        $this->assertNull($invoice->getTotalExportacion());
         $this->assertSame(0.0, $invoice->getTotal());
     }
 
@@ -824,6 +836,18 @@ class TotalsCalculatorTest extends TestCase
             'importe mínimo' => [$line(['valorUnitario' => 0.001]), 'valorUnitario por la cantidad debe ser 0.01 o más'],
             'tasa en exonerada' => [$line(['precioUnitario' => 1, 'afectacionIgv' => '20', 'porcentajeIgv' => 18]), 'no paga IGV'],
             'tasas distintas' => [$line(['precioUnitario' => 1, 'porcentajeIgv' => 10.5]), 'mismo porcentajeIgv: 18, 10.5'],
+            'ivap con gravada' => [self::invoice([self::price(104, '17'), self::price(118)]), 'todas deben tener la afectación 17'],
+            'ivap con gratuita' => [self::invoice([self::price(104, '17'), self::free(10, '21')]), 'todas deben tener la afectación 17'],
+            'tasas de ivap distintas' => [
+                self::invoice([self::price(104, '17'), self::line(['precioUnitario' => 1, 'afectacionIgv' => '17', 'porcentajeIgv' => 5])]),
+                'mismo porcentajeIgv: 4, 5',
+            ],
+            'total negativo' => [
+                self::invoice([self::line(['precioUnitario' => 100, 'descuentos' => [self::monto('01', 50)]])])
+                    ->setDescuentos([self::factor('02', 0.9)])
+                    ->setLeyendas([(new Legend())->setCodigo('1000')->setValor('X')]),
+                'Los anticipos y descuentos superan el importe total',
+            ],
             'tasa cero' => [$line(['precioUnitario' => 1, 'porcentajeIgv' => 0]), 'porcentajeIgv debe ser mayor a 0'],
             'isc sin sistema' => [$line(['precioUnitario' => 1, 'porcentajeIsc' => 10]), 'Línea 2: sistemaIsc debe ser 01, 02 o 03'],
             'isc sin tasa' => [$line(['precioUnitario' => 1, 'sistemaIsc' => '01']), 'en el ISC 01 indicar solo porcentajeIsc'],
