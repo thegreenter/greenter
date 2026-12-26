@@ -29,7 +29,8 @@ Guía para actualizar desde 5.x: [UPGRADE-6.0.md](UPGRADE-6.0.md).
 - `GreSender` ya no extiende `BaseSunat`: dependencias por constructor (`CpeApiInterface` o `Closure` que lo crea) y `status()` se renombra a `getStatus()`.
 - `See` y `Api` reciben el firmador como `XmlSignerInterface` (antes `SignedXml`, envolverlo en `SignedXmlSigner`); `setCertificate()` lanza `SignerNotConfigurableException` si se inyectó otro firmador (ver UPGRADE-6.0.md).
 - Un namespace por paquete (ver la tabla en UPGRADE-6.0.md): `greenter/cpe-validator` => `Greenter\CpeValidator\`, `greenter/xml-parser` => `Greenter\XmlParser\`, `greenter/ws` => `Greenter\Ws\` (incluye `Ws\Zip` y `Ws\Api`) y las interfaces de `greenter/core` `DocumentValidatorInterface`, `ErrorCodeProviderInterface` y `ReportInterface` => `Greenter\Core\`. Los modelos (`Greenter\Model\*`), `See` y `Api` no cambian.
-- `greenter/cpe-validator`: los XSL deben llamar a `Greenter\CpeValidator\Xml\XsltFunctions::matches` (antes `Greenter\Validator\Xml\XsltFunctions::matches`), ver UPGRADE-6.0.md.
+- `greenter/cpe-validator` usa los XSL de `thegreenter/sunat-xsl-reglas`: ejecuta sus validaciones con expresiones regulares (parámetro `motorRegex=php`, con `preg_match`) y se elimina `XsltFunctions::matches`, ver UPGRADE-6.0.md.
+- `greenter/cpe-validator`: lanza `XslException` si el XSL no existe, no compila o falla al ejecutarse (antes podía devolver una lista vacía, como si el comprobante fuera válido).
 - `greenter/core`: las propiedades de los modelos tienen tipo (el mismo de su setter, ejm: `?float`, `?string`); las subclases que redeclaren una propiedad `protected` deben usar el mismo tipo. Los montos siguen siendo `float` y los catálogos `string`.
 - `Shipment` (`fecTraslado`, `fecEntregaBienes`) y `DetailAttribute` (`fecInicio`, `horaInicio`, `fecFin`) usan `DateTimeInterface` como el resto de modelos: aceptan `DateTimeImmutable` y sus getters devuelven `?DateTimeInterface`.
 - Requerir `greenter/gre-api` `^2.0` (modelos `final` con `fromArray()`, parámetros `string`, ver UPGRADE-6.0.md) y `greenter/xmldsig` `^6.0` (PHP 8.1).
@@ -50,6 +51,12 @@ Guía para actualizar desde 5.x: [UPGRADE-6.0.md](UPGRADE-6.0.md).
 - `greenter/ws`: `WSSESecurityHeader` escapa la contraseña en el XML (antes una clave SOL con `&` o `<` generaba una petición SOAP inválida). Si la escapabas a mano (ejm: `abc&amp;123`), pásala sin escapar (`abc&123`).
 
 ### Mejoras y correcciones
+- `greenter/report`: el SVG del código QR se genera más rápido y ocupa menos (la imagen es la misma), y se documenta el uso del caché de plantillas en el README.
+- `greenter/report`: los espacios en blanco repetidos de las plantillas del paquete se reducen a uno al compilar, el HTML ocupa menos y se ve igual. Las plantillas propias y los valores del documento no se modifican.
+- `greenter/report`: corrige el contenido que se perdía al convertir el HTML a PDF con Dompdf (ítems, cuotas, totales o pie, según el largo del comprobante). Las cuotas se muestran debajo de los totales (antes, a su izquierda). Las plantillas propias copiadas de las de Greenter deben aplicar el mismo cambio (ver UPGRADE-6.0.md).
+- `greenter/report`: el HTML declara `DOCTYPE`, idioma y título (el nombre del comprobante).
+- `greenter/cpe-validator`: `new XslValidator($parser, stopOnFirstError: false)` devuelve todos los errores y observaciones (por defecto se detiene en el primer error, como SUNAT).
+- `greenter/cpe-validator`: valida la liquidación de compra (`04`), que `DocumentTypeDetector` de `greenter/xml-utils` ahora reconoce.
 - `greenter/xml`: la clave del caché incluye el contenido de la plantilla, al actualizar el paquete ya no se usan las plantillas compiladas de la versión anterior.
 - `greenter/xml`: los espacios entre etiquetas se eliminan al compilar la plantilla (antes en cada XML generado), y ya no se alteran los valores del documento que contienen `> <` ni los que solo tienen espacios.
 - API GRE: el rechazo de las credenciales al obtener el token (HTTP 400 `access_denied`) se informa con el código `0102`, igual que un HTTP 401 (antes `API`). Los errores `API` incluyen el código HTTP en `Error::getHttpStatus()`.

@@ -48,6 +48,7 @@ class CpeValidator implements ValidatorInterface
      * @return CpeError[]
      *
      * @throws InvalidXmlException Si el contenido no es un XML válido
+     * @throws XslException Si el XSL no existe, no se puede compilar o falla al ejecutarse
      */
     public function validateFromXml(string $filename, string $xml): array
     {
@@ -58,6 +59,8 @@ class CpeValidator implements ValidatorInterface
      * @param string $filename
      * @param DOMDocument $document
      * @return CpeError[]
+     *
+     * @throws XslException Si el XSL no existe, no se puede compilar o falla al ejecutarse
      */
     public function validate(string $filename, DOMDocument $document): array
     {
@@ -80,11 +83,17 @@ class CpeValidator implements ValidatorInterface
             ];
         }
 
-        $xslDoc = new DOMDocument();
-        $xslDoc->load($rulePath);
-
-        $this->xslValidator->setXsl($xslDoc);
+        $this->xslValidator->setXsl($this->loadXsl($rulePath));
 
         return $this->xslValidator->validate($filename, $document);
+    }
+
+    private function loadXsl(string $path): DOMDocument
+    {
+        try {
+            return (new XmlLoader())->loadFile($path);
+        } catch (InvalidXmlException $e) {
+            throw new XslException('No se puede cargar el XSL: '.$e->getMessage(), 0, $e);
+        }
     }
 }

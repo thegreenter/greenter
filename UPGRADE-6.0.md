@@ -60,7 +60,7 @@ un aviso `E_USER_DEPRECATED` en 5.5 (silenciado, visible con herramientas como `
 | Usa `See::getFactory()` o su propio firmador | [`greenter/lite`](#greenterlite) |
 | Usa las clases de `Greenter\Ws` o su propio `SoapClient` | [`greenter/ws`](#greenterws) |
 | Genera la representación impresa | [`greenter/report`](#greenterreport) y [`greenter/htmltopdf`](#greenterhtmltopdf) |
-| Tiene plantillas Twig propias | [Nombres de los modelos](#nombres-de-los-modelos) y [`greenter/xml`](#greenterxml) |
+| Tiene plantillas Twig propias | [Nombres de los modelos](#nombres-de-los-modelos), [`greenter/xml`](#greenterxml) y, si las conviertes a PDF con Dompdf, [`greenter/htmltopdf`](#greenterhtmltopdf) |
 | Valida los datos antes de enviar | [`greenter/validator`](#greentervalidator) |
 | Valida el XML con los XSL de SUNAT | [`greenter/cpe-validator`](#greentercpe-validator) |
 | Lee XML | [`greenter/xml-parser`](#greenterxml-parser) y [XML inválido](#xml-inválido) |
@@ -664,8 +664,11 @@ remisión (Validaciones GRE 06.11.2026).
 
 #### Actualizar los XSL
 
-Los XSL de validación llaman a `XsltFunctions` por su nombre completo, que también cambia. Hay que actualizarlos
-(o volver a generarlos) con el nombre nuevo:
+Se elimina `XsltFunctions::matches`. Los XSL deben ser los de
+[thegreenter/sunat-xsl-reglas](https://github.com/thegreenter/sunat-xsl-reglas), que evalúan las expresiones
+regulares con `preg_match`; `XslValidator` registra la función y configura el parámetro `motorRegex`.
+
+En un XSL propio, reemplazar la función (el patrón lleva delimitadores):
 
 _Antes_
 ```xml
@@ -674,19 +677,11 @@ _Antes_
 
 _Ahora_
 ```xml
-<xsl:if test="php:function('Greenter\CpeValidator\Xml\XsltFunctions::matches', '^(2.1)$', string($ublVesion)) = 1">
+<xsl:if test="php:function('preg_match', '~^(2.1)$~u', string($ublVesion)) = 1">
 ```
 
-Por ejemplo, en Linux:
-
-```bash
-grep -rl 'Greenter\\Validator\\Xml\\XsltFunctions' /ruta/xsl | xargs sed -i 's/Greenter\\Validator\\Xml\\XsltFunctions/Greenter\\CpeValidator\\Xml\\XsltFunctions/g'
-```
-
-**Importante:** con un XSL sin actualizar, `XslValidator::validate()` no lanza una excepción: PHP emite el aviso
-`XSLTProcessor::transformToXml(): Unable to call handler Greenter\Validator\Xml\XsltFunctions::matches()`,
-las reglas que usan esa función no se evalúan y la validación puede terminar **sin errores**. Revisar los logs
-por ese aviso después de actualizar.
+Si el XSL no existe, no compila o falla al ejecutarse (por ejemplo, porque aún llama a `XsltFunctions::matches`),
+se lanza `Greenter\CpeValidator\Xml\XslException`. Antes la validación podía terminar **sin errores**.
 
 ### `greenter/xml-parser`
 
@@ -822,6 +817,25 @@ $pdf = $dompdf->output();
 
 Cada motor interpreta el CSS a su manera: revisar el PDF generado y, si hace falta, usar plantillas propias
 (directorio de plantillas en el constructor de `HtmlReport` y `HtmlReport::setTemplate()`).
+
+Dompdf no divide una celda de tabla entre páginas: si la plantilla propia es una copia de las de Greenter 5.x, todo el
+contenido está dentro de una tabla y el PDF puede salir incompleto, sin ningún error. Reemplazar esa tabla exterior por
+un `div`:
+
+```html
+<!-- Antes -->
+<table width="100%"><tbody><tr><td style="padding:30px; !important">
+    ...
+</td></tr></tbody></table>
+
+<!-- Ahora -->
+<div style="padding:30px;font-size:12px;line-height:normal;text-align:left">
+    ...
+</div>
+```
+
+Lo mismo ocurre con las cuotas de la factura, dentro de la tabla de totales: moverlas a un bloque propio debajo de ella,
+como en `invoice.html.twig`.
 
 Para seguir usando `wkhtmltopdf`, requerir `mikehaertl/phpwkhtmltopdf` en el proyecto y hacer lo mismo que `PdfReport`:
 

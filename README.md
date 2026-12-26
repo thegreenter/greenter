@@ -1,4 +1,4 @@
-# ![Greenter](https://cdn.giansalex.dev/images/github/greenter-ico.png) Greenter
+# ![Greenter](https://greenter.dev/img/greenter-ico.png) Greenter
 ![CI](https://github.com/thegreenter/greenter/workflows/CI/badge.svg)
 [![Codacy Badge](https://app.codacy.com/project/badge/Grade/ab05a05260fe452c9bfae8bf20e94d5d)](https://www.codacy.com/gh/thegreenter/greenter?utm_source=github.com&amp;utm_medium=referral&amp;utm_content=thegreenter/greenter&amp;utm_campaign=Badge_Grade)
 [![Type Cover](https://shepherd.dev/github/thegreenter/greenter/coverage.svg)](https://shepherd.dev/github/thegreenter/greenter)

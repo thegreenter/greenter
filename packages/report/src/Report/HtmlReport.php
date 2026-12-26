@@ -15,6 +15,7 @@ use Greenter\Model\DocumentInterface;
 use Greenter\Model\TimeZonePe;
 use Greenter\Report\Extension\ReportTwigExtension;
 use Greenter\Report\Extension\RuntimeLoader;
+use Greenter\Report\Extension\WhitespaceNodeVisitor;
 use Twig\Environment;
 use Twig\Extension\CoreExtension;
 use Twig\Loader\FilesystemLoader;
@@ -24,6 +25,8 @@ use Twig\Loader\FilesystemLoader;
  */
 class HtmlReport implements ReportInterface
 {
+    private const TEMPLATES_DIR = __DIR__.'/Templates';
+
     /**
      * @var Environment
      */
@@ -100,6 +103,7 @@ class HtmlReport implements ReportInterface
 
         $twigEnv->addRuntimeLoader(new RuntimeLoader());
         $twigEnv->addExtension(new ReportTwigExtension());
+        $twigEnv->addNodeVisitor(new WhitespaceNodeVisitor(self::TEMPLATES_DIR));
         $this->configureTimezone($twigEnv);
 
         return $twigEnv;
@@ -124,7 +128,7 @@ class HtmlReport implements ReportInterface
         if ($directory) {
             $dirs[] = $directory;
         }
-        $dirs[] = __DIR__.'/Templates';
+        $dirs[] = self::TEMPLATES_DIR;
 
         return $dirs;
     }

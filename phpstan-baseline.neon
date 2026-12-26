@@ -16,11 +16,6 @@ parameters:
 			path: packages/cpe-validator/src/Xml/XslValidatorInterface.php
 
 		-
-			message: "#^Method Greenter\\\\CpeValidator\\\\Xml\\\\XsltFunctions\\:\\:matches\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: packages/cpe-validator/src/Xml/XsltFunctions.php
-
-		-
 			message: "#^Method Greenter\\\\Api\\:\\:__construct\\(\\) has parameter \\$endpoints with no value type specified in iterable type array\\.$#"
 			count: 1
 			path: packages/lite/src/Greenter/Api.php
