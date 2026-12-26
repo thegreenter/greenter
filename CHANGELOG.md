@@ -3,6 +3,7 @@
 Los cambios notables de cada lanzamiento serán documentados en este archivo.
 
 ## Unreleased (6.0)
+- Nuevo paquete `greenter/totals`: `TotalsCalculator` completa los importes de facturas, boletas y notas a partir del precio, la cantidad y la afectación al IGV de cada línea, calcula el ISC y otros tributos, aplica los descuentos, cargos, anticipos y redondeo, y añade el monto en letras (`AmountInWords`).
 - `greenter/xml`: la clave del caché incluye el contenido de la plantilla, al actualizar el paquete ya no se usan las plantillas compiladas de la versión anterior.
 - `greenter/xml`: los espacios entre etiquetas se eliminan al compilar la plantilla (antes en cada XML generado), y ya no se alteran los valores del documento que contienen `> <` ni los que solo tienen espacios.
 - `greenter/cpe`: `TicketWaiter` consulta un ticket hasta obtener el resultado, y `Testing\FakeSunat` simula las respuestas de SUNAT para probar aplicaciones.
