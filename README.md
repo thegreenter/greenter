@@ -20,6 +20,39 @@ Puede ver una demostración en [@greenter/demo](https://github.com/thegreenter/d
 - PHP `8.1` o superior
 - Extensiones PHP: `soap`, `zlib`, `openssl`, `curl`.
 
+## Inicio rápido
+```bash
+composer require greenter/cpe greenter/totals
+```
+
+```php
+use Greenter\Cpe\{Certificate, ClaveSol, Sunat};
+use Greenter\Totals\TotalsCalculator;
+
+$sunat = Sunat::beta(
+    Certificate::fromPem(file_get_contents('certificado.pem')),
+    new ClaveSol('20000000001', 'MODDATOS', 'moddatos'),
+);
+
+$factura = (new TotalsCalculator())->calculate($factura); // completa los importes e impuestos
+$result = $sunat->send($factura);                         // genera el XML, lo firma y lo envía
+```
+
+El ejemplo completo está en [tu primera factura](packages/cpe/docs/primera-factura.md). Si vienes de la versión 5, lee la
+[guía de actualización](UPGRADE-6.0.md).
+
+## Paquetes
+| Paquete | Uso |
+|---|---|
+| [`greenter/cpe`](packages/cpe) | Generar, firmar, enviar y consultar comprobantes. Recomendado para proyectos nuevos |
+| [`greenter/totals`](packages/totals) | Calcular los importes e impuestos de facturas, boletas y notas |
+| [`greenter/lite`](packages/lite) | `See` y `Api`, las clases de las versiones anteriores |
+| [`greenter/report`](packages/report) | Representación impresa en HTML |
+| [`greenter/validator`](packages/validator) | Validar los datos de un comprobante |
+| [`greenter/cpe-validator`](packages/cpe-validator) | Validar un XML con los XSL de SUNAT |
+| [`greenter/xml-parser`](packages/xml-parser) | Leer un XML y obtener su modelo |
+| [`greenter/core`](packages/core), [`xml`](packages/xml), [`ws`](packages/ws), [`xml-utils`](packages/xml-utils) | Modelos, generación del XML, servicios de SUNAT y utilidades; los instalan los demás |
+
 ## Documentación
 - Lee esta [guia](https://fe-primer.greenter.dev/) para conocer mas sobre facturación electrónica.
 - Empieza con este [ejemplo basico con greenter](https://greenter.dev/starter/).

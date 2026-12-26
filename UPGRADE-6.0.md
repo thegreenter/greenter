@@ -14,6 +14,11 @@ herramientas como `symfony/phpunit-bridge` o un `set_error_handler`).
 }
 ```
 
+`See` y `Api` (`greenter/lite`) siguen disponibles. Los paquetes nuevos son opcionales:
+
+- [`greenter/cpe`](packages/cpe): `Sunat` reemplaza a `See` y `Api` con una sola clase, para todos los comprobantes.
+- [`greenter/totals`](packages/totals): calcula los importes e impuestos de facturas, boletas y notas.
+
 ## Namespaces
 
 Cada paquete tiene su propio namespace. Actualizar los `use` según esta tabla (no hay alias de los nombres anteriores);

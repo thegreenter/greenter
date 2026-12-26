@@ -7,6 +7,12 @@ según el documento, y devuelve siempre el mismo tipo de resultado.
 
 ¿Primera vez? Empieza por [tu primera factura](https://github.com/thegreenter/greenter/blob/master/packages/cpe/docs/primera-factura.md).
 
+## Instalación
+
+```bash
+composer require greenter/cpe
+```
+
 ## Uso
 
 ```php
