@@ -12,11 +12,11 @@ use Greenter\CpeValidator\Xml\XslValidator;
 
 class CpeValidatorFactory
 {
-    public function create(string $xslBasePath): CpeValidator
+    public function create(string $xslBasePath, bool $stopOnFirstError = true): CpeValidator
     {
         $typeResolver = new XmlTypeResolver();
         $rulePathResolver = new XslPathResolver($xslBasePath);
-        $xslValidator = new XslValidator(new ErrorResultParser());
+        $xslValidator = new XslValidator(new ErrorResultParser(), $stopOnFirstError);
 
         return new CpeValidator($typeResolver, $rulePathResolver, $xslValidator);
     }

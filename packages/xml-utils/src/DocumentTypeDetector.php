@@ -13,6 +13,7 @@ final class DocumentTypeDetector
 {
     public const FACTURA = '01';
     public const BOLETA = '03';
+    public const LIQUIDACION_COMPRA = '04';
     public const NOTA_CREDITO = '07';
     public const NOTA_DEBITO = '08';
     public const GUIA_REMISION = '09';
@@ -26,6 +27,7 @@ final class DocumentTypeDetector
      * Elemento raíz => tipo, para los comprobantes que no dependen del contenido.
      */
     private const ROOT_TYPES = [
+        'SelfBilledInvoice' => self::LIQUIDACION_COMPRA,
         'CreditNote' => self::NOTA_CREDITO,
         'DebitNote' => self::NOTA_DEBITO,
         'DespatchAdvice' => self::GUIA_REMISION,
