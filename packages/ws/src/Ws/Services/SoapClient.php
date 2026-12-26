@@ -99,11 +99,17 @@ class SoapClient extends \SoapClient implements WsClientInterface
     /**
      * Segundos de espera de la respuesta, por defecto `default_socket_timeout` de PHP.
      *
-     * La opción `connection_timeout` solo limita el tiempo para conectar.
+     * La opción `connection_timeout` solo limita el tiempo para conectar. También se aplica a la conexión abierta por una
+     * llamada anterior.
      */
     public function setTimeout(?int $seconds): void
     {
         $this->timeout = $seconds;
+
+        $socket = $this->getOpenSocket();
+        if ($socket !== null) {
+            stream_set_timeout($socket, $seconds ?? (int)ini_get('default_socket_timeout'));
+        }
     }
 
     /**
@@ -127,5 +133,22 @@ class SoapClient extends \SoapClient implements WsClientInterface
                 ini_set('default_socket_timeout', $previous);
             }
         }
+    }
+
+    /**
+     * Conexión que \SoapClient reutiliza entre llamadas. PHP fija su tiempo de espera al abrirla, y solo la expone en
+     * una propiedad privada.
+     *
+     * @return resource|null
+     */
+    private function getOpenSocket()
+    {
+        if (!property_exists(\SoapClient::class, 'httpsocket')) {
+            return null;
+        }
+
+        $socket = (new \ReflectionProperty(\SoapClient::class, 'httpsocket'))->getValue($this);
+
+        return is_resource($socket) ? $socket : null;
     }
 }
