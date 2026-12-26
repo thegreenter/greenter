@@ -9,6 +9,7 @@ Los cambios notables de cada lanzamiento serán documentados en este archivo.
 - `greenter/report`: el SVG del código QR se genera más rápido y ocupa menos (la imagen es la misma), y se documenta el uso del caché de plantillas en el README.
 - `greenter/report`: los espacios en blanco repetidos de las plantillas del paquete se reducen a uno al compilar, el HTML ocupa menos y se ve igual. Las plantillas propias y los valores del documento no se modifican.
 - `greenter/report`: corrige el contenido que se perdía al convertir el HTML a PDF con Dompdf (ítems, cuotas, totales o pie, según el largo del comprobante). Las cuotas se muestran debajo de los totales (antes, a su izquierda). Las plantillas propias copiadas de las de Greenter deben aplicar el mismo cambio (ver UPGRADE-6.0.md).
+- `greenter/report`: el HTML declara `DOCTYPE`, idioma y título (el nombre del comprobante).
 - `greenter/cpe`: `TicketWaiter` consulta un ticket hasta obtener el resultado, y `Testing\FakeSunat` simula las respuestas de SUNAT para probar aplicaciones.
 - `greenter/cpe`: `Certificate::fromPfx()` carga el certificado desde un PFX o P12.
 - `greenter/cpe`: envío y consulta de guías de remisión con `GreCredentials`. `Sunat::beta()` exige la url de un API de pruebas, SUNAT no tiene uno.

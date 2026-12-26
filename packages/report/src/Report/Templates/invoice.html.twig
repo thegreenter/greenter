@@ -365,22 +365,12 @@
                 </tbody></table>
             {# Fuera de la tabla de totales: Dompdf no divide sus celdas entre páginas #}
             {% if doc.cuotas %}
-            <table width="50%" border="0" cellpadding="5" cellspacing="0">
-                <tbody>
-                <tr>
-                    <td>
-                        <br>
-                        <strong>Cuotas</strong>
-                        <br>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
+            <div style="padding:5px"><br><strong>Cuotas</strong><br></div>
             <table width="50%" border="0" cellpadding="5" cellspacing="0" style="font-size: 10px;">
                 <tbody>
                 <tr>
-                    <td width="30%"><b>Monto</b></td>
-                    <td width="70%"><b>Fecha Pago</b></td>
+                    <th width="30%" align="left" style="font-size:12px">Monto</th>
+                    <th width="70%" align="left" style="font-size:12px">Fecha Pago</th>
                 </tr>
                 {% for cuota in doc.cuotas %}
                 <tr class="border_top">
