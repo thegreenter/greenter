@@ -9,9 +9,6 @@
 namespace Greenter\Report\Render;
 
 use BaconQrCode\Common\ErrorCorrectionLevel;
-use BaconQrCode\Renderer\Image\SvgImageBackEnd;
-use BaconQrCode\Renderer\ImageRenderer;
-use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
 use Greenter\Model\Despatch\Despatch;
 use Greenter\Model\Sale\BaseSale;
@@ -79,11 +76,8 @@ class QrRender
 
     private function getQrImage(string $content)
     {
-        $renderer = new ImageRenderer(
-            new RendererStyle(120, 0),
-            new SvgImageBackEnd()
-        );
-        $writer = new Writer($renderer);
+        $writer = new Writer(new SvgQrRenderer(120));
+
         return $writer->writeString($content, 'UTF-8', ErrorCorrectionLevel::Q());
     }
 }
