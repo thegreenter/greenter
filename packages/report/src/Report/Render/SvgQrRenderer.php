@@ -28,18 +28,18 @@ final class SvgQrRenderer implements RendererInterface
 
         $path = '';
         foreach ($matrix->getArray() as $y => $row) {
-            $x = 0;
-            while ($x < $width) {
-                if ($row[$x] !== 1) {
-                    ++$x;
+            $column = 0;
+            while ($column < $width) {
+                if ($row[$column] !== 1) {
+                    ++$column;
                     continue;
                 }
 
-                $start = $x;
-                while ($x < $width && $row[$x] === 1) {
-                    ++$x;
+                $start = $column;
+                while ($column < $width && $row[$column] === 1) {
+                    ++$column;
                 }
-                $length = $x - $start;
+                $length = $column - $start;
                 $path .= "M{$start} {$y}h{$length}v1h-{$length}z";
             }
         }

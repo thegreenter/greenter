@@ -1,0 +1,15 @@
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <style type="text/css">
+        {% include 'assets/style.css' %}{% block style %}{% endblock %}
+
+    </style>
+</head>
+<body class="white-bg">
+{# Un div y no una tabla: Dompdf no divide una celda entre páginas y se perdería contenido #}
+<div style="padding:30px;font-size:12px;line-height:normal;text-align:left">
+{% block content %}{% endblock %}
+
+</div>
+</body></html>

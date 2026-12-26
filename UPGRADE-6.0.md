@@ -388,6 +388,9 @@ un `div`:
 </div>
 ```
 
+Lo mismo ocurre con las cuotas de la factura, dentro de la tabla de totales: moverlas a un bloque propio debajo de ella,
+como en `invoice.html.twig`.
+
 Para seguir usando `wkhtmltopdf`, requerir `mikehaertl/phpwkhtmltopdf` en el proyecto y hacer lo mismo que `PdfReport`:
 
 ```php

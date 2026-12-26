@@ -1,18 +1,11 @@
-<html>
-<head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <style type="text/css">
-        {% include 'assets/style.css' %}
-    </style>
-</head>
-<body class="white-bg">
+{% extends 'assets/layout.html.twig' %}
+
+{% block content %}
 {% set cp = doc.emisor %}
 {% set isInvoice = doc.tipoDoc in ['01', '03'] %}
 {% set isNota = doc.tipoDoc in ['07', '08'] %}
 {% set isAnticipo = doc.totalAnticipos is defined and doc.totalAnticipos > 0 %}
 {% set name = doc.tipoDoc|catalog('01') %}
-{# Un div y no una tabla: dompdf no divide una celda entre páginas y se perdería contenido #}
-<div style="padding:30px;font-size:12px;line-height:normal;text-align:left">
             <table width="100%" height="200px" border="0" aling="center" cellpadding="0" cellspacing="0">
                 <tbody><tr>
                     <td width="50%" height="90" align="center">
@@ -250,33 +243,6 @@
                             </tbody>
                         </table>
                         {% endif %}
-                        {% if doc.cuotas %}
-                        <table width="100%" border="0" cellpadding="5" cellspacing="0">
-                            <tbody>
-                            <tr>
-                                <td>
-                                    <br>
-                                    <strong>Cuotas</strong>
-                                    <br>
-                                </td>
-                            </tr>
-                            </tbody>
-                        </table>
-                        <table width="100%" border="0" cellpadding="5" cellspacing="0" style="font-size: 10px;">
-                            <tbody>
-                            <tr>
-                                <td width="30%"><b>Monto</b></td>
-                                <td width="70%"><b>Fecha Pago</b></td>
-                            </tr>
-                            {% for cuota in doc.cuotas %}
-                            <tr class="border_top">
-                                <td width="30%">{{ moneda }} {{ cuota.monto|n_format }}</td>
-                                <td width="70%">{{ cuota.fechaPago|date('d/m/Y') }}</td>
-                            </tr>
-                            {% endfor %}
-                            </tbody>
-                        </table>
-                        {% endif %}
                     </td>
                     <td width="50%" valign="top">
                         <br>
@@ -397,6 +363,34 @@
                     </td>
                 </tr>
                 </tbody></table>
+            {# Fuera de la tabla de totales: Dompdf no divide sus celdas entre páginas #}
+            {% if doc.cuotas %}
+            <table width="50%" border="0" cellpadding="5" cellspacing="0">
+                <tbody>
+                <tr>
+                    <td>
+                        <br>
+                        <strong>Cuotas</strong>
+                        <br>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <table width="50%" border="0" cellpadding="5" cellspacing="0" style="font-size: 10px;">
+                <tbody>
+                <tr>
+                    <td width="30%"><b>Monto</b></td>
+                    <td width="70%"><b>Fecha Pago</b></td>
+                </tr>
+                {% for cuota in doc.cuotas %}
+                <tr class="border_top">
+                    <td width="30%">{{ moneda }} {{ cuota.monto|n_format }}</td>
+                    <td width="70%">{{ cuota.fechaPago|date('d/m/Y') }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            {% endif %}
             <br>
             <br>
             {% if max_items is defined and doc.items|length > max_items %}
@@ -425,5 +419,4 @@
                     </tbody>
                 </table>
             </div>
-</div>
-</body></html>
+{% endblock %}

@@ -19,6 +19,7 @@ use Tests\Fixtures\Generator\ReversionStore;
 use Tests\Fixtures\Generator\SummaryStore;
 use Tests\Fixtures\Generator\VoidedStore;
 use Greenter\Model\DocumentInterface;
+use Greenter\Model\Sale\Cuota;
 use PHPUnit\Framework\TestCase;
 
 class HtmlReportTest extends TestCase
@@ -127,6 +128,20 @@ class HtmlReportTest extends TestCase
         $this->assertSame(1, $xpath->query('//body/div')->length);
         $rows = $xpath->query('//body/div/div[@class="tabla_borde"]/table//tr[@class="border_top"]');
         $this->assertGreaterThan(0, $rows->length);
+    }
+
+    public function testInstallmentsAreNotInsideTotalsTable()
+    {
+        $invoice = $this->createDocument(InvoiceStore::class);
+        $invoice->setCuotas([(new Cuota())->setMonto(7001)->setFechaPago(new \DateTime('2027-01-01'))]);
+        $html = $this->getReporter()->render($invoice, $this->getParamters());
+
+        $dom = new \DOMDocument();
+        @$dom->loadHTML($html);
+        $cells = (new \DOMXPath($dom))->query('//body/div/table/tbody/tr/td[contains(., "7001.00")]');
+
+        $this->assertSame(1, $cells->length);
+        $this->assertStringNotContainsString('Precio Venta', $cells->item(0)->textContent);
     }
 
     public function provideTemplates()
