@@ -58,6 +58,7 @@ class XslValidatorTest extends TestCase
             'no compila' => ['<xsl:value-of select="a["/>', 'No se puede compilar el XSL'],
             'template inexistente' => ['<xsl:call-template name="no"/>', "The called template 'no' was not found"],
             'función no registrada' => ['<xsl:value-of select="php:function(\'strlen\', \'a\')"/>', 'strlen'],
+            'argumentos faltantes' => ['<xsl:value-of select="php:function(\'preg_match\')"/>', 'Error al ejecutar el XSL: preg_match() expects at least 2 arguments'],
             'regex inválida' => ['<xsl:value-of select="php:function(\'preg_match\', \'~(~\', \'a\')"/>', 'preg_match'],
             'catálogo inexistente' => ['<xsl:value-of select="document(\'/no-existe.xml\')"/>', 'no-existe.xml'],
         ];

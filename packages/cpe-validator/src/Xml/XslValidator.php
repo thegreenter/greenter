@@ -56,6 +56,8 @@ class XslValidator implements XslValidatorInterface
      * @return CpeError[]
      *
      * @throws XslException Si el XSL no se puede compilar o falla al ejecutarse
+     *
+     * @SuppressWarnings(PHPMD.UnusedFormalParameter) set_error_handler() exige el parámetro $level
      */
     public function validate(string $filename, DOMDocument $document): array
     {
