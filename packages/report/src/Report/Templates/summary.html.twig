@@ -9,9 +9,8 @@
 <body class="white-bg">
 {% set cp = doc.emisor %}
 {% set fecGen = doc.fechaDocumentos|date('d/m/Y') %}
-<table width="100%">
-    <tbody><tr>
-        <td style="padding:30px; !important">
+{# Un div y no una tabla: dompdf no divide una celda entre páginas y se perdería contenido #}
+<div style="padding:30px;font-size:12px;line-height:normal;text-align:left">
             <table width="100%" height="200px" border="0" aling="center" cellpadding="0" cellspacing="0">
                 <tbody><tr>
                     <td width="50%" height="90" align="center">
@@ -151,7 +150,5 @@
                     </blockquote>
                 </div>
             {% endif %}
-        </td>
-    </tr>
-    </tbody></table>
+</div>
 </body></html>

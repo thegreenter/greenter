@@ -372,6 +372,22 @@ $pdf = $dompdf->output();
 Cada motor interpreta el CSS a su manera: revisar el PDF generado y, si hace falta, usar plantillas propias
 (directorio de plantillas en el constructor de `HtmlReport` y `HtmlReport::setTemplate()`).
 
+Dompdf no divide una celda de tabla entre páginas: si la plantilla propia es una copia de las de Greenter 5.x, todo el
+contenido está dentro de una tabla y el PDF puede salir incompleto, sin ningún error. Reemplazar esa tabla exterior por
+un `div`:
+
+```html
+<!-- Antes -->
+<table width="100%"><tbody><tr><td style="padding:30px; !important">
+    ...
+</td></tr></tbody></table>
+
+<!-- Ahora -->
+<div style="padding:30px;font-size:12px;line-height:normal;text-align:left">
+    ...
+</div>
+```
+
 Para seguir usando `wkhtmltopdf`, requerir `mikehaertl/phpwkhtmltopdf` en el proyecto y hacer lo mismo que `PdfReport`:
 
 ```php

@@ -108,6 +108,40 @@ class HtmlReportTest extends TestCase
         $this->showResult($document->getName(), $html);
     }
 
+    /**
+     * Dompdf no divide una celda entre páginas: con todo el contenido en una tabla, el PDF sale incompleto.
+     *
+     * @dataProvider provideTemplates
+     */
+    public function testContentIsNotInsideTable(string $store, string $template)
+    {
+        $report = $this->getReporter();
+        $report->setTemplate($template);
+        $html = $report->render($this->createDocument($store), $this->getParamters());
+
+        $dom = new \DOMDocument();
+        @$dom->loadHTML($html);
+        $xpath = new \DOMXPath($dom);
+
+        $this->assertSame(0, $xpath->query('//body/table')->length);
+        $this->assertSame(1, $xpath->query('//body/div')->length);
+        $rows = $xpath->query('//body/div/div[@class="tabla_borde"]/table//tr[@class="border_top"]');
+        $this->assertGreaterThan(0, $rows->length);
+    }
+
+    public function provideTemplates()
+    {
+        return [
+            [InvoiceStore::class, 'invoice.html.twig'],
+            [NoteStore::class, 'invoice.html.twig'],
+            [DespatchStore::class, 'despatch.html.twig'],
+            [RetentionStore::class, 'retention.html.twig'],
+            [PerceptionStore::class, 'perception.html.twig'],
+            [SummaryStore::class, 'summary.html.twig'],
+            [VoidedStore::class, 'voided.html.twig'],
+        ];
+    }
+
     public function provideDocs()
     {
         return [

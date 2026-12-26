@@ -11,9 +11,8 @@
 {% set isNota = doc.tipoDoc in ['07', '08'] %}
 {% set isAnticipo = doc.totalAnticipos is defined and doc.totalAnticipos > 0 %}
 {% set name = doc.tipoDoc|catalog('01') %}
-<table width="100%">
-    <tbody><tr>
-        <td style="padding:30px; !important">
+{# Un div y no una tabla: dompdf no divide una celda entre páginas y se perdería contenido #}
+<div style="padding:30px;font-size:12px;line-height:normal;text-align:left">
             <table width="100%" height="200px" border="0" aling="center" cellpadding="0" cellspacing="0">
                 <tbody><tr>
                     <td width="50%" height="90" align="center">
@@ -426,7 +425,5 @@
                     </tbody>
                 </table>
             </div>
-        </td>
-    </tr>
-    </tbody></table>
+</div>
 </body></html>
