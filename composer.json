@@ -49,6 +49,7 @@
             ],
             "Greenter\\Core\\": "packages/core/src/Contracts/",
             "Greenter\\Cpe\\": "packages/cpe/src/",
+            "Greenter\\Totals\\": "packages/totals/src/",
             "Greenter\\CpeValidator\\": "packages/cpe-validator/src/",
             "Greenter\\Report\\": "packages/report/src/Report/",
             "Greenter\\Validator\\": "packages/validator/src/Validator/",
@@ -67,6 +68,7 @@
             "Tests\\Greenter\\": [
                 "packages/core/tests/",
                 "packages/cpe/tests/",
+                "packages/totals/tests/",
                 "packages/cpe-validator/tests/",
                 "packages/report/tests/",
                 "packages/validator/tests/",
@@ -86,6 +88,7 @@
         "greenter/cpe-validator": "self.version",
         "greenter/lite": "self.version",
         "greenter/report": "self.version",
+        "greenter/totals": "self.version",
         "greenter/validator": "self.version",
         "greenter/ws": "self.version",
         "greenter/xml": "self.version",

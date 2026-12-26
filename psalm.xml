@@ -9,6 +9,7 @@
         <directory name="packages/core/src/Contracts" />
         <directory name="packages/core/src/Core" />
         <directory name="packages/cpe/src" />
+        <directory name="packages/totals/src" />
         <directory name="packages/cpe-validator/src" />
         <directory name="packages/lite/src/Greenter" />
         <directory name="packages/report/src" />

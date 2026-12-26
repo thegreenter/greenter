@@ -202,6 +202,11 @@ Para un resumen, baja o guía, `send()` devuelve un ticket y la siguiente respue
 `$fake->accept()->pending()->reject()` equivale a enviar, consultar en proceso y consultar rechazado. Si tu aplicación usa
 `TicketWaiter`, pásale `$fake->waiter()`: no se detiene, y `$fake->waited()` indica cuántos segundos habría esperado.
 
+## Calcular los totales
+
+[`greenter/totals`](https://github.com/thegreenter/greenter/tree/master/packages/totals) completa los importes del
+comprobante a partir del precio, la cantidad y la afectación al IGV. Es opcional.
+
 ## Recursos
 - [Documentación](https://greenter.dev/)
 - [Reportar un error](https://github.com/thegreenter/greenter/issues) o enviar un [pull request](https://github.com/thegreenter/greenter/pulls) al [repositorio principal de greenter](https://github.com/thegreenter/greenter).
