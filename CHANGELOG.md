@@ -42,7 +42,10 @@ Los cambios notables de cada lanzamiento serán documentados en este archivo.
 - Nueva interfaz `Greenter\Services\StatusServiceInterface` (consulta de ticket), implementada por `ExtService` y `GreSender`.
 - Nuevo `Greenter\Ws\Reader\CdrZipReader` para leer el CDR desde el zip, compartido por los servicios SOAP y REST.
 - **BC** Un namespace por paquete (ver la tabla en UPGRADE-6.0.md): `greenter/cpe-validator` => `Greenter\CpeValidator\`, `greenter/xml-parser` => `Greenter\XmlParser\`, `greenter/ws` => `Greenter\Ws\` (incluye `Ws\Zip` y `Ws\Api`) y las interfaces de `greenter/core` `DocumentValidatorInterface`, `ErrorCodeProviderInterface` y `ReportInterface` => `Greenter\Core\`. Los modelos (`Greenter\Model\*`), `See` y `Api` no cambian.
-- **BC** `greenter/cpe-validator`: los XSL deben llamar a `Greenter\CpeValidator\Xml\XsltFunctions::matches` (antes `Greenter\Validator\Xml\XsltFunctions::matches`), ver UPGRADE-6.0.md.
+- **BC** `greenter/cpe-validator` usa los XSL de `thegreenter/sunat-xsl-reglas`: ejecuta sus validaciones con expresiones regulares (parámetro `motorRegex=php`, con `preg_match`) y se elimina `XsltFunctions::matches`, ver UPGRADE-6.0.md.
+- **BC** `greenter/cpe-validator`: lanza `XslException` si el XSL no existe, no compila o falla al ejecutarse (antes podía devolver una lista vacía, como si el comprobante fuera válido).
+- `greenter/cpe-validator`: `new XslValidator($parser, stopOnFirstError: false)` devuelve todos los errores y observaciones (por defecto se detiene en el primer error, como SUNAT).
+- `greenter/cpe-validator`: valida la liquidación de compra (`04`), que `DocumentTypeDetector` de `greenter/xml-utils` ahora reconoce.
 - **BC** `greenter/core`: las propiedades de los modelos tienen tipo (el mismo de su setter, ejm: `?float`, `?string`); las subclases que redeclaren una propiedad `protected` deben usar el mismo tipo. Los montos siguen siendo `float` y los catálogos `string`.
 - **BC** `Shipment` (`fecTraslado`, `fecEntregaBienes`) y `DetailAttribute` (`fecInicio`, `horaInicio`, `fecFin`) usan `DateTimeInterface` como el resto de modelos: aceptan `DateTimeImmutable` y sus getters devuelven `?DateTimeInterface`.
 - `AdditionalDoc::getNro()` devuelve `?string` (antes `string`, fallaba si no se había asignado).

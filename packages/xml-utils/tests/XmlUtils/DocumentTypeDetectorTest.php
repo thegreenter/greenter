@@ -31,6 +31,7 @@ class DocumentTypeDetectorTest extends TestCase
             'factura' => [$ubl('Invoice', 'Invoice-2', '<cbc:InvoiceTypeCode>01</cbc:InvoiceTypeCode>'), DocumentTypeDetector::FACTURA],
             'boleta' => [$ubl('Invoice', 'Invoice-2', '<cbc:InvoiceTypeCode>03</cbc:InvoiceTypeCode>'), DocumentTypeDetector::BOLETA],
             'factura sin tipo' => [$ubl('Invoice', 'Invoice-2'), DocumentTypeDetector::FACTURA],
+            'liquidación de compra' => [$ubl('SelfBilledInvoice', 'SelfBilledInvoice-2'), DocumentTypeDetector::LIQUIDACION_COMPRA],
             'nota de crédito' => [$ubl('CreditNote', 'CreditNote-2'), DocumentTypeDetector::NOTA_CREDITO],
             'nota de débito' => [$ubl('DebitNote', 'DebitNote-2'), DocumentTypeDetector::NOTA_DEBITO],
             'guía' => [$ubl('DespatchAdvice', 'DespatchAdvice-2'), DocumentTypeDetector::GUIA_REMISION],

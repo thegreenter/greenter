@@ -7,7 +7,7 @@ Solo requiere `ext-dom`.
 
 - `XmlLoader`: carga un XML (texto o archivo) sin acceso a red y lanza `InvalidXmlException` si no es válido.
 - `XPathReader`: consultas XPath con los prefijos UBL (`cac`, `cbc`, `ext`, `ds`, `sac`) registrados.
-- `DocumentTypeDetector`: tipo de comprobante SUNAT (`01`, `03`, `07`, `08`, `09`, `20`, `40`, `RC`, `RA`, `RR`).
+- `DocumentTypeDetector`: tipo de comprobante SUNAT (`01`, `03`, `04`, `07`, `08`, `09`, `20`, `40`, `RC`, `RA`, `RR`).
 - `SignatureDigestReader`: valor resumen (`DigestValue`) de la firma, usado en la representación impresa.
 - `UblNs`: namespaces UBL.
 
