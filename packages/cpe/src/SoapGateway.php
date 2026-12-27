@@ -7,13 +7,11 @@ namespace Greenter\Cpe;
 use Closure;
 use Exception;
 use Greenter\Model\Response\BaseResult;
-use Greenter\Model\Response\Error as WsError;
 use Greenter\Model\Response\StatusCdrResult;
 use Greenter\Model\Response\StatusResult;
 use Greenter\Ws\Builder\DocumentNoSupportException;
 use Greenter\Ws\Services\BillSender;
 use Greenter\Ws\Services\ConsultCdrService;
-use Greenter\Ws\Services\CustomErrorCodes;
 use Greenter\Ws\Services\ExtService;
 use Greenter\Ws\Services\SoapClient;
 use Greenter\Ws\Services\SummarySender;
@@ -91,7 +89,7 @@ final class SoapGateway implements Gateway
         try {
             return $sender->send($document->name, $document->xml) ?? new BaseResult();
         } catch (Exception $e) {
-            return self::unreadable(new BaseResult(), $e);
+            return UnreadableResponse::fill(new BaseResult(), $e);
         }
     }
 
@@ -103,7 +101,7 @@ final class SoapGateway implements Gateway
         try {
             return $service->getStatus($ticket->number);
         } catch (Exception $e) {
-            return self::unreadable(new StatusResult(), $e);
+            return UnreadableResponse::fill(new StatusResult(), $e);
         }
     }
 
@@ -117,7 +115,7 @@ final class SoapGateway implements Gateway
         try {
             return $service->getStatusCdr($id->ruc, $id->type, $id->series, $id->number);
         } catch (Exception $e) {
-            return self::unreadable(new StatusCdrResult(), $e);
+            return UnreadableResponse::fill(new StatusCdrResult(), $e);
         }
     }
 
@@ -160,25 +158,5 @@ final class SoapGateway implements Gateway
     private function createClient(string $endpoint, string $wsdl): WsClientInterface
     {
         return $this->clients[$endpoint] ??= ($this->createClient)($endpoint, $wsdl);
-    }
-
-    /**
-     * SUNAT respondió, pero el CDR o el estado no se pueden leer (zip dañado, XML inválido, formato inesperado).
-     * El comprobante pudo haberse recibido: se informa en el resultado, que conserva el XML enviado.
-     *
-     * @template T of BaseResult
-     *
-     * @param T $result
-     *
-     * @return T
-     */
-    public static function unreadable(BaseResult $result, Exception $e): BaseResult
-    {
-        $result->setError(new WsError(
-            CustomErrorCodes::CDR_NOTFOUND_CODE,
-            'No se pudo leer la respuesta de SUNAT: '.$e->getMessage()
-        ));
-
-        return $result;
     }
 }

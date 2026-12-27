@@ -70,7 +70,7 @@ final class GreGateway implements Gateway
                 static fn (GreSender $sender) => $sender->send($document->name, $document->xml) ?? new SummaryResult()
             );
         } catch (Exception $e) {
-            return SoapGateway::unreadable(new SummaryResult(), $e);
+            return UnreadableResponse::fill(new SummaryResult(), $e);
         }
     }
 
@@ -83,7 +83,7 @@ final class GreGateway implements Gateway
         try {
             return $this->call(static fn (GreSender $sender) => $sender->getStatus($ticket->number));
         } catch (Exception $e) {
-            return SoapGateway::unreadable(new StatusResult(), $e);
+            return UnreadableResponse::fill(new StatusResult(), $e);
         }
     }
 
