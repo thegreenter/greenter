@@ -17,6 +17,7 @@ use Greenter\Cpe\SunatCodes;
 use Greenter\Cpe\XmlGenerator;
 use Greenter\Model\Company\Company;
 use Greenter\Model\DocumentInterface;
+use Greenter\Model\Retention\Retention;
 use Greenter\Model\Sale\Invoice;
 use Greenter\Model\Voided\Reversion;
 use Greenter\Model\Voided\Voided;
@@ -85,6 +86,14 @@ class ConfigurationTest extends TestCase
         $this->expectExceptionMessage('Invoice: emisor, tipoDoc, serie, fechaEmision.');
 
         (new XmlGenerator())->build((new Invoice())->setCorrelativo('1'));
+    }
+
+    public function testRetentionOnlyRequiresItsFields(): void
+    {
+        $this->expectException(CpeException::class);
+        $this->expectExceptionMessage('Retention: emisor, serie, correlativo, fechaEmision.');
+
+        (new XmlGenerator())->build(new Retention());
     }
 
     public function testVoidedOnlyRequiresItsFields(): void

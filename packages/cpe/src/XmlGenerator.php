@@ -32,7 +32,7 @@ final class XmlGenerator
     public function build(DocumentInterface $document): string
     {
         $class = DocumentType::of($document::class)->builder();
-        DocumentId::assertComplete($document);
+        DocumentIdentity::assertComplete($document);
 
         $this->builders[$class] ??= new $class(['cache' => $this->cacheDir ?? false]);
 

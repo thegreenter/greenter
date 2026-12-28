@@ -47,12 +47,13 @@ final class Sunat
             throw new CpeException('SUNAT no tiene un API de pruebas para guías: indicar la url de uno en GreCredentials.');
         }
 
-        $gateway = SoapGateway::beta($claveSol, $connection);
-
-        return new self(
+        return self::sunat(
+            SoapGateway::beta($claveSol, $connection),
             $signer,
-            $gre !== null ? GreGateway::create($gateway, $claveSol, $gre, $connection) : $gateway,
-            $generator
+            $claveSol,
+            $generator,
+            $connection,
+            $gre
         );
     }
 
@@ -69,12 +70,13 @@ final class Sunat
         ?Connection $connection = null,
         ?GreCredentials $gre = null
     ): self {
-        $gateway = SoapGateway::production($claveSol, $connection);
-
-        return new self(
+        return self::sunat(
+            SoapGateway::production($claveSol, $connection),
             $signer,
-            $gre !== null ? GreGateway::create($gateway, $claveSol, $gre, $connection) : $gateway,
-            $generator
+            $claveSol,
+            $generator,
+            $connection,
+            $gre
         );
     }
 
@@ -99,6 +101,24 @@ final class Sunat
         ?Connection $connection = null
     ): self {
         return new self($signer, SoapGateway::ose($url, $user, $password, $connection), $generator);
+    }
+
+    /**
+     * Servicios SOAP de un entorno de SUNAT, con el API de guías si se indican sus credenciales.
+     */
+    private static function sunat(
+        SoapGateway $soap,
+        Signer $signer,
+        ClaveSol $claveSol,
+        ?XmlGenerator $generator,
+        ?Connection $connection,
+        ?GreCredentials $gre
+    ): self {
+        return new self(
+            $signer,
+            $gre !== null ? GreGateway::create($soap, $claveSol, $gre, $connection) : $soap,
+            $generator
+        );
     }
 
     /**

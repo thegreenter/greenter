@@ -11,11 +11,6 @@ use Greenter\Model\DocumentInterface;
  */
 final class DocumentId
 {
-    /**
-     * Datos que forman el nombre del comprobante, sin ellos SUNAT no puede identificarlo.
-     */
-    private const REQUIRED = ['emisor', 'tipoDoc', 'serie', 'correlativo', 'fechaEmision'];
-
     private function __construct(
         public readonly string $ruc,
         public readonly string $type,
@@ -46,28 +41,8 @@ final class DocumentId
      */
     public static function fromDocument(DocumentInterface $document): self
     {
-        self::assertComplete($document);
+        DocumentIdentity::assertComplete($document);
 
         return self::parse($document->getName());
-    }
-
-    /**
-     * @internal
-     *
-     * @throws CpeException Si faltan datos que identifican al documento
-     */
-    public static function assertComplete(DocumentInterface $document): void
-    {
-        $missing = [];
-        foreach (self::REQUIRED as $field) {
-            $getter = [$document, 'get'.ucfirst($field)];
-            if (is_callable($getter) && in_array($getter(), [null, ''], true)) {
-                $missing[] = $field;
-            }
-        }
-
-        if ($missing !== []) {
-            throw new CpeException('Faltan datos en '.$document::class.': '.implode(', ', $missing).'.');
-        }
     }
 }
