@@ -5,7 +5,7 @@ desde 5.5: al usarlas en 5.x se emite un aviso `E_USER_DEPRECATED` (silenciado, 
 herramientas como `symfony/phpunit-bridge` o un `set_error_handler`).
 
 - La versión mínima de **PHP** es `8.1`.
-- `twig/twig` `^3.31.1` y `symfony/validator` `^6.4 || ^7.4.23`.
+- `twig/twig` `^3.31.1`.
 - `greenter/gre-api` `^2.0` (ver [API GRE: `greenter/gre-api` 2.0](#api-gre-greentergre-api-20)) y `greenter/xmldsig` `^6.0`.
 
 ```json
@@ -17,12 +17,11 @@ herramientas como `symfony/phpunit-bridge` o un `set_error_handler`).
 ## Namespaces
 
 Cada paquete tiene su propio namespace. Actualizar los `use` según esta tabla (no hay alias de los nombres anteriores);
-los modelos (`Greenter\Model\*`), `Greenter\See`, `Greenter\Api` y los paquetes `greenter/validator`,
-`greenter/report` (salvo `XmlUtils`) y `greenter/xml` no cambian.
+los modelos (`Greenter\Model\*`), `Greenter\See`, `Greenter\Api` y los paquetes `greenter/report`
+(salvo `XmlUtils`) y `greenter/xml` no cambian.
 
 | Paquete | Antes | Ahora |
 |---|---|---|
-| `greenter/core` | `Greenter\Validator\DocumentValidatorInterface` | `Greenter\Core\Validator\DocumentValidatorInterface` |
 | `greenter/core` | `Greenter\Validator\ErrorCodeProviderInterface` | `Greenter\Core\Validator\ErrorCodeProviderInterface` |
 | `greenter/core` | `Greenter\Report\ReportInterface` | `Greenter\Core\Report\ReportInterface` |
 | `greenter/cpe-validator` | `Greenter\Validator\Xml\*`, `Resolver\*`, `Entity\*`, `Parser\*` | `Greenter\CpeValidator\Xml\*`, `Resolver\*`, `Entity\*`, `Parser\*` |
@@ -105,15 +104,6 @@ Se eliminan la versión del formato y los campos que solo usaban los formatos el
 | `despatch2022.xml.twig` | `despatch.xml.twig` |
 | `partials/customer2.1.xml.twig` | `partials/customer.xml.twig` |
 | `invoice2.0.xml.twig`, `notacr2.0.xml.twig`, `notadb2.0.xml.twig`, `despatch.xml.twig` (guía anterior a 2022), `partials/embededDespatch.xml.twig` | (eliminadas) |
-
-**`greenter/validator`**
-
-- Solo aplica las reglas de UBL 2.1: se eliminan `SymfonyValidator::setVersion()` y
-  `CustomMetadataFactory::setVersion()`. Quitar las llamadas a `setVersion()`.
-- Los loaders de `Greenter\Validator\Loader\v21` pasan a `Greenter\Validator\Loader` (reemplazan a los de UBL 2.0)
-  y se elimina `EmbededDespatchLoader`.
-- La guía de remisión ya no valida los campos de la guía anterior a 2022 (placa y conductor en el transportista,
-  número de contenedor, puerto, transbordo, documento de baja y documento relacionado).
 
 **`greenter/report`**
 
@@ -273,8 +263,8 @@ paquete independiente [`greenter/sunat-catalog`](https://github.com/thegreenter/
 
 `ErrorCodeProviderInterface` (`greenter/core`) no cambia y sigue siendo opcional:
 
-- Sin proveedor, `See`, `ws` y `SymfonyValidator` usan el mensaje que envía SUNAT (`faultstring` del SOAP Fault o la
-  descripción del CDR) o el de la regla de validación.
+- Sin proveedor, `See` y `ws` usan el mensaje que envía SUNAT (`faultstring` del SOAP Fault o la
+  descripción del CDR).
 - Para seguir completando los mensajes por código, implementar la interfaz con `greenter/sunat-catalog`
   (`composer require greenter/sunat-catalog`):
 
@@ -312,6 +302,40 @@ final class SunatErrorCodeProvider implements ErrorCodeProviderInterface
 
 $see->setCodeProvider(new SunatErrorCodeProvider());
 ```
+
+## `greenter/validator`
+
+El paquete `greenter/validator` (`SymfonyValidator`) y `DocumentValidatorInterface` (`greenter/core`) se eliminan, junto
+con la dependencia `symfony/validator`. Solo revisaba campos obligatorios y longitudes, con límites distintos a los de
+SUNAT (ejm: razón social de hasta 100 caracteres). `See` y `Api` nunca lo usaron: el envío no cambia.
+
+Para validar antes de enviar usar [`greenter/cpe-validator`](packages/cpe-validator/README.md), que aplica las reglas de
+SUNAT al XML generado y devuelve los códigos de error de SUNAT en lugar de la ruta del campo en el modelo.
+
+_Antes_
+```php
+$errors = (new SymfonyValidator())->validate($invoice);
+```
+
+_Ahora_
+```php
+$xml = $see->getXmlSigned($invoice);
+$errors = $cpeValidator->validateFromXml($invoice->getName().'.xml', $xml);
+```
+
+## Fechas obligatorias
+
+Si falta una fecha obligatoria, generar el XML lanza `Greenter\Exception\MissingDateException` (implementa
+`GreenterException`). Antes se usaba la fecha actual sin avisar. Aplica a `fechaEmision` de todos los comprobantes,
+`fechaDocumentos` del resumen y la baja, y a las fechas del documento relacionado, el pago o cobro y el tipo de cambio en
+retención y percepción.
+
+```php
+$invoice->setFechaEmision(new DateTime()); // si se dependía de la fecha actual
+```
+
+`getName()` y `getXmlId()` de `Summary`, `Voided` y `Reversion` lanzan la misma excepción si falta `fechaEmision` (antes,
+`TypeError`).
 
 ## Catálogos de `greenter/report`
 
@@ -449,9 +473,8 @@ $invoice->setMoneda('PEN')
     ->setLeyendas([(new Legend())->setCodigo('1000')->setValor('SON CIENTO DIECIOCHO CON 00/100 SOLES')]);
 ```
 
-Los campos de `BaseSale` aplican a `Invoice` y `Note`, y los de `Voided` a `Reversion`. Los de los validadores de
-`greenter/validator` (rutas de los errores, ejm: `details[0].pago` => `items[0].pago`) y de los modelos que leen los
-parsers de `greenter/xml-parser` cambian igual.
+Los campos de `BaseSale` aplican a `Invoice` y `Note`, y los de `Voided` a `Reversion`. Los de los modelos que
+leen los parsers de `greenter/xml-parser` cambian igual.
 ### Factura, boleta y notas
 
 | Modelo | Antes | Ahora |
@@ -632,8 +655,6 @@ parsers de `greenter/xml-parser` cambian igual.
 |---|---|
 | `Greenter\Model\Despatch\Direction` | `Greenter\Model\Despatch\Location` |
 | `Greenter\Model\Retention\Exchange` | `Greenter\Model\Retention\ExchangeRate` |
-| `Greenter\Validator\Loader\DirectionLoader` | `Greenter\Validator\Loader\LocationLoader` |
-| `Greenter\Validator\Loader\ExchangeLoader` | `Greenter\Validator\Loader\ExchangeRateLoader` |
 
 ### Campos que pasan a un objeto
 
@@ -725,8 +746,7 @@ $detail->getPago()->getMonto();
 
 Si una factura tiene varios pagos/cobros, agregar un documento relacionado (detalle) por cada uno, como ya exigía
 el validador en 5.x (`Count(max: 1)`). Si `Payment::$numero` no se informa, el XML usa `1` en `cbc:ID`.
-En `greenter/validator` la regla pasa a ser `NotNull` sobre `pago`/`cobro`, y en plantillas Twig propias
-`det.pagos`/`det.cobros` pasan a `det.pago`/`det.cobro`.
+En plantillas Twig propias, `det.pagos`/`det.cobros` pasan a `det.pago`/`det.cobro`.
 
 ## `FeFactory` y `See::getFactory()`
 

@@ -7,6 +7,7 @@ namespace Tests\Greenter\Model;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeZone;
+use Greenter\Exception\MissingDateException;
 use Greenter\Model\Company\Company;
 use Greenter\Model\Despatch\Despatch;
 use Greenter\Model\DocumentInterface;
@@ -94,5 +95,27 @@ class DocumentNameTest extends TestCase
         $this->assertSame('RC-20240315-1', $summary->getXmlId());
         $this->assertSame('RA-20240315-1', $voided->getXmlId());
         $this->assertSame('UTC', $utc->getTimezone()->getName(), 'No debe modificar la fecha original');
+    }
+
+    /**
+     * @dataProvider withoutDateProvider
+     *
+     * @param Summary|Voided $document
+     */
+    public function testXmlIdRequiresDate($document): void
+    {
+        $this->expectException(MissingDateException::class);
+        $this->expectExceptionMessage('fechaEmision');
+
+        $document->setCorrelativo('1')->getXmlId();
+    }
+
+    public function withoutDateProvider(): array
+    {
+        return [
+            'resumen' => [new Summary()],
+            'baja' => [new Voided()],
+            'reversión' => [new Reversion()],
+        ];
     }
 }

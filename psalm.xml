@@ -13,7 +13,6 @@
         <directory name="packages/cpe-validator/src" />
         <directory name="packages/lite/src/Greenter" />
         <directory name="packages/report/src" />
-        <directory name="packages/validator/src" />
         <directory name="packages/ws/src" />
         <directory name="packages/xml-parser/src" />
         <directory name="packages/xml/src" />
