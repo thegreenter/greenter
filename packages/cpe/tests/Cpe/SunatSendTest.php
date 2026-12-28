@@ -9,6 +9,7 @@ use Greenter\Cpe\CpeException;
 use Greenter\Cpe\ErrorType;
 use Greenter\Cpe\Status;
 use Greenter\Cpe\XmlGenerator;
+use Greenter\Exception\GreenterException;
 use Greenter\Model\Sale\Invoice;
 use Greenter\Ws\Builder\DocumentNoSupportException;
 use Greenter\Ws\Zip\ZipFly;
@@ -248,8 +249,11 @@ class SunatSendTest extends TestCase
 
     public function testInvalidXml(): void
     {
-        $this->expectException(InvalidXmlException::class);
-
-        $this->sunat(fn () => $this->fail('No debe llamar a SUNAT'))->send('no es xml');
+        try {
+            $this->sunat(fn () => $this->fail('No debe llamar a SUNAT'))->send('no es xml');
+            $this->fail('Debe lanzar una excepción');
+        } catch (InvalidXmlException $e) {
+            $this->assertInstanceOf(GreenterException::class, $e);
+        }
     }
 }

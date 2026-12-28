@@ -6,12 +6,12 @@ namespace Greenter\Cpe;
 
 use Greenter\Model\DocumentInterface;
 use Greenter\Ws\Builder\DocumentNoSupportException;
-use Greenter\XmlUtils\InvalidXmlException;
+use Greenter\Ws\Reader\XmlReaderException;
 
 /**
  * Genera, firma y envía comprobantes electrónicos a SUNAT.
  */
-final class Sunat
+final class Sunat implements TicketChecker
 {
     private XmlGenerator $generator;
 
@@ -137,7 +137,7 @@ final class Sunat
      *
      * @throws CpeException               Si faltan datos, o el XML no está firmado
      * @throws DocumentNoSupportException Si el documento no está soportado
-     * @throws InvalidXmlException        Si el contenido no es un XML válido, o su versión UBL no está soportada
+     * @throws XmlReaderException         Si el contenido no es un XML válido, o su versión UBL no está soportada
      */
     public function send(DocumentInterface|SignedDocument|string $document): Result
     {

@@ -20,6 +20,7 @@ final class TicketWaiter
     private readonly Closure $sleep;
 
     /**
+     * @param TicketChecker $sunat {@see Sunat}, o lo que consulte el ticket
      * @param int $timeout  Segundos de espera en total. Una consulta ya iniciada no se interrumpe
      * @param int $interval Segundos entre consultas
      * @param (Closure(int): void)|null $sleep Reemplaza la pausa, recibe los segundos
@@ -27,7 +28,7 @@ final class TicketWaiter
      * @throws CpeException Si los tiempos no son válidos
      */
     public function __construct(
-        private readonly Sunat $sunat,
+        private readonly TicketChecker $sunat,
         private readonly int $timeout = 60,
         private readonly int $interval = 3,
         ?Closure $sleep = null
