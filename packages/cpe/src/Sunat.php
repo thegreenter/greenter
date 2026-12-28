@@ -13,7 +13,6 @@ use Greenter\XmlUtils\InvalidXmlException;
  */
 final class Sunat
 {
-    private ResultMapper $results;
     private XmlGenerator $generator;
 
     /**
@@ -25,7 +24,6 @@ final class Sunat
         ?XmlGenerator $generator = null
     ) {
         $this->generator = $generator ?? new XmlGenerator();
-        $this->results = new ResultMapper();
     }
 
     /**
@@ -149,7 +147,7 @@ final class Sunat
             default => SignedDocument::fromXml($document),
         };
 
-        return $this->results->fromSend($this->gateway->send($signed), $signed);
+        return ResultMapper::fromSend($this->gateway->send($signed), $signed);
     }
 
     /**
@@ -164,7 +162,7 @@ final class Sunat
     {
         $ticket = is_string($ticket) ? Ticket::parse($ticket) : $ticket;
 
-        return $this->results->fromStatus($this->gateway->status($ticket), $ticket);
+        return ResultMapper::fromStatus($this->gateway->status($ticket), $ticket);
     }
 
     /**
@@ -188,6 +186,6 @@ final class Sunat
             default => DocumentId::parse($document),
         };
 
-        return $this->results->fromCdr($this->gateway->cdr($id));
+        return ResultMapper::fromCdr($this->gateway->cdr($id));
     }
 }
