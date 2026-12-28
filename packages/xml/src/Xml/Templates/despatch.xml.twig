@@ -84,7 +84,9 @@
 		{% if envio.sustentoPeso %}
 		<cbc:Information>{{ envio.sustentoPeso }}</cbc:Information>
 		{% endif %}
+		{% if envio.pesoTotal is not null %}
 		<cbc:GrossWeightMeasure unitCode="{{ envio.unidadPeso }}">{{ envio.pesoTotal|n_format(3) }}</cbc:GrossWeightMeasure>
+		{% endif %}
 		{% if envio.pesoItems %}
 		<cbc:NetWeightMeasure unitCode="KGM">{{ envio.pesoItems|n_format(3) }}</cbc:NetWeightMeasure>
 		{% endif %}
@@ -220,15 +222,21 @@
     {% for det in doc.items %}
 	<cac:DespatchLine>
 		<cbc:ID>{{ loop.index }}</cbc:ID>
+		{% if det.cantidad is not null %}
 		<cbc:DeliveredQuantity unitCode="{{ det.unidad }}">{{ det.cantidad|n_format_limit(10) }}</cbc:DeliveredQuantity>
+		{% endif %}
 		<cac:OrderLineReference>
 			<cbc:LineID>{{ loop.index }}</cbc:LineID>
 		</cac:OrderLineReference>
 		<cac:Item>
+			{% if det.descripcion is not empty %}
 			<cbc:Description><![CDATA[{{ det.descripcion|raw }}]]></cbc:Description>
+			{% endif %}
+			{% if det.codigo is not empty %}
 			<cac:SellersItemIdentification>
 				<cbc:ID>{{ det.codigo }}</cbc:ID>
 			</cac:SellersItemIdentification>
+			{% endif %}
 			{% if det.gtin %}
 			{% set gtinLen = det.gtin|length %}
 			<cac:StandardItemIdentification>
@@ -250,6 +258,15 @@
 			</cac:AdditionalItemProperty>
 			{% endfor %}
 		</cac:Item>
+	</cac:DespatchLine>
+    {% else %}
+	{# Guía sin bienes (ejm: motivo 19 con documento 92): el XSD exige una línea, sin datos del bien #}
+	<cac:DespatchLine>
+		<cbc:ID>1</cbc:ID>
+		<cac:OrderLineReference>
+			<cbc:LineID>1</cbc:LineID>
+		</cac:OrderLineReference>
+		<cac:Item/>
 	</cac:DespatchLine>
     {% endfor %}
 </DespatchAdvice>
