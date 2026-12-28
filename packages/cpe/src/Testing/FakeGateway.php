@@ -6,7 +6,6 @@ namespace Greenter\Cpe\Testing;
 
 use Greenter\Cpe\CpeException;
 use Greenter\Cpe\DocumentId;
-use Greenter\Cpe\DocumentRoute;
 use Greenter\Cpe\Gateway;
 use Greenter\Cpe\SignedDocument;
 use Greenter\Cpe\Ticket;
@@ -49,7 +48,7 @@ final class FakeGateway implements Gateway
         $response = $this->next('send');
         $this->sent[] = $document;
 
-        if ($response->isAccepted() && DocumentRoute::for($document->type)->usesTicket) {
+        if ($response->isAccepted() && $document->type->usesTicket()) {
             return (new SummaryResult())->setTicket((string)count($this->sent))->setSuccess(true);
         }
 

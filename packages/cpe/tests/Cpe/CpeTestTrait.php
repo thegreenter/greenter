@@ -6,7 +6,7 @@ namespace Tests\Greenter\Cpe;
 
 use Closure;
 use Greenter\Cpe\Certificate;
-use Greenter\Cpe\Service;
+use Greenter\Cpe\SoapEndpoints;
 use Greenter\Cpe\SoapGateway;
 use Greenter\Cpe\Sunat;
 use Greenter\Model\DocumentInterface;
@@ -60,7 +60,7 @@ trait CpeTestTrait
             }
         };
 
-        $endpoints = [Service::Factura->value => 'url-fe', Service::OtrosCpe->value => 'url-otros', SoapGateway::CDR => 'url-cdr'];
+        $endpoints = new SoapEndpoints('url-fe', 'url-otros', 'url-cdr');
 
         return new Sunat(
             Certificate::fromPem(self::pem()),

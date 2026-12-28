@@ -61,7 +61,7 @@ final class GreGateway implements Gateway
 
     public function send(SignedDocument $document): BaseResult
     {
-        if (DocumentRoute::for($document->type)->service !== Service::Guia) {
+        if ($document->type->service() !== Service::Guia) {
             return $this->soap->send($document);
         }
 

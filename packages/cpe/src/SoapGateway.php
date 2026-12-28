@@ -27,41 +27,35 @@ use Greenter\Ws\Services\WsdlProvider;
 final class SoapGateway implements Gateway
 {
     /**
-     * Clave del endpoint de consulta de CDR, no recibe comprobantes.
-     */
-    public const CDR = 'cdr';
-
-    /**
      * @var array<string, WsClientInterface>
      */
     private array $clients = [];
 
     /**
-     * @param array<string, string>                      $endpoints    Url por servicio ({@see Service} y `CDR`)
      * @param Closure(string, string): WsClientInterface $createClient Crea el cliente de una url y un WSDL, se llama
      *                                                                 en el primer uso
      */
     public function __construct(
-        private readonly array $endpoints,
+        private readonly SoapEndpoints $endpoints,
         private readonly Closure $createClient
     ) {
     }
 
     public static function beta(ClaveSol $claveSol, ?Connection $connection = null): self
     {
-        return self::create($claveSol->ruc.$claveSol->user, $claveSol->password, $connection, [
-            Service::Factura->value => SunatEndpoints::FE_BETA,
-            Service::OtrosCpe->value => SunatEndpoints::RETENCION_BETA,
-        ]);
+        return self::create($claveSol->ruc.$claveSol->user, $claveSol->password, $connection, new SoapEndpoints(
+            factura: SunatEndpoints::FE_BETA,
+            otrosCpe: SunatEndpoints::RETENCION_BETA
+        ));
     }
 
     public static function production(ClaveSol $claveSol, ?Connection $connection = null): self
     {
-        return self::create($claveSol->ruc.$claveSol->user, $claveSol->password, $connection, [
-            Service::Factura->value => SunatEndpoints::FE_PRODUCCION,
-            Service::OtrosCpe->value => SunatEndpoints::RETENCION_PRODUCCION,
-            self::CDR => SunatEndpoints::FE_CONSULTA_CDR,
-        ]);
+        return self::create($claveSol->ruc.$claveSol->user, $claveSol->password, $connection, new SoapEndpoints(
+            factura: SunatEndpoints::FE_PRODUCCION,
+            otrosCpe: SunatEndpoints::RETENCION_PRODUCCION,
+            cdr: SunatEndpoints::FE_CONSULTA_CDR
+        ));
     }
 
     /**
@@ -74,17 +68,13 @@ final class SoapGateway implements Gateway
             throw new CpeException('El usuario y la contraseña del OSE son obligatorios.');
         }
 
-        return self::create($user, $password, $connection, [
-            Service::Factura->value => $url,
-            Service::OtrosCpe->value => $url,
-        ]);
+        return self::create($user, $password, $connection, new SoapEndpoints(factura: $url, otrosCpe: $url));
     }
 
     public function send(SignedDocument $document): BaseResult
     {
-        $route = DocumentRoute::for($document->type);
-        $sender = $route->usesTicket ? new SummarySender() : new BillSender();
-        $sender->setClient($this->getClient($route->service));
+        $sender = $document->type->usesTicket() ? new SummarySender() : new BillSender();
+        $sender->setClient($this->getClient($document->type->service()));
 
         try {
             return $sender->send($document->name, $document->xml) ?? new BaseResult();
@@ -107,7 +97,7 @@ final class SoapGateway implements Gateway
 
     public function cdr(DocumentId $id): StatusCdrResult
     {
-        $endpoint = $this->endpoints[self::CDR]
+        $endpoint = $this->endpoints->cdr
             ?? throw new CpeException('La consulta de CDR solo está disponible en producción de SUNAT.');
         $service = new ConsultCdrService();
         $service->setClient($this->createClient($endpoint, WsdlProvider::getConsultPath()));
@@ -119,10 +109,12 @@ final class SoapGateway implements Gateway
         }
     }
 
-    /**
-     * @param array<string, string> $endpoints
-     */
-    private static function create(string $user, string $password, ?Connection $connection, array $endpoints): self
+    private static function create(
+        string $user,
+        string $password,
+        ?Connection $connection,
+        SoapEndpoints $endpoints
+    ): self
     {
         $connection ??= new Connection();
 
@@ -145,7 +137,7 @@ final class SoapGateway implements Gateway
 
     private function getClient(Service $service): WsClientInterface
     {
-        $endpoint = $this->endpoints[$service->value] ?? throw new DocumentNoSupportException(
+        $endpoint = $this->endpoints->of($service) ?? throw new DocumentNoSupportException(
             $service === Service::Guia
                 ? 'Las guías de remisión se envían a otro servicio de SUNAT: indicar sus credenciales'
                     .' con el parámetro `gre` de Sunat::production() o Sunat::beta().'

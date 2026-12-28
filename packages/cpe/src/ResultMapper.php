@@ -29,7 +29,7 @@ final class ResultMapper
             return new Result(
                 Status::Pending,
                 xml: $document->xml,
-                ticket: new Ticket(DocumentRoute::for($document->type)->service, $number)
+                ticket: new Ticket($document->type->service(), $number)
             );
         }
 

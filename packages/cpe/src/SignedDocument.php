@@ -17,12 +17,11 @@ use Greenter\XmlUtils\XmlLoader;
 final class SignedDocument
 {
     /**
-     * @param string $type Clase del modelo (ejm: `Invoice::class`)
      * @param string $name Nombre del archivo sin extensión (ejm: `20123456789-01-F001-1`)
      * @param string $hash Valor resumen de la firma (DigestValue), para la representación impresa
      */
     private function __construct(
-        public readonly string $type,
+        public readonly DocumentType $type,
         public readonly string $name,
         public readonly string $xml,
         public readonly string $hash
@@ -38,8 +37,8 @@ final class SignedDocument
     {
         $document = (new XmlLoader())->load($xml);
 
-        $type = (string)(new XmlTypeResolver())->getType($document);
-        if ($type === '') {
+        $model = (string)(new XmlTypeResolver())->getType($document);
+        if ($model === '') {
             throw new DocumentNoSupportException('Comprobante no soportado: '.$document->documentElement?->localName);
         }
 
@@ -53,6 +52,6 @@ final class SignedDocument
             throw new CpeException('El RUC del emisor debe tener 11 dígitos.');
         }
 
-        return new self($type, $name, $xml, $hash);
+        return new self(DocumentType::of($model), $name, $xml, $hash);
     }
 }
