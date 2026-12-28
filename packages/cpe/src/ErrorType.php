@@ -23,4 +23,12 @@ enum ErrorType: string
 
     /** Falla temporal del servicio de SUNAT, o respuesta incompleta: un envío pudo haberse recibido. */
     case Service = 'service';
+
+    /**
+     * Si tiene sentido repetir la operación más tarde: enviar el mismo XML, o consultar el mismo ticket.
+     */
+    public function isRetryable(): bool
+    {
+        return $this === self::Connection || $this === self::Service;
+    }
 }

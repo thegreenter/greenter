@@ -9,6 +9,7 @@ use Greenter\Cpe\CpeException;
 use Greenter\Cpe\ErrorType;
 use Greenter\Cpe\SignedDocument;
 use Greenter\Cpe\Signer;
+use Greenter\Cpe\SunatCodes;
 use Greenter\Cpe\Sunat;
 use Greenter\Cpe\TicketWaiter;
 
@@ -75,7 +76,7 @@ final class FakeSunat
      */
     public function acceptWithoutCdr(): self
     {
-        $this->gateway->push(new FakeResponse(FakeResponse::REGISTERED, operation: 'cdr'));
+        $this->gateway->push(new FakeResponse((string)SunatCodes::CDR_ACCEPTED, operation: 'cdr'));
 
         return $this;
     }
@@ -90,7 +91,7 @@ final class FakeSunat
      */
     public function reject(string $code = '2335', string $message = 'Rechazo simulado', bool $cdr = true): self
     {
-        if (preg_match('/^[23]\d{3}$/D', $code) !== 1) {
+        if (!SunatCodes::isRejection($code)) {
             throw new CpeException("El código '$code' no es de un rechazo, debe estar entre 2000 y 3999.");
         }
         $this->gateway->push(new FakeResponse($code, $message, error: $cdr ? null : $code));
@@ -103,7 +104,7 @@ final class FakeSunat
      */
     public function pending(): self
     {
-        $this->gateway->push(new FakeResponse(FakeResponse::PENDING, operation: 'status'));
+        $this->gateway->push(new FakeResponse((string)SunatCodes::PENDING, operation: 'status'));
 
         return $this;
     }
@@ -113,7 +114,7 @@ final class FakeSunat
      */
     public function fail(ErrorType $type = ErrorType::Connection, string $message = 'Error simulado'): self
     {
-        $this->gateway->push(new FakeResponse(message: $message, error: FakeResponse::errorCode($type)));
+        $this->gateway->push(new FakeResponse(message: $message, error: SunatCodes::exampleOf($type)));
 
         return $this;
     }

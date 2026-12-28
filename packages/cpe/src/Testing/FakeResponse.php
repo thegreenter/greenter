@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Greenter\Cpe\Testing;
 
-use Greenter\Cpe\ErrorType;
 use Greenter\Model\Response\BillResult;
 use Greenter\Model\Response\Error;
 use Greenter\Model\Response\StatusCdrResult;
 use Greenter\Model\Response\StatusResult;
 use Greenter\Ws\Reader\CdrZipReader;
-use Greenter\Ws\Services\CustomErrorCodes;
 use Greenter\Ws\Zip\ZipFly;
 
 /**
@@ -20,20 +18,13 @@ use Greenter\Ws\Zip\ZipFly;
  */
 final class FakeResponse
 {
-    public const PENDING = '98';
-
-    /**
-     * Aceptado, en la consulta de CDR.
-     */
-    public const REGISTERED = '0001';
-
     private const CDR = <<<'XML'
 <?xml version="1.0" encoding="UTF-8"?>
 <ar:ApplicationResponse xmlns:ar="urn:oasis:names:specification:ubl:schema:xsd:ApplicationResponse-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">%s<cac:DocumentResponse><cac:Response><cbc:ReferenceID>%s</cbc:ReferenceID><cbc:ResponseCode>%s</cbc:ResponseCode><cbc:Description>%s</cbc:Description></cac:Response></cac:DocumentResponse></ar:ApplicationResponse>
 XML;
 
     /**
-     * @param string       $code      Código del CDR, o de una respuesta sin CDR: `PENDING` o `REGISTERED`
+     * @param string       $code      Código del CDR, o de una respuesta sin CDR ({@see \Greenter\Cpe\SunatCodes})
      * @param list<string> $notes     Observaciones del CDR
      * @param string|null  $error     Código del error, si no hay CDR
      * @param string|null  $operation Única operación a la que aplica: `send`, `status` o `cdr`
@@ -90,16 +81,5 @@ XML;
         $xml = sprintf(self::CDR, implode('', $notes), $escape($reference), $this->code, $escape($this->message));
 
         return (string)(new ZipFly())->compress("R-$reference.xml", $xml);
-    }
-
-    public static function errorCode(ErrorType $type): string
-    {
-        return match ($type) {
-            ErrorType::Connection => CustomErrorCodes::CONNECTION_CODE,
-            ErrorType::Credentials => CustomErrorCodes::UNAUTHORIZED_CODE,
-            ErrorType::Service => '0109',
-            ErrorType::NotFound => '0127',
-            ErrorType::Request => '0306',
-        };
     }
 }

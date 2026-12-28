@@ -7,12 +7,12 @@ namespace Tests\Greenter\Cpe;
 use Greenter\Cpe\Certificate;
 use Greenter\Cpe\ClaveSol;
 use Greenter\Cpe\CpeException;
-use Greenter\Cpe\Error;
 use Greenter\Cpe\ErrorType;
 use Greenter\Cpe\Service;
 use Greenter\Cpe\SoapGateway;
 use Greenter\Cpe\Status;
 use Greenter\Cpe\Sunat;
+use Greenter\Cpe\SunatCodes;
 use Greenter\Cpe\XmlGenerator;
 use Greenter\Model\Company\Company;
 use Greenter\Model\DocumentInterface;
@@ -205,8 +205,15 @@ class ConfigurationTest extends TestCase
 
     public function testErrorWithoutNumericCodeIsService(): void
     {
-        $this->assertSame(ErrorType::Service, (new Error('CDR', ''))->type);
-        $this->assertSame(ErrorType::Service, (new Error('', ''))->type);
+        $this->assertSame(ErrorType::Service, SunatCodes::typeOf('CDR'));
+        $this->assertSame(ErrorType::Service, SunatCodes::typeOf(''));
+    }
+
+    public function testExampleCodeOfEachErrorType(): void
+    {
+        foreach (ErrorType::cases() as $type) {
+            $this->assertSame($type, SunatCodes::typeOf(SunatCodes::exampleOf($type)));
+        }
     }
 
     /**

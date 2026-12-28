@@ -22,16 +22,6 @@ use Greenter\Ws\Services\CustomErrorCodes;
  */
 final class ResultMapper
 {
-    private const PENDING_CODE = 98;
-
-    /**
-     * Códigos de la consulta de CDR (Manual del programador de SUNAT, anexo 2): 0001 aceptado, 0002 rechazado
-     * y 0003 de baja.
-     */
-    private const CDR_ACCEPTED_CODE = 1;
-    private const CDR_REJECTED_CODE = 2;
-    private const CDR_VOIDED_CODE = 3;
-
     public function fromSend(BaseResult $response, SignedDocument $document): Result
     {
         $number = $response instanceof SummaryResult ? (string)$response->getTicket() : '';
@@ -48,7 +38,7 @@ final class ResultMapper
 
     public function fromStatus(StatusResult $response, Ticket $ticket): Result
     {
-        if ((int)$response->getCode() === self::PENDING_CODE) {
+        if ((int)$response->getCode() === SunatCodes::PENDING) {
             return new Result(Status::Pending, ticket: $ticket);
         }
 
@@ -65,12 +55,12 @@ final class ResultMapper
         $message = (string)$response->getMessage();
 
         return match ((int)$code) {
-            self::CDR_ACCEPTED_CODE => new Result(Status::Accepted),
+            SunatCodes::CDR_ACCEPTED => new Result(Status::Accepted),
             // Solo se da de baja un comprobante aceptado.
-            self::CDR_VOIDED_CODE => new Result(Status::Accepted, observations: array_filter([$message])),
-            self::CDR_REJECTED_CODE => new Result(Status::Rejected, error: $this->createError($code, $message)),
+            SunatCodes::CDR_VOIDED => new Result(Status::Accepted, observations: array_filter([$message])),
+            SunatCodes::CDR_REJECTED => new Result(Status::Rejected, error: $this->createError($code, $message)),
             // Sin CDR: todavía no está disponible.
-            0, self::PENDING_CODE => new Result(
+            0, SunatCodes::PENDING => new Result(
                 Status::Failed,
                 error: $this->createError(CustomErrorCodes::CDR_NOTFOUND_CODE, $message)
             ),
@@ -95,9 +85,7 @@ final class ResultMapper
 
     private function statusOf(Error $error): Status
     {
-        $code = ctype_digit($error->code) ? (int)$error->code : 0;
-
-        return $code >= 2000 && $code < 4000 ? Status::Rejected : Status::Failed;
+        return SunatCodes::isRejection($error->code) ? Status::Rejected : Status::Failed;
     }
 
     private function errorFromCdr(CdrResponse $cdr): Error
@@ -136,6 +124,8 @@ final class ResultMapper
                 : 'SUNAT no informó el resultado del comprobante.';
         }
 
-        return new Error($code !== '' ? $code : CustomErrorCodes::CDR_NOTFOUND_CODE, $message, $httpStatus);
+        $code = $code !== '' ? $code : CustomErrorCodes::CDR_NOTFOUND_CODE;
+
+        return new Error($code, $message, SunatCodes::typeOf($code, $httpStatus), $httpStatus);
     }
 }
