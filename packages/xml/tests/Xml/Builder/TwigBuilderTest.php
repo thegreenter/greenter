@@ -11,6 +11,7 @@ use Greenter\Xml\Twig\TemplateLoader;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Generator\InvoiceStore;
 use Twig\Environment;
+use Twig\Error\RuntimeError;
 
 class TwigBuilderTest extends TestCase
 {
@@ -76,6 +77,16 @@ class TwigBuilderTest extends TestCase
             'texto' => ['<r> hola </r>', '<r> hola </r>'],
             'n_format' => ['<r>{{ doc.n|n_format }}</r>', '<r>1.50</r>'],
         ];
+    }
+
+    public function testOtherTwigErrorsAreNotChanged(): void
+    {
+        $builder = new InvoiceBuilder(['strict_variables' => true]);
+
+        $this->expectException(RuntimeError::class);
+        $this->expectExceptionMessage('does not exist');
+
+        $builder->render('invoice.xml.twig', new \stdClass());
     }
 
     public function testCacheIsNotReusedWhenTemplateChanges(): void
