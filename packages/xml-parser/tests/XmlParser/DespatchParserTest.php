@@ -72,7 +72,22 @@ class DespatchParserTest extends TestCase
                     ->setMotivo(null)
                     ->setContenedores(null);
             }],
+            'sin peso ni bienes' => [function (Despatch $despatch) {
+                $despatch->setItems(null)->getEnvio()->setPesoTotal(null)->setUnidadPeso(null);
+            }],
         ];
+    }
+
+    public function testSinPesoNiBienes(): void
+    {
+        $despatch = $this->createDespatch();
+        $despatch->setItems(null)->getEnvio()->setPesoTotal(null)->setUnidadPeso(null);
+
+        /** @var Despatch $parsed */
+        $parsed = (new DespatchParser())->parse($this->build($despatch));
+
+        $this->assertSame([], $parsed->getItems());
+        $this->assertNull($parsed->getEnvio()->getPesoTotal());
     }
 
     public function testFields(): void

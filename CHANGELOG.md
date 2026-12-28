@@ -3,6 +3,7 @@
 Los cambios notables de cada lanzamiento serán documentados en este archivo.
 
 ## Unreleased (6.0)
+- Guía de remisión sin peso ni bienes, para el motivo 19 con documento 92 (cita del terminal portuario) y el motivo 08 parcial: `greenter/xml` no escribe el peso bruto, ni la cantidad, descripción y código del bien que no se asignaron (antes vacíos o en cero), y si la guía no tiene `items` escribe la línea sin datos que exige el XSD. `greenter/xml-parser` lee esa línea como una guía sin bienes, y `greenter/report` omite el peso si no se asignó.
 - Nuevo paquete `greenter/totals`: `TotalsCalculator` completa los importes de facturas, boletas y notas a partir del precio, la cantidad y la afectación al IGV de cada línea, calcula el ISC y otros tributos, aplica los descuentos, cargos, anticipos y redondeo, y añade el monto en letras (`AmountInWords`).
 - `greenter/xml`: la clave del caché incluye el contenido de la plantilla, al actualizar el paquete ya no se usan las plantillas compiladas de la versión anterior.
 - `greenter/xml`: los espacios entre etiquetas se eliminan al compilar la plantilla (antes en cada XML generado), y ya no se alteran los valores del documento que contienen `> <` ni los que solo tienen espacios.

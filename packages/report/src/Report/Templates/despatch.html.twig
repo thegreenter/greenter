@@ -94,7 +94,7 @@
                         <td width="40%" align="left"><strong>Modalidad de Transporte:</strong>  {{ doc.envio.modalidad|catalog('18') }} </td>
                     </tr>
                     <tr>
-                        <td width="60%" align="left"><strong>Peso Bruto Total ({{ doc.envio.unidadPeso }}):</strong>  {{ doc.envio.pesoTotal }} </td>
+                        <td width="60%" align="left">{% if doc.envio.pesoTotal is not null %}<strong>Peso Bruto Total ({{ doc.envio.unidadPeso }}):</strong>  {{ doc.envio.pesoTotal }} {% endif %}</td>
                         <td width="40%">{% if doc.envio.bultos %}<strong>Número de Bultos:</strong>  {{ doc.envio.bultos }}{% endif %}</td>
                     </tr>
                     <tr>
