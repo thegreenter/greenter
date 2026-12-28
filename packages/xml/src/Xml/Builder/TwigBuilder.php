@@ -15,6 +15,7 @@ use Greenter\Model\TimeZonePe;
 use Greenter\Xml\Filter\FormatFilter;
 use Greenter\Xml\Twig\TemplateLoader;
 use Greenter\Xml\Twig\WhitespaceNodeVisitor;
+use Throwable;
 use Twig\Environment;
 use Twig\Error\RuntimeError;
 use Twig\Extension\CoreExtension;
@@ -58,16 +59,23 @@ class TwigBuilder
                 'doc' => $doc,
             ]));
         } catch (RuntimeError $e) {
-            $previous = $e->getPrevious();
-            if (!$previous instanceof MissingDateException) {
-                throw $e;
-            }
-
-            $source = $e->getSourceContext();
-            $name = $source === null ? $template : $source->getName();
-
-            throw new MissingDateException("{$previous->getMessage()} en $name:{$e->getTemplateLine()}", 0, $e);
+            throw $this->unwrapException($e);
         }
+    }
+
+    /**
+     * Twig envuelve las excepciones de los filtros: recupera MissingDateException e indica la plantilla y la línea.
+     */
+    private function unwrapException(RuntimeError $error): Throwable
+    {
+        $previous = $error->getPrevious();
+        if (!$previous instanceof MissingDateException) {
+            return $error;
+        }
+
+        $location = $error->getSourceContext()?->getName().':'.$error->getTemplateLine();
+
+        return new MissingDateException($previous->getMessage().' en '.$location, 0, $error);
     }
 
     private function createTwig(array $options)
