@@ -84,7 +84,7 @@ class TwigBuilderTest extends TestCase
         $builder = new InvoiceBuilder(['strict_variables' => true]);
 
         $this->expectException(RuntimeError::class);
-        $this->expectExceptionMessage('does not exist');
+        $this->expectExceptionMessage('Neither the property "emisor"');
 
         $builder->render('invoice.xml.twig', new \stdClass());
     }
