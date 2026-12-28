@@ -79,6 +79,35 @@ class TwigBuilderTest extends TestCase
         ];
     }
 
+    /**
+     * @dataProvider dateTimezoneProvider
+     */
+    public function testDateFilterTimezone(string $filter, string $expected): void
+    {
+        file_put_contents($this->dir.'/templates/test.twig', '<a>{{ doc.fecha|'.$filter.' }}</a>');
+        $builder = new class($this->dir.'/templates') extends TwigBuilder {
+            public function __construct(string $path)
+            {
+                parent::__construct();
+                $this->twig->setLoader(new TemplateLoader($path));
+            }
+        };
+
+        $doc = (object)['fecha' => new \DateTime('2024-01-01 12:00 +02:00')];
+
+        $this->assertSame('<a>'.$expected.'</a>', $builder->render('test.twig', $doc));
+    }
+
+    public function dateTimezoneProvider(): array
+    {
+        return [
+            'por defecto, Lima' => ["date('H:i')", '05:00'],
+            'indicada' => ["date('H:i', 'UTC')", '10:00'],
+            'con nombre' => ["date(format='H:i', timezone='UTC')", '10:00'],
+            'sin convertir' => ["date('H:i', false)", '12:00'],
+        ];
+    }
+
     public function testOtherTwigErrorsAreNotChanged(): void
     {
         $builder = new InvoiceBuilder(['strict_variables' => true]);
