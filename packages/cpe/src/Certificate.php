@@ -26,21 +26,27 @@ final class Certificate implements Signer
      */
     public static function fromPem(string $pem): self
     {
-        $key = openssl_pkey_get_private($pem);
-        if ($key === false) {
-            throw new CpeException('El PEM no contiene una clave privada válida, o está protegida con contraseña.');
-        }
+        try {
+            $key = openssl_pkey_get_private($pem);
+            if ($key === false) {
+                throw new CpeException('El PEM no contiene una clave privada válida, o está protegida con contraseña.');
+            }
 
-        $certificate = @openssl_x509_read($pem);
-        if ($certificate === false) {
-            throw new CpeException('El PEM no contiene un certificado válido.');
-        }
+            // A diferencia de las demás funciones, emite un aviso de PHP si el contenido no es válido.
+            $certificate = @openssl_x509_read($pem);
+            if ($certificate === false) {
+                throw new CpeException('El PEM no contiene un certificado válido.');
+            }
 
-        if (!openssl_x509_check_private_key($certificate, $key)) {
-            throw new CpeException('La clave privada no corresponde al certificado.');
-        }
+            if (!openssl_x509_check_private_key($certificate, $key)) {
+                throw new CpeException('La clave privada no corresponde al certificado.');
+            }
 
-        return new self($pem);
+            return new self($pem);
+        } finally {
+            // El motivo ya está en la excepción: no dejar errores de OpenSSL para las llamadas siguientes.
+            self::clearErrors();
+        }
     }
 
     /**
@@ -50,17 +56,25 @@ final class Certificate implements Signer
      */
     public static function fromPfx(string $pfx, string $password): self
     {
-        // Descarta los errores de llamadas anteriores.
-        while (openssl_error_string() !== false);
+        // El motivo se lee de los errores de OpenSSL: descartar los de llamadas anteriores.
+        self::clearErrors();
 
         if (!openssl_pkcs12_read($pfx, $content, $password)) {
-            throw new CpeException(self::describePfxError((string)openssl_error_string()));
+            $error = (string)openssl_error_string();
+            self::clearErrors();
+
+            throw new CpeException(self::describePfxError($error));
         }
         if (!isset($content['pkey'], $content['cert'])) {
             throw new CpeException('El PFX no contiene la clave privada con su certificado.');
         }
 
         return self::fromPem($content['pkey'].$content['cert']);
+    }
+
+    private static function clearErrors(): void
+    {
+        while (openssl_error_string() !== false);
     }
 
     private static function describePfxError(string $error): string

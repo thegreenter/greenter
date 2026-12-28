@@ -66,7 +66,7 @@ final class FakeSunat
      */
     public function accept(string ...$observations): self
     {
-        $this->gateway->push(new FakeResponse('0', 'Aceptado', array_values($observations)));
+        $this->gateway->push(FakeResponse::cdr('0', 'Aceptado', array_values($observations)));
 
         return $this;
     }
@@ -76,7 +76,7 @@ final class FakeSunat
      */
     public function acceptWithoutCdr(): self
     {
-        $this->gateway->push(new FakeResponse((string)SunatCodes::CDR_ACCEPTED, operation: 'cdr'));
+        $this->gateway->push(FakeResponse::statusCode((string)SunatCodes::CDR_ACCEPTED, 'cdr'));
 
         return $this;
     }
@@ -94,7 +94,7 @@ final class FakeSunat
         if (!SunatCodes::isRejection($code)) {
             throw new CpeException("El código '$code' no es de un rechazo, debe estar entre 2000 y 3999.");
         }
-        $this->gateway->push(new FakeResponse($code, $message, error: $cdr ? null : $code));
+        $this->gateway->push($cdr ? FakeResponse::cdr($code, $message) : FakeResponse::error($code, $message));
 
         return $this;
     }
@@ -104,7 +104,7 @@ final class FakeSunat
      */
     public function pending(): self
     {
-        $this->gateway->push(new FakeResponse((string)SunatCodes::PENDING, operation: 'status'));
+        $this->gateway->push(FakeResponse::statusCode((string)SunatCodes::PENDING, 'status'));
 
         return $this;
     }
@@ -114,7 +114,7 @@ final class FakeSunat
      */
     public function fail(ErrorType $type = ErrorType::Connection, string $message = 'Error simulado'): self
     {
-        $this->gateway->push(new FakeResponse(message: $message, error: SunatCodes::exampleOf($type)));
+        $this->gateway->push(FakeResponse::error(SunatCodes::exampleOf($type), $message));
 
         return $this;
     }
