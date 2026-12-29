@@ -6,14 +6,13 @@ namespace Greenter\Cpe;
 
 use Greenter\Model\DocumentInterface;
 use Greenter\Ws\Builder\DocumentNoSupportException;
-use Greenter\XmlUtils\InvalidXmlException;
+use Greenter\Ws\Reader\XmlReaderException;
 
 /**
  * Genera, firma y envía comprobantes electrónicos a SUNAT.
  */
-final class Sunat
+final class Sunat implements TicketChecker
 {
-    private ResultMapper $results;
     private XmlGenerator $generator;
 
     /**
@@ -25,7 +24,6 @@ final class Sunat
         ?XmlGenerator $generator = null
     ) {
         $this->generator = $generator ?? new XmlGenerator();
-        $this->results = new ResultMapper();
     }
 
     /**
@@ -47,12 +45,13 @@ final class Sunat
             throw new CpeException('SUNAT no tiene un API de pruebas para guías: indicar la url de uno en GreCredentials.');
         }
 
-        $gateway = SoapGateway::beta($claveSol, $connection);
-
-        return new self(
+        return self::sunat(
+            SoapGateway::beta($claveSol, $connection),
             $signer,
-            $gre !== null ? GreGateway::create($gateway, $claveSol, $gre, $connection) : $gateway,
-            $generator
+            $claveSol,
+            $generator,
+            $connection,
+            $gre
         );
     }
 
@@ -69,12 +68,13 @@ final class Sunat
         ?Connection $connection = null,
         ?GreCredentials $gre = null
     ): self {
-        $gateway = SoapGateway::production($claveSol, $connection);
-
-        return new self(
+        return self::sunat(
+            SoapGateway::production($claveSol, $connection),
             $signer,
-            $gre !== null ? GreGateway::create($gateway, $claveSol, $gre, $connection) : $gateway,
-            $generator
+            $claveSol,
+            $generator,
+            $connection,
+            $gre
         );
     }
 
@@ -102,6 +102,24 @@ final class Sunat
     }
 
     /**
+     * Servicios SOAP de un entorno de SUNAT, con el API de guías si se indican sus credenciales.
+     */
+    private static function sunat(
+        SoapGateway $soap,
+        Signer $signer,
+        ClaveSol $claveSol,
+        ?XmlGenerator $generator,
+        ?Connection $connection,
+        ?GreCredentials $gre
+    ): self {
+        return new self(
+            $signer,
+            $gre !== null ? GreGateway::create($soap, $claveSol, $gre, $connection) : $soap,
+            $generator
+        );
+    }
+
+    /**
      * Genera y firma el XML, sin enviarlo.
      *
      * @throws CpeException               Si faltan datos que identifican al documento
@@ -119,7 +137,7 @@ final class Sunat
      *
      * @throws CpeException               Si faltan datos, o el XML no está firmado
      * @throws DocumentNoSupportException Si el documento no está soportado
-     * @throws InvalidXmlException        Si el contenido no es un XML válido, o su versión UBL no está soportada
+     * @throws XmlReaderException         Si el contenido no es un XML válido, o su versión UBL no está soportada
      */
     public function send(DocumentInterface|SignedDocument|string $document): Result
     {
@@ -129,7 +147,7 @@ final class Sunat
             default => SignedDocument::fromXml($document),
         };
 
-        return $this->results->fromSend($this->gateway->send($signed), $signed);
+        return ResultMapper::fromSend($this->gateway->send($signed), $signed);
     }
 
     /**
@@ -144,7 +162,7 @@ final class Sunat
     {
         $ticket = is_string($ticket) ? Ticket::parse($ticket) : $ticket;
 
-        return $this->results->fromStatus($this->gateway->status($ticket), $ticket);
+        return ResultMapper::fromStatus($this->gateway->status($ticket), $ticket);
     }
 
     /**
@@ -158,7 +176,8 @@ final class Sunat
      *
      * @param DocumentInterface|SignedDocument|string $document Documento, o su nombre (ejm: `20123456789-01-F001-1`)
      *
-     * @throws CpeException Si no identifica un comprobante, o el entorno no tiene consulta de CDR
+     * @throws CpeException               Si no identifica un comprobante, o el entorno no tiene consulta de CDR
+     * @throws DocumentNoSupportException Si el documento no está soportado
      */
     public function cdr(DocumentInterface|SignedDocument|string $document): Result
     {
@@ -168,6 +187,6 @@ final class Sunat
             default => DocumentId::parse($document),
         };
 
-        return $this->results->fromCdr($this->gateway->cdr($id));
+        return ResultMapper::fromCdr($this->gateway->cdr($id));
     }
 }

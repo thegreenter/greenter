@@ -6,7 +6,6 @@ namespace Greenter\Cpe\Testing;
 
 use Greenter\Cpe\CpeException;
 use Greenter\Cpe\DocumentId;
-use Greenter\Cpe\DocumentRoute;
 use Greenter\Cpe\Gateway;
 use Greenter\Cpe\SignedDocument;
 use Greenter\Cpe\Ticket;
@@ -49,7 +48,7 @@ final class FakeGateway implements Gateway
         $response = $this->next('send');
         $this->sent[] = $document;
 
-        if ($response->isAccepted() && DocumentRoute::for($document->type)->usesTicket) {
+        if ($response->isAccepted() && $document->type->usesTicket()) {
             return (new SummaryResult())->setTicket((string)count($this->sent))->setSuccess(true);
         }
 
@@ -71,10 +70,10 @@ final class FakeGateway implements Gateway
      */
     private function next(string $operation): FakeResponse
     {
-        $response = array_shift($this->responses) ?? new FakeResponse('0', 'Aceptado');
-        if ($response->operation !== null && $response->operation !== $operation) {
+        $response = array_shift($this->responses) ?? FakeResponse::cdr('0', 'Aceptado');
+        if ($response->onlyFor !== null && $response->onlyFor !== $operation) {
             throw new CpeException(
-                "La respuesta definida en FakeSunat solo aplica a $response->operation(), pero la operación fue $operation()."
+                "La respuesta definida en FakeSunat solo aplica a $response->onlyFor(), pero la operación fue $operation()."
             );
         }
 

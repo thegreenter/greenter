@@ -69,4 +69,16 @@ class CertificatePfxTest extends TestCase
             $this->assertStringContainsString($expected, $e->getMessage());
         }
     }
+
+    public function testInvalidCertificateLeavesNoOpensslErrors(): void
+    {
+        foreach ([fn () => Certificate::fromPem('no es pem'), fn () => Certificate::fromPfx('no es pfx', '')] as $load) {
+            try {
+                $load();
+                $this->fail('Debe lanzar una excepción');
+            } catch (CpeException) {
+                $this->assertFalse(openssl_error_string());
+            }
+        }
+    }
 }

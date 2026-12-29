@@ -31,6 +31,8 @@ switch ($result->status) {
 }
 ```
 
+Para una sola comprobación: `$result->isAccepted()`, `isRejected()`, `isPending()` o `isFailed()`.
+
 El certificado también puede ser un archivo PFX o P12: `Certificate::fromPfx(file_get_contents('certificado.pfx'), 'clave')`.
 OpenSSL 3 no abre los que usan un cifrado antiguo; el error indica cómo convertirlos a PEM.
 

@@ -6,8 +6,11 @@ namespace Tests\Greenter\Cpe;
 
 use Greenter\Cpe\CpeException;
 use Greenter\Cpe\ErrorType;
+use Greenter\Cpe\Result;
 use Greenter\Cpe\Status;
 use Greenter\Cpe\Testing\FakeSunat;
+use Greenter\Cpe\Ticket;
+use Greenter\Cpe\TicketChecker;
 use Greenter\Cpe\TicketWaiter;
 use PHPUnit\Framework\TestCase;
 
@@ -84,5 +87,25 @@ class TicketWaiterTest extends TestCase
     public function invalidWaitProvider(): array
     {
         return [[-1, 3], [60, 0]];
+    }
+
+    public function testWaitsOnAnyTicketChecker(): void
+    {
+        $checker = new class() implements TicketChecker {
+            public int $calls = 0;
+
+            public function status(Ticket|string $ticket): Result
+            {
+                $ticket = is_string($ticket) ? Ticket::parse($ticket) : $ticket;
+
+                return ++$this->calls < 3 ? Result::pending($ticket) : Result::accepted(ticket: $ticket);
+            }
+        };
+
+        $result = (new TicketWaiter($checker, 60, 3, static function (): void {
+        }))->wait('fe:1');
+
+        $this->assertTrue($result->isAccepted());
+        $this->assertSame(3, $checker->calls);
     }
 }
