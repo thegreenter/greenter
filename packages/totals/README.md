@@ -10,6 +10,8 @@ Calcula los importes e impuestos de una factura, boleta o nota a partir de sus l
 composer require greenter/totals
 ```
 
+Mientras la 6.0 esté en beta, ver [cómo instalarla](https://github.com/thegreenter/greenter#inicio-rápido).
+
 ## Uso
 
 ```php
