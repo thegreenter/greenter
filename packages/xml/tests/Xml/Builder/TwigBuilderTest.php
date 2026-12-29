@@ -11,6 +11,7 @@ use Greenter\Xml\Twig\TemplateLoader;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Generator\InvoiceStore;
 use Twig\Environment;
+use Twig\Error\RuntimeError;
 
 class TwigBuilderTest extends TestCase
 {
@@ -76,6 +77,45 @@ class TwigBuilderTest extends TestCase
             'texto' => ['<r> hola </r>', '<r> hola </r>'],
             'n_format' => ['<r>{{ doc.n|n_format }}</r>', '<r>1.50</r>'],
         ];
+    }
+
+    /**
+     * @dataProvider dateTimezoneProvider
+     */
+    public function testDateFilterTimezone(string $filter, string $expected): void
+    {
+        file_put_contents($this->dir.'/templates/test.twig', '<a>{{ doc.fecha|'.$filter.' }}</a>');
+        $builder = new class($this->dir.'/templates') extends TwigBuilder {
+            public function __construct(string $path)
+            {
+                parent::__construct();
+                $this->twig->setLoader(new TemplateLoader($path));
+            }
+        };
+
+        $doc = (object)['fecha' => new \DateTime('2024-01-01 12:00 +02:00')];
+
+        $this->assertSame('<a>'.$expected.'</a>', $builder->render('test.twig', $doc));
+    }
+
+    public function dateTimezoneProvider(): array
+    {
+        return [
+            'por defecto, Lima' => ["date('H:i')", '05:00'],
+            'indicada' => ["date('H:i', 'UTC')", '10:00'],
+            'con nombre' => ["date(format='H:i', timezone='UTC')", '10:00'],
+            'sin convertir' => ["date('H:i', false)", '12:00'],
+        ];
+    }
+
+    public function testOtherTwigErrorsAreNotChanged(): void
+    {
+        $builder = new InvoiceBuilder(['strict_variables' => true]);
+
+        $this->expectException(RuntimeError::class);
+        $this->expectExceptionMessage('Neither the property "emisor"');
+
+        $builder->render('invoice.xml.twig', new \stdClass());
     }
 
     public function testCacheIsNotReusedWhenTemplateChanges(): void

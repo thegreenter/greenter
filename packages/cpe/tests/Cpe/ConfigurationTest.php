@@ -7,16 +7,20 @@ namespace Tests\Greenter\Cpe;
 use Greenter\Cpe\Certificate;
 use Greenter\Cpe\ClaveSol;
 use Greenter\Cpe\CpeException;
-use Greenter\Cpe\Error;
+use Greenter\Cpe\DocumentIdentity;
+use Greenter\Cpe\DocumentType;
 use Greenter\Cpe\ErrorType;
-use Greenter\Cpe\Service;
+use Greenter\Cpe\SoapEndpoints;
 use Greenter\Cpe\SoapGateway;
 use Greenter\Cpe\Status;
 use Greenter\Cpe\Sunat;
+use Greenter\Cpe\SunatCodes;
 use Greenter\Cpe\XmlGenerator;
 use Greenter\Model\Company\Company;
 use Greenter\Model\DocumentInterface;
+use Greenter\Model\Retention\Retention;
 use Greenter\Model\Sale\Invoice;
+use Greenter\Model\Voided\Reversion;
 use Greenter\Model\Voided\Voided;
 use Greenter\Ws\Builder\DocumentNoSupportException;
 use Greenter\Ws\Services\SoapClient;
@@ -34,7 +38,7 @@ class ConfigurationTest extends TestCase
     {
         $signed = $this->sunat(fn () => null)->sign($this->document('InvoiceStore'));
 
-        $this->assertSame(Invoice::class, $signed->type);
+        $this->assertSame(DocumentType::Invoice, $signed->type);
         $this->assertStringContainsString('<ds:DigestValue>'.$signed->hash.'</ds:DigestValue>', $signed->xml);
         $this->assertTrue((new SignedXml())->verifyXml($signed->xml));
     }
@@ -83,6 +87,27 @@ class ConfigurationTest extends TestCase
         $this->expectExceptionMessage('Invoice: emisor, tipoDoc, serie, fechaEmision.');
 
         (new XmlGenerator())->build((new Invoice())->setCorrelativo('1'));
+    }
+
+    public function testRetentionOnlyRequiresItsFields(): void
+    {
+        $this->expectException(CpeException::class);
+        $this->expectExceptionMessage('Retention: emisor, serie, correlativo, fechaEmision.');
+
+        (new XmlGenerator())->build(new Retention());
+    }
+
+    public function testEveryDocumentTypeHasIdentityFields(): void
+    {
+        foreach (DocumentType::cases() as $type) {
+            $model = $type->model();
+            try {
+                DocumentIdentity::assertComplete(new $model());
+                $this->fail("$model sin datos de identidad");
+            } catch (CpeException $e) {
+                $this->assertStringContainsString('correlativo', $e->getMessage());
+            }
+        }
     }
 
     public function testVoidedOnlyRequiresItsFields(): void
@@ -142,16 +167,16 @@ class ConfigurationTest extends TestCase
     {
         $claveSol = new ClaveSol('20000000001', 'MODDATOS', 'moddatos');
 
-        $this->assertSame(
-            ['fe' => SunatEndpoints::FE_BETA, 'otros' => SunatEndpoints::RETENCION_BETA],
+        $this->assertEquals(
+            new SoapEndpoints(SunatEndpoints::FE_BETA, SunatEndpoints::RETENCION_BETA),
             self::property(SoapGateway::beta($claveSol), 'endpoints')
         );
-        $this->assertSame(
-            [
-                'fe' => SunatEndpoints::FE_PRODUCCION,
-                'otros' => SunatEndpoints::RETENCION_PRODUCCION,
-                'cdr' => SunatEndpoints::FE_CONSULTA_CDR,
-            ],
+        $this->assertEquals(
+            new SoapEndpoints(
+                SunatEndpoints::FE_PRODUCCION,
+                SunatEndpoints::RETENCION_PRODUCCION,
+                SunatEndpoints::FE_CONSULTA_CDR
+            ),
             self::property(SoapGateway::production($claveSol), 'endpoints')
         );
     }
@@ -169,7 +194,7 @@ class ConfigurationTest extends TestCase
         $gateway = self::property($sunat, 'gateway');
         $client = self::property($gateway, 'createClient')($endpoint, WsdlProvider::getBillPath());
 
-        $this->assertContains($endpoint, self::property($gateway, 'endpoints'));
+        $this->assertContains($endpoint, get_object_vars(self::property($gateway, 'endpoints')));
         $this->assertInstanceOf(SoapClient::class, $client);
         // __setLocation() devuelve la url anterior.
         $this->assertSame($endpoint, $client->__setLocation('http://127.0.0.1:1/'));
@@ -188,7 +213,7 @@ class ConfigurationTest extends TestCase
      */
     public function testRealConnectionError(): void
     {
-        $gateway = new SoapGateway([Service::Factura->value => 'http://127.0.0.1:1/'], static function (string $url) {
+        $gateway = new SoapGateway(new SoapEndpoints(factura: 'http://127.0.0.1:1/'), static function (string $url) {
             $client = new SoapClient();
             $client->setService($url);
 
@@ -203,10 +228,30 @@ class ConfigurationTest extends TestCase
         $this->assertNotEmpty($result->xml);
     }
 
+    public function testDocumentTypeOfModelOrSubclass(): void
+    {
+        foreach (DocumentType::cases() as $type) {
+            $this->assertSame($type, DocumentType::of($type->model()));
+        }
+        // Reversion extiende Voided: gana el modelo más cercano.
+        $this->assertSame(DocumentType::Reversion, DocumentType::of((new class() extends Reversion {})::class));
+        $this->assertSame(DocumentType::Voided, DocumentType::of((new class() extends Voided {})::class));
+
+        $this->expectException(DocumentNoSupportException::class);
+        DocumentType::of(Company::class);
+    }
+
     public function testErrorWithoutNumericCodeIsService(): void
     {
-        $this->assertSame(ErrorType::Service, (new Error('CDR', ''))->type);
-        $this->assertSame(ErrorType::Service, (new Error('', ''))->type);
+        $this->assertSame(ErrorType::Service, SunatCodes::typeOf('CDR'));
+        $this->assertSame(ErrorType::Service, SunatCodes::typeOf(''));
+    }
+
+    public function testExampleCodeOfEachErrorType(): void
+    {
+        foreach (ErrorType::cases() as $type) {
+            $this->assertSame($type, SunatCodes::typeOf(SunatCodes::exampleOf($type)));
+        }
     }
 
     /**

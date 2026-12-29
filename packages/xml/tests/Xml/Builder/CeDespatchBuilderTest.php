@@ -14,6 +14,7 @@ use Tests\Fixtures\Generator\DespatchStore;
 use Greenter\Model\Despatch\Autorizacion;
 use Greenter\Model\Despatch\Contenedor;
 use Greenter\Model\Despatch\Despatch;
+use Greenter\Model\Despatch\DespatchDetail;
 use Greenter\Model\Sale\DetailAttribute;
 use PHPUnit\Framework\TestCase;
 
@@ -152,6 +153,52 @@ class CeDespatchBuilderTest extends TestCase
         $this->assertSame('0', $xpath->evaluate("string({$prop}[cbc:NameCode='7028']/cbc:Value)"));
         $this->assertSame('1', $xpath->evaluate("string({$prop}[cbc:NameCode='7022']/cbc:Value)"));
         $this->assertSame(0, $xpath->query("{$prop}[cbc:NameCode='7020']/cbc:Value")->length);
+    }
+
+    /**
+     * Motivo 19 con documento 92 (cita del terminal portuario): SUNAT no permite pesos, bultos, contenedores
+     * ni bienes (ERR-3623 a 3630), y el XSD exige una línea con cbc:ID, cac:OrderLineReference y cac:Item.
+     *
+     * @dataProvider sinBienesProvider
+     */
+    public function testMotivo19ConDocumento92SinPesoNiBienes(?array $items)
+    {
+        /** @var Despatch $despatch */
+        $despatch = $this->createDocument(DespatchStore::class);
+        $despatch->setItems($items);
+        $despatch->getDocsRelacionados()[0]->setTipo('92')->setNumero('123456');
+        $despatch->getEnvio()
+            ->setCodMotivo('19')
+            ->setPesoTotal(null)
+            ->setUnidadPeso(null)
+            ->setPesoItems(null)
+            ->setSustentoPeso(null)
+            ->setBultos(null)
+            ->setContenedores(null);
+
+        $xml = $this->build($despatch);
+        $doc = new \DOMDocument();
+        $doc->loadXML($xml);
+        $xpath = new \DOMXPath($doc);
+        $xpath->registerNamespace('cac', 'urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2');
+        $xpath->registerNamespace('cbc', 'urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2');
+
+        $this->assertSame(0, $xpath->query('/*/cac:Shipment/cbc:GrossWeightMeasure')->length);
+        $this->assertSame(1, $xpath->query('/*/cac:DespatchLine')->length);
+        $this->assertSame('1', $xpath->evaluate('string(/*/cac:DespatchLine/cbc:ID)'));
+        $this->assertSame('1', $xpath->evaluate('string(/*/cac:DespatchLine/cac:OrderLineReference/cbc:LineID)'));
+        $this->assertSame(0, $xpath->query('/*/cac:DespatchLine/cbc:DeliveredQuantity')->length);
+        $this->assertSame(1, $xpath->query('/*/cac:DespatchLine/cac:Item[not(*)]')->length);
+        $this->assertSchema($xml);
+    }
+
+    public function sinBienesProvider(): array
+    {
+        return [
+            'sin asignar' => [null],
+            'vacío' => [[]],
+            'línea sin datos' => [[new DespatchDetail()]],
+        ];
     }
 
     public function testSinGeorreferenciaNiGtinNoSeEscriben()

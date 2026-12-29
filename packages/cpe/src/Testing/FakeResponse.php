@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Greenter\Cpe\Testing;
 
-use Greenter\Cpe\ErrorType;
 use Greenter\Model\Response\BillResult;
 use Greenter\Model\Response\Error;
 use Greenter\Model\Response\StatusCdrResult;
 use Greenter\Model\Response\StatusResult;
 use Greenter\Ws\Reader\CdrZipReader;
-use Greenter\Ws\Services\CustomErrorCodes;
 use Greenter\Ws\Zip\ZipFly;
 
 /**
@@ -20,36 +18,58 @@ use Greenter\Ws\Zip\ZipFly;
  */
 final class FakeResponse
 {
-    public const PENDING = '98';
-
-    /**
-     * Aceptado, en la consulta de CDR.
-     */
-    public const REGISTERED = '0001';
-
     private const CDR = <<<'XML'
 <?xml version="1.0" encoding="UTF-8"?>
 <ar:ApplicationResponse xmlns:ar="urn:oasis:names:specification:ubl:schema:xsd:ApplicationResponse-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">%s<cac:DocumentResponse><cac:Response><cbc:ReferenceID>%s</cbc:ReferenceID><cbc:ResponseCode>%s</cbc:ResponseCode><cbc:Description>%s</cbc:Description></cac:Response></cac:DocumentResponse></ar:ApplicationResponse>
 XML;
 
     /**
-     * @param string       $code      Código del CDR, o de una respuesta sin CDR: `PENDING` o `REGISTERED`
-     * @param list<string> $notes     Observaciones del CDR
-     * @param string|null  $error     Código del error, si no hay CDR
-     * @param string|null  $operation Única operación a la que aplica: `send`, `status` o `cdr`
+     * @param list<string> $notes   Observaciones del CDR
+     * @param bool         $isError La respuesta es un error, sin CDR
+     * @param bool         $hasCdr  La respuesta incluye el CDR
+     * @param string|null  $onlyFor Única operación a la que aplica: `send`, `status` o `cdr`
      */
-    public function __construct(
-        public readonly string $code = '',
+    private function __construct(
+        private readonly string $code,
         private readonly string $message = '',
         private readonly array $notes = [],
-        private readonly ?string $error = null,
-        public readonly ?string $operation = null
+        private readonly bool $isError = false,
+        private readonly bool $hasCdr = false,
+        public readonly ?string $onlyFor = null
     ) {
+    }
+
+    /**
+     * SUNAT responde con un CDR.
+     *
+     * @param list<string> $notes Observaciones del CDR
+     */
+    public static function cdr(string $code, string $message, array $notes = []): self
+    {
+        return new self($code, $message, $notes, hasCdr: true);
+    }
+
+    /**
+     * SUNAT responde con un error, o no responde: no hay CDR.
+     */
+    public static function error(string $code, string $message): self
+    {
+        return new self($code, $message, isError: true);
+    }
+
+    /**
+     * Una consulta responde solo con un código de estado ({@see \Greenter\Cpe\SunatCodes}), sin CDR.
+     *
+     * @param string $operation Consulta a la que aplica: `status` o `cdr`
+     */
+    public static function statusCode(string $code, string $operation): self
+    {
+        return new self($code, onlyFor: $operation);
     }
 
     public function isAccepted(): bool
     {
-        return $this->code === '0';
+        return $this->hasCdr && $this->code === '0';
     }
 
     /**
@@ -62,12 +82,12 @@ XML;
      */
     public function fill(BillResult $result, string $reference): BillResult
     {
-        if ($this->error !== null) {
-            $result->setError(new Error($this->error, $this->message));
+        if ($this->isError) {
+            $result->setError(new Error($this->code, $this->message));
 
             return $result;
         }
-        if ($this->operation !== null) {
+        if (!$this->hasCdr) {
             if ($result instanceof StatusResult || $result instanceof StatusCdrResult) {
                 $result->setCode($this->code);
             }
@@ -90,16 +110,5 @@ XML;
         $xml = sprintf(self::CDR, implode('', $notes), $escape($reference), $this->code, $escape($this->message));
 
         return (string)(new ZipFly())->compress("R-$reference.xml", $xml);
-    }
-
-    public static function errorCode(ErrorType $type): string
-    {
-        return match ($type) {
-            ErrorType::Connection => CustomErrorCodes::CONNECTION_CODE,
-            ErrorType::Credentials => CustomErrorCodes::UNAUTHORIZED_CODE,
-            ErrorType::Service => '0109',
-            ErrorType::NotFound => '0127',
-            ErrorType::Request => '0306',
-        };
     }
 }

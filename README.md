@@ -21,9 +21,16 @@ Puede ver una demostración en [@greenter/demo](https://github.com/thegreenter/d
 - Extensiones PHP: `soap`, `zlib`, `openssl`, `curl`.
 
 ## Inicio rápido
+
+> La versión 6.0 está en **beta**. Para producción, usa la [versión 5.5](https://github.com/thegreenter/greenter/tree/5.x).
+
 ```bash
-composer require greenter/cpe greenter/totals
+composer config minimum-stability beta
+composer config prefer-stable true
+composer require greenter/cpe:^6.0 greenter/totals:^6.0
 ```
+
+Las dos primeras líneas permiten instalar la beta; las demás dependencias siguen en su versión estable.
 
 ```php
 use Greenter\Cpe\{Certificate, ClaveSol, Sunat};
@@ -48,8 +55,7 @@ El ejemplo completo está en [tu primera factura](packages/cpe/docs/primera-fact
 | [`greenter/totals`](packages/totals) | Calcular los importes e impuestos de facturas, boletas y notas |
 | [`greenter/lite`](packages/lite) | `See` y `Api`, las clases de las versiones anteriores |
 | [`greenter/report`](packages/report) | Representación impresa en HTML |
-| [`greenter/validator`](packages/validator) | Validar los datos de un comprobante |
-| [`greenter/cpe-validator`](packages/cpe-validator) | Validar un XML con los XSL de SUNAT |
+| [`greenter/cpe-validator`](packages/cpe-validator) | Validar un XML con las reglas (XSL) de SUNAT |
 | [`greenter/xml-parser`](packages/xml-parser) | Leer un XML y obtener su modelo |
 | [`greenter/core`](packages/core), [`xml`](packages/xml), [`ws`](packages/ws), [`xml-utils`](packages/xml-utils) | Modelos, generación del XML, servicios de SUNAT y utilidades; los instalan los demás |
 

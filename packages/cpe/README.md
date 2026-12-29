@@ -13,6 +13,8 @@ según el documento, y devuelve siempre el mismo tipo de resultado.
 composer require greenter/cpe
 ```
 
+Mientras la 6.0 esté en beta, ver [cómo instalarla](https://github.com/thegreenter/greenter#inicio-rápido).
+
 ## Uso
 
 ```php
@@ -36,6 +38,8 @@ switch ($result->status) {
         break;
 }
 ```
+
+Para una sola comprobación: `$result->isAccepted()`, `isRejected()`, `isPending()` o `isFailed()`.
 
 El certificado también puede ser un archivo PFX o P12: `Certificate::fromPfx(file_get_contents('certificado.pfx'), 'clave')`.
 OpenSSL 3 no abre los que usan un cifrado antiguo; el error indica cómo convertirlos a PEM.

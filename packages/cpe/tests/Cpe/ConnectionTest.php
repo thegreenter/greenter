@@ -10,6 +10,7 @@ use Greenter\Cpe\ClaveSol;
 use Greenter\Cpe\Connection;
 use Greenter\Cpe\CpeException;
 use Greenter\Cpe\ErrorType;
+use Greenter\Cpe\SoapEndpoints;
 use Greenter\Cpe\Status;
 use Greenter\Cpe\Sunat;
 use PHPUnit\Framework\TestCase;
@@ -27,7 +28,7 @@ class ConnectionTest extends TestCase
         $gateway = self::read(Sunat::ose($this->certificate(), self::OSE, 'usuario', 'clave'), 'gateway');
         $client = self::read($gateway, 'createClient')(self::OSE, '');
 
-        $this->assertSame(['fe' => self::OSE, 'otros' => self::OSE], self::read($gateway, 'endpoints'));
+        $this->assertEquals(new SoapEndpoints(self::OSE, self::OSE), self::read($gateway, 'endpoints'));
         $this->assertSame(self::OSE, $client->__setLocation(self::OSE));
         $header = print_r(self::read($client, '__default_headers', \SoapClient::class), true);
         $this->assertStringContainsString('usuario', $header);
@@ -99,7 +100,7 @@ class ConnectionTest extends TestCase
     {
         $gateway = self::read(Sunat::ose($this->certificate(), $url, 'usuario', 'clave'), 'gateway');
 
-        $this->assertSame($url, self::read($gateway, 'endpoints')['fe']);
+        $this->assertSame($url, self::read($gateway, 'endpoints')->factura);
     }
 
     public function localUrlProvider(): array

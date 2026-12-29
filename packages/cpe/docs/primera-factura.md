@@ -7,8 +7,12 @@ tiene validez tributaria.
 
 Necesitas PHP 8.1 o superior, con las extensiones `soap`, `openssl`, `dom` y `zlib`.
 
+La versión 6.0 está en beta, por eso hay que permitirla en el proyecto. En una carpeta vacía:
+
 ```bash
-composer require greenter/cpe greenter/totals
+composer init --no-interaction --stability=beta
+composer config prefer-stable true
+composer require greenter/cpe:^6.0 greenter/totals:^6.0
 ```
 
 ## 2. Crear un certificado de prueba

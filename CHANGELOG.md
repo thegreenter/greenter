@@ -2,7 +2,7 @@
 
 Los cambios notables de cada lanzamiento serán documentados en este archivo.
 
-## 6.0.0 - 2026-12-26
+## 6.0.0-beta.1 - 2026-12-29
 
 Guía para actualizar desde 5.x: [UPGRADE-6.0.md](UPGRADE-6.0.md).
 
@@ -17,10 +17,12 @@ Guía para actualizar desde 5.x: [UPGRADE-6.0.md](UPGRADE-6.0.md).
 - Nuevo paquete `greenter/xml-utils` (`XmlLoader`, `XPathReader`, `DocumentTypeDetector`, `SignatureDigestReader`, `UblNs`): utilidades XML compartidas por `ws`, `lite`, `xml-parser` y `cpe-validator`.
 
 ### Cambios incompatibles
+- Requerir `twig/twig` `^3.31.1` (sin versiones con CVEs conocidos).
+- Se elimina el paquete `greenter/validator` (`SymfonyValidator`), `DocumentValidatorInterface` y la dependencia `symfony/validator`: usar `greenter/cpe-validator`, que aplica las reglas de SUNAT (ver UPGRADE-6.0.md).
+- `greenter/xml`: si falta una fecha obligatoria (ejm: `fechaEmision`) se lanza `Greenter\Exception\MissingDateException`; antes se usaba la fecha actual sin avisar.
 - Resumen diario: se elimina `SummaryDetail::mtoOperGratuitas` (`totalGratuitas`, catálogo 11: 05), que SUNAT desactiva a partir del 2027-01-01; usar `gratuitas` (`SummaryGratuitas`). `greenter/xml`, `greenter/report` y `greenter/xml-parser` dejan de escribirlo y leerlo.
 - `Shipment::setContenedores()` solo acepta `Contenedor[]` (antes también textos), con otro valor lanza `InvalidArgumentException`.
 - La versión mínima de PHP es `8.1`.
-- Requerir `twig/twig` `^3.31.1` (sin versiones con CVEs conocidos) y `symfony/validator` `^6.4 || ^7.4.23`.
 - Se elimina `FeFactory`, `FactoryInterface` y `See::getFactory()`: usar `DocumentProcessor`, `See::getLastXml()` y `See::getProcessor()`.
 - `greenter/ws`: se eliminan las propiedades públicas `compressor`, `decompressor` y `cdrReader` de `BaseSunat`, usar `setCompressor()`, `setDecompressor()` y `setCdrReader()`.
 - **Seguridad** `SoapClient` verifica el certificado TLS del servidor por defecto (ver UPGRADE-6.0.md si el servidor usa una CA propia).
@@ -28,7 +30,7 @@ Guía para actualizar desde 5.x: [UPGRADE-6.0.md](UPGRADE-6.0.md).
 - API GRE: los errores al obtener el token se informan en el resultado (HTTP 401 => error `0102`), `Api` ya no lanza `ApiException`.
 - `GreSender` ya no extiende `BaseSunat`: dependencias por constructor (`CpeApiInterface` o `Closure` que lo crea) y `status()` se renombra a `getStatus()`.
 - `See` y `Api` reciben el firmador como `XmlSignerInterface` (antes `SignedXml`, envolverlo en `SignedXmlSigner`); `setCertificate()` lanza `SignerNotConfigurableException` si se inyectó otro firmador (ver UPGRADE-6.0.md).
-- Un namespace por paquete (ver la tabla en UPGRADE-6.0.md): `greenter/cpe-validator` => `Greenter\CpeValidator\`, `greenter/xml-parser` => `Greenter\XmlParser\`, `greenter/ws` => `Greenter\Ws\` (incluye `Ws\Zip` y `Ws\Api`) y las interfaces de `greenter/core` `DocumentValidatorInterface`, `ErrorCodeProviderInterface` y `ReportInterface` => `Greenter\Core\`. Los modelos (`Greenter\Model\*`), `See` y `Api` no cambian.
+- Un namespace por paquete (ver la tabla en UPGRADE-6.0.md): `greenter/cpe-validator` => `Greenter\CpeValidator\`, `greenter/xml-parser` => `Greenter\XmlParser\`, `greenter/ws` => `Greenter\Ws\` (incluye `Ws\Zip` y `Ws\Api`) y las interfaces de `greenter/core` `ErrorCodeProviderInterface` y `ReportInterface` => `Greenter\Core\`. Los modelos (`Greenter\Model\*`), `See` y `Api` no cambian.
 - `greenter/cpe-validator` usa los XSL de `thegreenter/sunat-xsl-reglas`: ejecuta sus validaciones con expresiones regulares (parámetro `motorRegex=php`, con `preg_match`) y se elimina `XsltFunctions::matches`, ver UPGRADE-6.0.md.
 - `greenter/cpe-validator`: lanza `XslException` si el XSL no existe, no compila o falla al ejecutarse (antes podía devolver una lista vacía, como si el comprobante fuera válido).
 - `greenter/core`: las propiedades de los modelos tienen tipo (el mismo de su setter, ejm: `?float`, `?string`); las subclases que redeclaren una propiedad `protected` deben usar el mismo tipo. Los montos siguen siendo `float` y los catálogos `string`.
@@ -36,7 +38,6 @@ Guía para actualizar desde 5.x: [UPGRADE-6.0.md](UPGRADE-6.0.md).
 - Requerir `greenter/gre-api` `^2.0` (modelos `final` con `fromArray()`, parámetros `string`, ver UPGRADE-6.0.md) y `greenter/xmldsig` `^6.0` (PHP 8.1).
 - Solo formatos vigentes (ver UPGRADE-6.0.md): `greenter/xml` genera factura, boleta y notas siempre en UBL 2.1 y la guía de remisión siempre en el formato 2022. Se eliminan las plantillas UBL 2.0 (`invoice2.0`, `notacr2.0`, `notadb2.0`, `partials/embededDespatch`) y la guía anterior a 2022, y las vigentes toman su nombre básico: `invoice2.1` => `invoice`, `notacr2.1` => `notacr`, `notadb2.1` => `notadb`, `despatch2022` => `despatch`, `partials/customer2.1` => `partials/customer`.
 - `greenter/core`: se eliminan los campos que solo usaban los formatos eliminados: `BaseSale::$ublVersion`, `Invoice::$sumDsctoGlobal`, `$mtoDescuentos`, `$mtoCargos` y `$guiaEmbebida` (y la clase `EmbededDespatch`), `SaleDetail::$descuento`, `Detraction::$valueRef`, `Despatch::$version`, `$docBaja` y `$relDoc`, `Shipment::$numContenedor`, `$codPuerto` e `$indTransbordo`, y `Transportist::$placa`, `$choferTipoDoc` y `$choferDoc`, con sus getters y setters (ver UPGRADE-6.0.md).
-- `greenter/validator` solo aplica las reglas de UBL 2.1: se eliminan `SymfonyValidator::setVersion()` y `CustomMetadataFactory::setVersion()`, los loaders de `Loader\v21` pasan a `Greenter\Validator\Loader` (reemplazan a los de 2.0) y se elimina `EmbededDespatchLoader`. La guía de remisión ya no valida los campos de la guía anterior a 2022 (placa y conductor del transportista, contenedor, puerto, transbordo, documento de baja y relacionado), que exigían datos que la guía 2022 informa en `vehiculo` y `choferes`.
 - `greenter/report`: se elimina la plantilla `invoice2.html.twig`, usar `invoice.html.twig` (la de por defecto).
 - Se eliminan `Greenter\Ws\Reader\XmlReader`, `Greenter\Ws\Reader\UblNs` y `Greenter\XmlParser\XmlReader` (usar `Greenter\XmlUtils\XPathReader` y `UblNs`). `XmlTypeResolver`, `XmlFilenameExtractor` y `DomCdrReader` ya no reciben un `XmlReader` en el constructor.
 - XML inválido: `xml-parser` lanza `XmlParserException`, `ws` lanza `XmlReaderException` y `cpe-validator` lanza `InvalidXmlException` (antes se ignoraba el error). `XmlReaderException` extiende `Greenter\XmlUtils\InvalidXmlException`.
@@ -51,6 +52,7 @@ Guía para actualizar desde 5.x: [UPGRADE-6.0.md](UPGRADE-6.0.md).
 - `greenter/ws`: `WSSESecurityHeader` escapa la contraseña en el XML (antes una clave SOL con `&` o `<` generaba una petición SOAP inválida). Si la escapabas a mano (ejm: `abc&amp;123`), pásala sin escapar (`abc&123`).
 
 ### Mejoras y correcciones
+- Guía de remisión sin peso ni bienes, para el motivo 19 con documento 92 (cita del terminal portuario) y el motivo 08 parcial: `greenter/xml` no escribe el peso bruto, ni la cantidad, descripción y código del bien que no se asignaron (antes vacíos o en cero), y si la guía no tiene `items` escribe la línea sin datos que exige el XSD. `greenter/xml-parser` lee esa línea como una guía sin bienes, y `greenter/report` omite el peso si no se asignó.
 - `greenter/report`: el SVG del código QR se genera más rápido y ocupa menos (la imagen es la misma), y se documenta el uso del caché de plantillas en el README.
 - `greenter/report`: los espacios en blanco repetidos de las plantillas del paquete se reducen a uno al compilar, el HTML ocupa menos y se ve igual. Las plantillas propias y los valores del documento no se modifican.
 - `greenter/report`: corrige el contenido que se perdía al convertir el HTML a PDF con Dompdf (ítems, cuotas, totales o pie, según el largo del comprobante). Las cuotas se muestran debajo de los totales (antes, a su izquierda). Las plantillas propias copiadas de las de Greenter deben aplicar el mismo cambio (ver UPGRADE-6.0.md).
@@ -75,7 +77,6 @@ Guía para actualizar desde 5.x: [UPGRADE-6.0.md](UPGRADE-6.0.md).
 - Nuevo `Greenter\Ws\Reader\CdrZipReader` para leer el CDR desde el zip, compartido por los servicios SOAP y REST.
 - `AdditionalDoc::getNro()` devuelve `?string` (antes `string`, fallaba si no se había asignado).
 - PHPStan nivel 6, con un baseline (`phpstan-baseline.neon`) para los errores existentes fuera de los modelos.
-- `greenter/validator`: constraints con argumentos con nombre (sin deprecaciones en symfony/validator 7.4).
 - `greenter/xml-parser`, resumen diario: corrige la base y el monto de la percepción (siempre 0) y lee exportación (`04`), gratuitas por tipo (`06`-`09` e IGV `9996`, `SummaryGratuitas`), IVAP, ICBPER, porcentaje de IGV, nombre del adquirente y moneda.
 - `greenter/xml-parser`, retención y percepción: corrige provincia y departamento (estaban invertidos) y lee urbanización, país, nombre comercial del proveedor, redondeo y hora de emisión. Un documento relacionado sin datos de retención/percepción (ejm: nota de crédito) deja esos campos en `null` (antes 0 y la fecha actual) y sin pagos/cobros devuelve `null` (antes `[]`).
 - `greenter/report` requiere `greenter/sunat-catalog` (Reglas de validación CPE 26.08.2026 y Validaciones GRE 06.11.2026): el filtro `catalog` muestra la descripción de SUNAT para los códigos que antes salían vacíos (ejm: tipo de documento de identidad `4` y `7`), con las mismas etiquetas de antes para los códigos que ya tenía.

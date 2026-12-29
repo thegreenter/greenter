@@ -24,8 +24,8 @@
         "greenter/gre-api": "^2.0",
         "greenter/sunat-catalog": "^1.0",
         "greenter/xmldsig": "^6.0",
+        "guzzlehttp/guzzle": "^7.5 || ^8.0",
         "nelexa/zip": "^4.1",
-        "symfony/validator": "^6.4 || ^7.4.23",
         "twig/twig": "^3.31.1"
     },
     "require-dev": {
@@ -52,7 +52,6 @@
             "Greenter\\Totals\\": "packages/totals/src/",
             "Greenter\\CpeValidator\\": "packages/cpe-validator/src/",
             "Greenter\\Report\\": "packages/report/src/Report/",
-            "Greenter\\Validator\\": "packages/validator/src/Validator/",
             "Greenter\\Ws\\": "packages/ws/src/Ws/",
             "Greenter\\Xml\\": "packages/xml/src/Xml/",
             "Greenter\\XmlParser\\": "packages/xml-parser/src/",
@@ -71,7 +70,6 @@
                 "packages/totals/tests/",
                 "packages/cpe-validator/tests/",
                 "packages/report/tests/",
-                "packages/validator/tests/",
                 "packages/ws/tests/",
                 "packages/xml-parser/tests/",
                 "packages/xml/tests/",
@@ -89,7 +87,6 @@
         "greenter/lite": "self.version",
         "greenter/report": "self.version",
         "greenter/totals": "self.version",
-        "greenter/validator": "self.version",
         "greenter/ws": "self.version",
         "greenter/xml": "self.version",
         "greenter/xml-parser": "self.version",

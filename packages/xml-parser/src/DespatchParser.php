@@ -340,6 +340,10 @@ class DespatchParser implements DocumentParserInterface
         foreach ($xml->getNodes('cac:DespatchLine') as $line) {
             $quantity = $xml->getNode('cbc:DeliveredQuantity', $line);
             $item = $xml->getNode('cac:Item', $line);
+            // Guía sin bienes: la línea solo existe porque la exige el XSD.
+            if ($quantity === null && $item !== null && $item->childElementCount === 0) {
+                continue;
+            }
 
             $details[] = (new DespatchDetail())
                 ->setCantidad($quantity !== null ? (float)$quantity->nodeValue : null)

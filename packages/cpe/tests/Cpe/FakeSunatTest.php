@@ -52,6 +52,9 @@ class FakeSunatTest extends TestCase
         $this->assertTrue($failed->error->retryable);
         $this->assertCount(3, $fake->sent());
         $this->assertSame(Status::Accepted, $fake->sunat->send($invoice)->status);
+        $this->assertTrue($accepted->isAccepted() && $accepted->error === null);
+        $this->assertTrue($rejected->isRejected() && !$rejected->isFailed());
+        $this->assertTrue($failed->isFailed() && !$failed->isPending());
     }
 
     public function testFailTypes(): void

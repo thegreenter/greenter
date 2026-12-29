@@ -10,11 +10,14 @@ declare(strict_types=1);
 
 namespace Greenter\Xml\Builder;
 
+use Greenter\Exception\MissingDateException;
 use Greenter\Model\TimeZonePe;
 use Greenter\Xml\Filter\FormatFilter;
 use Greenter\Xml\Twig\TemplateLoader;
 use Greenter\Xml\Twig\WhitespaceNodeVisitor;
+use Throwable;
 use Twig\Environment;
+use Twig\Error\RuntimeError;
 use Twig\Extension\CoreExtension;
 use Twig\TwigFilter;
 
@@ -46,12 +49,33 @@ class TwigBuilder
      * @param object $doc
      *
      * @return string
+     *
+     * @throws MissingDateException Si falta una fecha obligatoria
      */
     public function render($template, $doc): string
     {
-        return trim($this->twig->render($template, [
-            'doc' => $doc,
-        ]));
+        try {
+            return trim($this->twig->render($template, [
+                'doc' => $doc,
+            ]));
+        } catch (RuntimeError $e) {
+            throw $this->unwrapException($e);
+        }
+    }
+
+    /**
+     * Twig envuelve las excepciones de los filtros: recupera MissingDateException e indica la plantilla y la línea.
+     */
+    private function unwrapException(RuntimeError $error): Throwable
+    {
+        $previous = $error->getPrevious();
+        if (!$previous instanceof MissingDateException) {
+            return $error;
+        }
+
+        $location = $error->getSourceContext()?->getName().':'.$error->getTemplateLine();
+
+        return new MissingDateException($previous->getMessage().' en '.$location, 0, $error);
     }
 
     private function createTwig(array $options)
@@ -83,5 +107,6 @@ class TwigBuilder
         $twig->addFilter(new TwigFilter('n_format', [FormatFilter::class, 'number'], ['is_safe' => ['html']]));
         // Sin is_safe: devuelve el valor original si no excede los decimales
         $twig->addFilter(new TwigFilter('n_format_limit', [FormatFilter::class, 'numberLimit']));
+        $twig->addFilter(new TwigFilter('date', [FormatFilter::class, 'date'], ['needs_environment' => true]));
     }
 }
