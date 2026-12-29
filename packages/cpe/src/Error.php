@@ -19,8 +19,6 @@ final class Error
     /**
      * @param string   $code       Código de retorno de SUNAT, o el de {@see CustomErrorCodes} si SUNAT no informó uno
      * @param int|null $httpStatus Código HTTP, si el API de guías no informó un código de SUNAT
-     *
-     * @internal Lo crea {@see Sunat}
      */
     public function __construct(
         public readonly string $code,

@@ -176,7 +176,8 @@ final class Sunat implements TicketChecker
      *
      * @param DocumentInterface|SignedDocument|string $document Documento, o su nombre (ejm: `20123456789-01-F001-1`)
      *
-     * @throws CpeException Si no identifica un comprobante, o el entorno no tiene consulta de CDR
+     * @throws CpeException               Si no identifica un comprobante, o el entorno no tiene consulta de CDR
+     * @throws DocumentNoSupportException Si el documento no está soportado
      */
     public function cdr(DocumentInterface|SignedDocument|string $document): Result
     {

@@ -8,6 +8,9 @@ use Greenter\Model\Response\CdrResponse;
 
 /**
  * Resultado de enviar o consultar un comprobante.
+ *
+ * Lo crea {@see Sunat}. Para crearlo en un {@see TicketChecker} propio o en pruebas: `accepted()`, `pending()`,
+ * `rejected()` o `failed()`.
  */
 final class Result
 {
@@ -31,7 +34,7 @@ final class Result
     }
 
     /**
-     * @internal Lo crea {@see Sunat}
+     * Aceptado por SUNAT.
      *
      * @param string[] $observations
      */
@@ -46,7 +49,7 @@ final class Result
     }
 
     /**
-     * @internal Lo crea {@see Sunat}
+     * SUNAT lo está procesando: consultar el ticket después.
      */
     public static function pending(Ticket $ticket, ?string $xml = null): self
     {
@@ -54,7 +57,7 @@ final class Result
     }
 
     /**
-     * @internal Lo crea {@see Sunat}
+     * Rechazado por SUNAT.
      *
      * @param string[] $observations
      */
@@ -70,7 +73,7 @@ final class Result
     }
 
     /**
-     * @internal Lo crea {@see Sunat}
+     * SUNAT no lo procesó, o no se obtuvo su respuesta.
      *
      * @param string[] $observations
      */

@@ -11,6 +11,7 @@ use Greenter\Model\Retention\Retention;
 use Greenter\Model\Sale\BaseSale;
 use Greenter\Model\Summary\Summary;
 use Greenter\Model\Voided\Voided;
+use Greenter\Ws\Builder\DocumentNoSupportException;
 
 /**
  * Datos que forman el nombre de un documento, sin ellos SUNAT no puede identificarlo.
@@ -20,7 +21,8 @@ use Greenter\Model\Voided\Voided;
 final class DocumentIdentity
 {
     /**
-     * @throws CpeException Si faltan datos que identifican al documento
+     * @throws CpeException               Si faltan datos que identifican al documento
+     * @throws DocumentNoSupportException Si el documento no está soportado
      */
     public static function assertComplete(DocumentInterface $document): void
     {
@@ -59,7 +61,7 @@ final class DocumentIdentity
                 'correlativo' => $document->getCorrelativo(),
                 'fechaEmision' => $document->getFechaEmision(),
             ],
-            default => [],
+            default => throw new DocumentNoSupportException('Documento no soportado: '.$document::class),
         };
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Greenter\Cpe;
 
 use Greenter\Model\DocumentInterface;
+use Greenter\Ws\Builder\DocumentNoSupportException;
 
 /**
  * Identificación de un comprobante con serie y número.
@@ -37,7 +38,8 @@ final class DocumentId
     }
 
     /**
-     * @throws CpeException Si faltan datos, o el documento no tiene serie y número
+     * @throws CpeException               Si faltan datos, o el documento no tiene serie y número
+     * @throws DocumentNoSupportException Si el documento no está soportado
      */
     public static function fromDocument(DocumentInterface $document): self
     {

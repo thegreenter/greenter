@@ -7,6 +7,7 @@ namespace Tests\Greenter\Cpe;
 use Greenter\Cpe\Certificate;
 use Greenter\Cpe\ClaveSol;
 use Greenter\Cpe\CpeException;
+use Greenter\Cpe\DocumentIdentity;
 use Greenter\Cpe\DocumentType;
 use Greenter\Cpe\ErrorType;
 use Greenter\Cpe\SoapEndpoints;
@@ -94,6 +95,19 @@ class ConfigurationTest extends TestCase
         $this->expectExceptionMessage('Retention: emisor, serie, correlativo, fechaEmision.');
 
         (new XmlGenerator())->build(new Retention());
+    }
+
+    public function testEveryDocumentTypeHasIdentityFields(): void
+    {
+        foreach (DocumentType::cases() as $type) {
+            $model = $type->model();
+            try {
+                DocumentIdentity::assertComplete(new $model());
+                $this->fail("$model sin datos de identidad");
+            } catch (CpeException $e) {
+                $this->assertStringContainsString('correlativo', $e->getMessage());
+            }
+        }
     }
 
     public function testVoidedOnlyRequiresItsFields(): void
