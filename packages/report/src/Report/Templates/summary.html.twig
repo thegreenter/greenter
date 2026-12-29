@@ -87,6 +87,8 @@
                         <td align="center" class="bold">Imp. Total</td>
                     </tr>
                     {% for det in doc.items %}
+                        {% set gra = det.gratuitas %}
+                        {% set totalGratuitas = gra ? gra.gravadas + gra.exoneradas + gra.inafectas + gra.exportacion : 0 %}
                         <tr class="border_top">
                             <td>
                                 <p class="nmarg"><strong>{{ det.tipoDoc|catalog('01') }}</strong>  {{ det.numero }}</p>
@@ -98,6 +100,9 @@
                             <td align="center">{{ det.operacion|catalog('19') }}</td>
                             <td>
                                 <p class="nmarg"><strong>IGV</strong>  {{ det.igv|n_format }}</p>
+                                {% if gra and gra.igv %}
+                                <p class="nmarg"><strong>IGV Gratuito</strong>  {{ gra.igv|n_format }}</p>
+                                {% endif %}
                                 {% if det.isc %}
                                 <p class="nmarg"><strong>ISC</strong>  {{ det.isc|n_format }}</p>
                                 {% endif %}
@@ -120,6 +125,9 @@
                                 {% endif %}
                                 {% if det.totalExoneradas %}
                                 <p class="nmarg"><strong>Exoneradas</strong>  {{ det.totalExoneradas|n_format }}</p>
+                                {% endif %}
+                                {% if totalGratuitas %}
+                                <p class="nmarg"><strong>Gratuitas</strong>  {{ totalGratuitas|n_format }}</p>
                                 {% endif %}
                             </td>
                             <td align="center">{{ det.total|n_format }}

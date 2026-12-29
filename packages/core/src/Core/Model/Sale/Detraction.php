@@ -17,7 +17,7 @@ class Detraction
     private ?float $porcentaje = null;
 
     /**
-     * Monto de la detracción.
+     * Monto de la detracción, siempre en soles.
      *
      * @var float
      */
