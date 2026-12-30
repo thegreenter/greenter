@@ -671,11 +671,6 @@ $hash = (new SignatureDigestReader())->fromFile($filename);
 $hash = (new SignatureDigestReader())->fromDocument($doc);
 ```
 
-#### Detracción en facturas en otra moneda
-
-`invoice.html.twig` muestra el monto de la detracción en soles, como en el XML (antes, con la moneda de la factura). En
-`Detraction::$monto` va el importe en soles. Si tienes una plantilla propia copiada de esta, aplica el mismo cambio.
-
 #### Catálogos
 
 `greenter/report` requiere [`greenter/sunat-catalog`](https://github.com/thegreenter/sunat-catalog): el filtro Twig

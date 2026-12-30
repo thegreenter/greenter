@@ -68,8 +68,6 @@ class SummaryDetail
     private ?float $total = null;
 
     /**
-     * Tasa del IGV (ejm: 18), también si el IGV es 0. SUNAT la exige salvo en líneas con IVAP (regla 2992).
-     *
      * @var ?float
      */
     private ?float $porcentajeIgv = null;
