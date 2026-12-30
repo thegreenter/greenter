@@ -2,6 +2,12 @@
 
 Los cambios notables de cada lanzamiento serán documentados en este archivo.
 
+## Unreleased
+
+- `greenter/report`: `invoice.html.twig` muestra el monto de la detracción en soles (antes, con la moneda de la factura).
+- `greenter/report`: `summary.html.twig` muestra las operaciones gratuitas y su IGV (`SummaryDetail::gratuitas`).
+- UPGRADE-6.0.md: `SummaryDetail::porcentajeIgv` es necesario en el resumen diario, sin él SUNAT lo rechaza (error `2992`).
+
 ## 6.0.0-beta.1 - 2026-12-29
 
 Guía para actualizar desde 5.x: [UPGRADE-6.0.md](UPGRADE-6.0.md).

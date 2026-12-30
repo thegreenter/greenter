@@ -20,6 +20,8 @@ use Tests\Fixtures\Generator\SummaryStore;
 use Tests\Fixtures\Generator\VoidedStore;
 use Greenter\Model\DocumentInterface;
 use Greenter\Model\Sale\Cuota;
+use Greenter\Model\Sale\Detraction;
+use Greenter\Model\Summary\SummaryGratuitas;
 use PHPUnit\Framework\TestCase;
 
 class HtmlReportTest extends TestCase
@@ -142,6 +144,48 @@ class HtmlReportTest extends TestCase
 
         $this->assertSame(1, $cells->length);
         $this->assertStringNotContainsString('Precio Venta', $cells->item(0)->textContent);
+    }
+
+    public function testDetractionIsInSoles()
+    {
+        $invoice = $this->createDocument(InvoiceStore::class);
+        $invoice->setMoneda('USD')
+            ->setDetraccion((new Detraction())->setPorcentaje(12)->setMonto(456.78));
+
+        $row = $this->findRow($this->getReporter()->render($invoice, $this->getParamters()), 'Detracción');
+
+        $this->assertStringContainsString('S/', $row);
+        $this->assertStringNotContainsString('$', $row);
+        $this->assertStringContainsString('456.78', $row);
+    }
+
+    public function testSummaryShowsFreeOperations()
+    {
+        $summary = $this->createDocument(SummaryStore::class);
+        $summary->getItems()[1]->setGratuitas((new SummaryGratuitas())
+            ->setGravadas(10)
+            ->setExoneradas(20.5)
+            ->setInafectas(30)
+            ->setExportacion(40)
+            ->setIgv(1.8));
+        $report = $this->getReporter();
+        $report->setTemplate('summary.html.twig');
+        $html = $report->render($summary, $this->getDefaultParamters());
+
+        $row = $this->findRow($html, 'B001-4');
+        $this->assertMatchesRegularExpression('/Gratuitas\s+100\.50/', $row);
+        $this->assertMatchesRegularExpression('/IGV Gratuito\s+1\.80/', $row);
+        $this->assertStringNotContainsString('Gratuit', $this->findRow($html, 'B001-1'));
+    }
+
+    private function findRow(string $html, string $text): string
+    {
+        $dom = new \DOMDocument();
+        @$dom->loadHTML('<?xml encoding="utf-8"?>'.$html);
+        $rows = (new \DOMXPath($dom))->query('//tr[not(.//tr) and contains(., "'.$text.'")]');
+        $this->assertSame(1, $rows->length);
+
+        return $rows->item(0)->textContent;
     }
 
     public function provideTemplates()

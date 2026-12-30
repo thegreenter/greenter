@@ -99,6 +99,7 @@
                     </tbody></table>
             </div><br>
             {% set moneda = doc.moneda|catalog('02') %}
+            {% set soles = 'PEN'|catalog('02') %}
             <div class="tabla_borde">
                 <table width="100%" border="0" cellpadding="5" cellspacing="0">
                     <tbody>
@@ -342,7 +343,6 @@
                             </tr>
                             {% if doc.percepcion and doc.percepcion.monto %}
                                 {% set perc = doc.percepcion %}
-                                {% set soles = 'PEN'|catalog('02') %}
                                 <tr>
                                     <td align="right"><strong>Percepción:</strong></td>
                                     <td width="120" align="right"><span>{{ soles }}  {{ perc.monto|n_format }}</span></td>
@@ -355,7 +355,7 @@
                             {% if isInvoice and doc.detraccion %}
                             <tr>
                                 <td align="right"><strong>Detracción ({{doc.detraccion.porcentaje}}%):</strong></td>
-                                <td width="120" align="right"><span id="ride-importeTotal" class="ride-importeTotal">{{ moneda }}  {{ doc.detraccion.monto|n_format }}</span></td>
+                                <td width="120" align="right"><span class="ride-importeTotal">{{ soles }}  {{ doc.detraccion.monto|n_format }}</span></td>
                             </tr>
                             {% endif %}
                             </tbody>

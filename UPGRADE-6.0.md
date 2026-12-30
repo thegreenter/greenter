@@ -64,7 +64,7 @@ un aviso `E_USER_DEPRECATED` en 5.5 (silenciado, visible con herramientas como `
 | Si tu proyecto… | Revisa |
 |---|---|
 | Emite facturas, boletas o notas | [Campos eliminados](#campos-eliminados) |
-| Envía resúmenes diarios con operaciones gratuitas | [Resumen diario](#resumen-diario-operaciones-gratuitas) |
+| Envía resúmenes diarios | [Porcentaje de IGV](#resumen-diario-porcentaje-de-igv) y [operaciones gratuitas](#resumen-diario-operaciones-gratuitas) |
 | Emite guías de remisión | [Campos eliminados](#campos-eliminados), [contenedores](#guía-de-remisión-contenedores) y [errores de autenticación](#autenticación-del-api-gre) |
 | Emite retenciones o percepciones | [Pago y cobro](#retención-y-percepción-pago-y-cobro) |
 | Usa `See::getFactory()` o su propio firmador | [`greenter/lite`](#greenterlite) |
@@ -347,6 +347,20 @@ Se eliminan la versión del formato y los campos que solo usaban los formatos el
 
 La columna "Campo eliminado" usa los nombres de 5.x, y "Usar", los de 6.0.
 
+### Resumen diario: porcentaje de IGV
+
+Asigna `porcentajeIgv` en cada `SummaryDetail`, salvo en las líneas con `ivap`. El modelo no lo exige, pero sin él el XML
+no incluye la tasa (`cbc:Percent`) y SUNAT rechaza el resumen con el error `2992`. No es un cambio de nombre: el campo
+existe desde 5.5, y si actualizas desde una versión anterior tu código no lo asigna.
+
+```php
+$detail->setIgv(18)
+    ->setPorcentajeIgv(18);
+```
+
+Asígnalo también cuando el IGV es 0 (ejm: boletas exoneradas), porque el tributo IGV se escribe igual. Debe ser una tasa
+vigente en la fecha de emisión de la boleta; con otra, SUNAT responde el error `3504`.
+
 ### Resumen diario: operaciones gratuitas
 
 SUNAT desactiva el código `05` (gratuitas consolidadas, catálogo 11) a partir del 2027-01-01. Se elimina `SummaryDetail::$mtoOperGratuitas`
@@ -360,7 +374,8 @@ $detail->setMtoOperGratuitas(100);
 
 _Ahora_
 ```php
-$detail->setGratuitas((new SummaryGratuitas())->setGravadas(100)->setIgv(18));
+$detail->setPorcentajeIgv(18)
+    ->setGratuitas((new SummaryGratuitas())->setGravadas(100)->setIgv(18));
 ```
 
 `totalGratuitas` de factura, boleta y notas (`BaseSale`) no cambia.
