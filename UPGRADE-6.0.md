@@ -378,8 +378,6 @@ $detail->setPorcentajeIgv(18)
     ->setGratuitas((new SummaryGratuitas())->setGravadas(100)->setIgv(18));
 ```
 
-En la representación impresa, `summary.html.twig` muestra la suma de los montos de `gratuitas` y su IGV.
-
 `totalGratuitas` de factura, boleta y notas (`BaseSale`) no cambia.
 
 ### Guía de remisión: contenedores
