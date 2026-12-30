@@ -355,7 +355,7 @@
                             {% if isInvoice and doc.detraccion %}
                             <tr>
                                 <td align="right"><strong>Detracción ({{doc.detraccion.porcentaje}}%):</strong></td>
-                                <td width="120" align="right"><span id="ride-importeTotal" class="ride-importeTotal">{{ soles }}  {{ doc.detraccion.monto|n_format }}</span></td>
+                                <td width="120" align="right"><span class="ride-importeTotal">{{ soles }}  {{ doc.detraccion.monto|n_format }}</span></td>
                             </tr>
                             {% endif %}
                             </tbody>
