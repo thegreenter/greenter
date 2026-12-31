@@ -67,7 +67,7 @@ un aviso `E_USER_DEPRECATED` en 5.5 (silenciado, visible con herramientas como `
 | Envía resúmenes diarios | [Porcentaje de IGV](#resumen-diario-porcentaje-de-igv) y [operaciones gratuitas](#resumen-diario-operaciones-gratuitas) |
 | Emite guías de remisión | [Campos eliminados](#campos-eliminados), [contenedores](#guía-de-remisión-contenedores) y [errores de autenticación](#autenticación-del-api-gre) |
 | Emite retenciones o percepciones | [Pago y cobro](#retención-y-percepción-pago-y-cobro) |
-| Usa `See::getFactory()` o su propio firmador | [`greenter/lite`](#greenterlite) |
+| Usa `See::getFactory()`, `FactoryInterface` o su propio firmador | [`greenter/lite`](#greenterlite) |
 | Usa las clases de `Greenter\Ws` o su propio `SoapClient` | [`greenter/ws`](#greenterws) |
 | Genera la representación impresa | [`greenter/report`](#greenterreport) y [`greenter/htmltopdf`](#greenterhtmltopdf) |
 | Tiene plantillas Twig propias | [Nombres de los modelos](#nombres-de-los-modelos), [`greenter/xml`](#greenterxml) y, si las conviertes a PDF con Dompdf, [`greenter/htmltopdf`](#greenterhtmltopdf) |
@@ -427,10 +427,10 @@ En plantillas Twig propias, `det.pagos`/`det.cobros` pasan a `det.pago`/`det.cob
 
 ### `greenter/lite`
 
-#### `FeFactory` y `See::getFactory()`
+#### `FeFactory`, `FactoryInterface` y `See::getFactory()`
 
-Se eliminan. Para el último XML firmado usar `See::getLastXml()`; para construir, firmar y enviar
-usar `DocumentProcessor`.
+Se eliminan, también la interfaz `Greenter\Factory\FactoryInterface` (`greenter/core`) que implementaba `FeFactory`. Para
+el último XML firmado usar `See::getLastXml()`; para construir, firmar y enviar usar `DocumentProcessor`.
 
 _Antes_
 ```php
@@ -939,9 +939,9 @@ cantidad y la afectación al IGV de cada línea.
 
 ### `greenter/xml-utils`
 
-Nuevo paquete (solo requiere `ext-dom`) con las utilidades XML que antes estaban repetidas en `ws`, `xml-parser`,
-`cpe-validator` y `report`. Lo requieren `greenter/ws`, `greenter/lite`, `greenter/xml-parser` y
-`greenter/cpe-validator`.
+Nuevo paquete (solo requiere `ext-dom` y `ext-libxml`) con las utilidades XML que antes estaban repetidas en `ws`,
+`xml-parser`, `cpe-validator` y `report`. Lo requieren `greenter/ws`, `greenter/lite`, `greenter/cpe`,
+`greenter/xml-parser` y `greenter/cpe-validator`.
 
 | Clase | Reemplaza a |
 |---|---|
