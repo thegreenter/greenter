@@ -18,7 +18,7 @@ Puede ver una demostración en [@greenter/demo](https://github.com/thegreenter/d
 
 ## Requerimientos
 - PHP `8.1` o superior
-- Extensiones PHP: `soap`, `zlib`, `openssl`, `dom`, `curl`.
+- Extensiones PHP: `soap`, `zlib`, `openssl`, `dom` y, para guías de remisión, `curl`.
 
 ## Inicio rápido
 

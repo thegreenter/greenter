@@ -5,7 +5,7 @@ tiene validez tributaria.
 
 ## 1. Instalar
 
-Necesitas PHP 8.1 o superior, con las extensiones `soap`, `zlib`, `openssl`, `dom` y `curl`.
+Necesitas PHP 8.1 o superior, con las extensiones `soap`, `zlib`, `openssl` y `dom`.
 
 La versión 6.0 está en beta, por eso hay que permitirla en el proyecto. En una carpeta vacía:
 
