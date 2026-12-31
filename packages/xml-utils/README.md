@@ -3,7 +3,7 @@
 [![src greenter](https://greenter.dev/img/greenter_badge.svg)](https://github.com/thegreenter/greenter)
 
 Utilidades para leer los XML (UBL) de los comprobantes electrónicos, compartidas por los paquetes de Greenter.
-Solo requiere `ext-dom`.
+Solo requiere `ext-dom` y `ext-libxml`.
 
 - `XmlLoader`: carga un XML (texto o archivo) sin acceso a red y lanza `InvalidXmlException` si no es válido.
 - `XPathReader`: consultas XPath con los prefijos UBL (`cac`, `cbc`, `ext`, `ds`, `sac`) registrados.

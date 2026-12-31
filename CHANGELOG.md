@@ -20,7 +20,7 @@ Guía para actualizar desde 5.x: [UPGRADE-6.0.md](UPGRADE-6.0.md).
 - `greenter/cpe`: `Sunat::ose()` envía los comprobantes a un OSE, y `Connection` configura los tiempos de espera y las CA de confianza.
 - `greenter/cpe`: `Sunat::cdr()` recupera el resultado de una factura o nota ya enviada (solo producción) y el tipo de error `NotFound` indica que SUNAT no la tiene registrada.
 - Nuevo paquete `greenter/totals`: `TotalsCalculator` completa los importes de facturas, boletas y notas a partir del precio, la cantidad y la afectación al IGV de cada línea, calcula el ISC y otros tributos, aplica los descuentos, cargos, anticipos y redondeo, y añade el monto en letras (`AmountInWords`).
-- Nuevo paquete `greenter/xml-utils` (`XmlLoader`, `XPathReader`, `DocumentTypeDetector`, `SignatureDigestReader`, `UblNs`): utilidades XML compartidas por `ws`, `lite`, `xml-parser` y `cpe-validator`.
+- Nuevo paquete `greenter/xml-utils` (`XmlLoader`, `XPathReader`, `DocumentTypeDetector`, `SignatureDigestReader`, `UblNs`): utilidades XML compartidas por `ws`, `lite`, `cpe`, `xml-parser` y `cpe-validator`.
 
 ### Cambios incompatibles
 - Requerir `twig/twig` `^3.31.1` (sin versiones con CVEs conocidos).
